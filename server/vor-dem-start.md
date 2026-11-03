@@ -77,6 +77,7 @@ CA12 und die feste Insel-Lage sind überholt. Der Seed steht nur in der Welt, in
   (`vm200/amp-sicherung.py`, `vm200/mc-sicherung-qnap.sh`; AMP-Zeitpläne laufen in UTC), Proxmox 02:00 und 04:00. Wiederherstellung geprobt (`vm200/restore-test.sh`)
 - [ ] **Season-Wechsel nur mit Abschluss-Schnappschuss:** `save-all flush`, dann `SCHNAPPSCHUSS_ERSETZEN=1 schnappschuss.sh …` von Hand, erst danach `SEASON`
   umstellen. `testlauf` → `weihnachten-2026` direkt vor dem Weltwechsel (Task 10 Schritt 4), nicht erst am 27.11. (`statistik/README.md` → Seasons)
+- [ ] **Go-Live-Prüfung** (Pascal 03.11.) nach Reset und Vorgenerieren: `mc-golive-pruefen.sh vor-start` auf VM200 = 0 FEHLER, dann die Handliste im Spiel, danach `mc-restic-startstand.sh` (restic-Tag `start-27-11`) und die lokale, geschützte vzdump von VM200. Details: `golive-pruefliste.md`
 - [ ] **Generalprobe November zurückstellen** (Pascal 30.10., Liste Leitung 30.10.) – Reihenfolge:
   1. Konsole SMP (Server läuft): `function weihnachtsinsel:zuruecksetzen`, dann `function weihnachtsinsel:vorbereiten` (Insel, Brücke, Tafel auf Stufe 0),
      `nether close`, `end close` (seit 01.11. setzt `generalprobe-zurueck.py` das zusätzlich in `DimensionControl/data.yml`; die Datei übersteht den Welt-Reset, in der Generalprobe stand sie unbemerkt offen), Leitfaden-Phase auf 0 (Questbuch-Session nennt den Befehl)

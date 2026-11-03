@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 # Wiederherstellungs-Probe der restic-Sicherung (Leitung 03.11.: erst danach gilt die Umstellung als fertig). Als root auf VM200, nur lesend
-# gegenüber Live: stellt den jüngsten SMP-Stand in eine Wegwerfkopie unter /root/mcw-staging/restictest-<zeit> wieder her, startet dort ein
+# gegenüber Live: stellt den jüngsten SMP-Stand in eine Wegwerfkopie unter /srv/ampdata/restictest-<zeit> wieder her, startet dort ein
 # Paper 26.3 (Jar/Bibliotheken der SMP-Instanz) im Wegwerf-Container (nice, 2 CPUs, 4 GB, nur 127.0.0.1:25598, ohne Plugins) und prüft,
 # dass die Welt lädt. Danach Container und Kopie weg, Log bleibt unter /root/mcw-staging/restictest-konsole-*.log. Zeitgrenze 8 min.
+# Ergebnis zusätzlich in /srv/ampdata/mc-netzwerk-geteilt/status/restic-restore.json (für Alarm). Wöchentlich per mc-restic-probe.timer (Mi 05:00).
 set -uo pipefail
 M=/home/amp/.ampdata/instances/MinecraftSMP01/Minecraft
 export RESTIC_REPOSITORY=/srv/ampdata/restic/smp RESTIC_PASSWORD_FILE=/root/.config/mc-restic/passwort RESTIC_CACHE_DIR=/root/.cache/restic
-D=/root/mcw-staging/restictest-$(date +%m%d-%H%M%S)
+D=/srv/ampdata/restictest-$(date +%m%d-%H%M%S)   # nicht /root: die Systemplatte hat zu wenig Platz für die Welt
+ST=/srv/ampdata/mc-netzwerk-geteilt/status/restic-restore.json
+ergebnis() {  # Status für Alarm/Auswertung: {"zeit":…, "ok":true/false, "text":…}
+  python3 -c "import json,sys,time;json.dump({'zeit':int(time.time()),'ok':sys.argv[1]=='1','text':sys.argv[2]},open(sys.argv[3],'w'))" "$1" "$2" "$ST" 2>/dev/null || true
+}
+frei=$(df --output=avail -B1G /srv/ampdata | tail -1 | tr -dc 0-9)
+welt=$(du -s -BG --exclude=lss-lod /home/amp/.ampdata/instances/MinecraftSMP01/Minecraft/world | tr -dc 0-9)
+[ "$frei" -gt $(( welt * 2 )) ] || { echo "Abbruch: zu wenig Platz auf /srv/ampdata ($frei GB frei, Welt $welt GB)"; ergebnis 0 "zu wenig Platz"; exit 0; }
 J=/usr/lib/jvm/temurin-25-jdk-amd64/bin/java
 mkdir -p "$D"
 echo "== restic check (Metadaten) und jüngster Stand"
@@ -15,7 +23,7 @@ restic snapshots --tag smp --compact | tail -3
 echo "== Wiederherstellen (nur Welt und server.properties)"
 nice -n 19 restic restore latest --tag smp --target "$D/r" --include "$M/world" --include "$M/server.properties" 2>&1 | tail -2
 W="$D/r$M/world"
-[ -f "$W/level.dat" ] || { echo "FEHLER: level.dat fehlt in der Wiederherstellung"; rm -rf "$D"; exit 0; }
+[ -f "$W/level.dat" ] || { echo "FEHLER: level.dat fehlt in der Wiederherstellung"; rm -rf "$D"; ergebnis 0 "level.dat fehlt"; exit 0; }
 echo "Regionen live: $(ls $M/world/dimensions/minecraft/overworld/region | wc -l), wiederhergestellt: $(ls $W/dimensions/minecraft/overworld/region | wc -l), Größe $(du -sh "$W" | cut -f1)"
 mkdir -p "$D/srv"; mv "$W" "$D/srv/world"; rm -rf "$D/r"
 cp -a "$M/paperclip.jar" "$M/libraries" "$M/versions" "$D/srv/"; [ -d "$M/cache" ] && cp -a "$M/cache" "$D/srv/"
@@ -35,4 +43,5 @@ echo "== Auffälligkeiten im Log:"; { grep -i -E "exception|corrupt|failed to (r
 cp "$D/konsole.log" /root/mcw-staging/restictest-konsole-$(date +%m%d-%H%M).log
 rm -rf "$D"
 echo "ERGEBNIS: $([ $ok = 1 ] && echo 'Wiederherstellung OK (Welt lädt)' || echo 'FEHLER')"
+ergebnis "$ok" "$([ $ok = 1 ] && echo 'Welt lädt' || echo 'Paper kam nicht hoch')"
 exit 0
