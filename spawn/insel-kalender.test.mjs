@@ -45,6 +45,10 @@ test('Belohnungen mit Gebrauchshinweis in der Lore (Übersetzungsschlüssel, deu
   for (let n = 1; n <= 24; n++) assert.match(f[`kalender/tuer_${n}`], /kalender\.hinweis\./, `Türchen ${n}`);
 });
 
+test('Lebkuchen sättigt wie Brot (Pascal 03.11.): 5 Hunger, Sättigung 6', () => {
+  assert.match(f['kalender/tuer_1'], /^give @s minecraft:cookie\[minecraft:item_model="weihnachten:lebkuchen".*minecraft:food=\{nutrition:5,saturation:6\.0f\}\] 64$/m);
+});
+
 test('Steigerung 28.10.: Zugaben je Woche, Essen je 64 mit stärkerer Wirkung, Frierschutz, Geschenk auspackbar', () => {
   const gives = (n) => f[`kalender/tuer_${n}`].split('\n').filter((z) => z.startsWith('give '));
   assert.match(gives(3)[1], /^give @s minecraft:experience_bottle 4$/);

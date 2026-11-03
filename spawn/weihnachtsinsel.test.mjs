@@ -96,6 +96,13 @@ test('Weihnachtsmann: Händlerliste mit allen Kalender-Items, Stollen und 9 Plat
   assert.deepEqual([w.jukebox.x, w.jukebox.y, w.jukebox.z], d.jukebox);
 });
 
+test('Weihnachtsmann: Lebkuchen sättigt wie Brot (Pascal 03.11.), 16 Stück für 2 Smaragde', () => {
+  const wm = JSON.parse(readFileSync(new URL('./weihnachtsmann.json', import.meta.url)));
+  const l = wm.ware.find((w) => w.name === 'Lebkuchen');
+  assert.ok(l.item.includes('minecraft:food={nutrition:5,saturation:6.0f}'));
+  assert.deepEqual([l.anzahl, l.preis], [16, 2]);
+});
+
 test('Brücke ohne Springen begehbar: auf den drei Laufspuren nie mehr als eine halbe Stufe Höhenunterschied (Pascal 28.10.)', () => {
   const st = datapack().stand[0];
   const frei = (b) => !b || /air|light\[|lantern|chain/.test(b);

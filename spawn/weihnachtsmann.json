@@ -24,7 +24,7 @@
   "ware": [
     {
       "name": "Lebkuchen",
-      "item": "minecraft:cookie[minecraft:item_model=\"weihnachten:lebkuchen\",minecraft:item_name={translate:\"item.weihnachten.lebkuchen\",fallback:\"Gingerbread\"},minecraft:lore=[{text:\"Vom Weihnachtsmann · Winter 2026\",italic:false,color:\"aqua\"}]]",
+      "item": "minecraft:cookie[minecraft:item_model=\"weihnachten:lebkuchen\",minecraft:item_name={translate:\"item.weihnachten.lebkuchen\",fallback:\"Gingerbread\"},minecraft:lore=[{text:\"Vom Weihnachtsmann · Winter 2026\",italic:false,color:\"aqua\"}],minecraft:food={nutrition:5,saturation:6.0f}]",
       "anzahl": 16,
       "preis": 2
     },

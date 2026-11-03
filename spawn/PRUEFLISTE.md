@@ -47,7 +47,7 @@ Testserver: Adresse `localhost`. Testlauf 21.11.: echte Adresse, Whitelist, Velo
 
 ## 8. Weihnachts-Inhalte
 - [ ] Wanderhändler: Konsole `execute at <Spielername> run summon wandering_trader ~2 ~ ~` neben dir → anklicken, Hinweis „Handelsfenster einmal schließen und neu öffnen“ → neu öffnen → alle Smaragd-Angebote kosten 1 Smaragd, Ankäufe normal
-- [ ] Weihnachts-Items (zurzeit reine Deko): Konsole `execute as <Spielername> run function leitfaden:items/lebkuchen`, ebenso `…/lichterkette` und `…/weihnachtsmuetze` → eigene Texturen, Mütze sitzt auf dem Kopf
+- [ ] Weihnachts-Items (zurzeit reine Deko): Konsole `execute as <Spielername> run function leitfaden:items/lebkuchen`, ebenso `…/lichterkette` und `…/weihnachtsmuetze` → eigene Texturen, Mütze sitzt auf dem Kopf; Lebkuchen (Türchen 1, Weihnachtsmann, Questbuch) essen: füllt 5 Hunger (2,5 Keulen) und sättigt wie Brot (Pascal 03.11.)
 - [ ] Gemälde: Gemälde aufhängen → Wintermotive (wenn in rp-v2 enthalten)
 
 ## 9. Abschluss
