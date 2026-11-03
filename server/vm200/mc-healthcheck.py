@@ -7,8 +7,8 @@ Zustand: /var/lib/mc-healthcheck/zustand.json (Alarmpause 03:58–04:10 entfernt
 TPS-Alarm (Pascal 01.11.): liest per SSH die Status-Dateien, die das serverwahl-Plugin alle 20 s schreibt (TpsWaechter,
 /srv/ampdata/mc-netzwerk-geteilt/status/tps-<server>.json). TPS (1 min) zweimal hintereinander unter 18 → „TPS niedrig“,
 wieder ab 19 → „TPS wieder normal“. Status-Dateien älter als 5 min zählen nicht (Server aus → dafür ist der Ausfall-Alarm da).
-Speicher-Alarm (03.11., restic statt AMP-Vollsicherungen): /srv/ampdata auf VM200 über 85 % oder Thinpool dieses Hosts (lvs pve/data,
-data_percent) über 90 % → Discord, Entwarnung 3 Punkte darunter. Nur lesend (df per SSH, lvs lokal).
+Speicher-Alarm (03.11., restic statt AMP-Vollsicherungen): /srv/ampdata auf VM200 über 85 %, Thinpool dieses Hosts (lvs pve/data,
+data_percent) über 90 % oder /mnt/pve-backup (vzdump) über 85 % → Discord, Entwarnung 3 Punkte darunter. Nur lesend (df per SSH bzw. lokal, lvs).
 Test: mc-healthcheck.py --test  (schickt eine Testnachricht an den Webhook)
 """
 import json
@@ -27,7 +27,7 @@ FEHLER_BIS_ALARM = 2
 TPS_DATEIEN = "/srv/ampdata/mc-netzwerk-geteilt/status/tps-*.json"
 TPS_GRENZE = 18.0
 TPS_ENTWARNUNG = 19.0
-SPEICHER = [("VM200 /srv/ampdata", 85.0), ("Host-Thinpool pve/data", 90.0)]
+SPEICHER = [("VM200 /srv/ampdata", 85.0), ("Host-Thinpool pve/data", 90.0), ("Host /mnt/pve-backup", 85.0)]
 
 
 def varint(n):
@@ -133,6 +133,11 @@ def speicher_lesen():
         werte["VM200 /srv/ampdata"] = float(aus[4].rstrip("%"))
     except (OSError, subprocess.SubprocessError, IndexError, ValueError) as e:
         print(time.strftime("%F %T"), "df nicht lesbar:", e)
+    try:
+        aus = subprocess.run(["df", "-P", "/mnt/pve-backup"], capture_output=True, text=True, timeout=20).stdout.splitlines()[-1].split()
+        werte["Host /mnt/pve-backup"] = float(aus[4].rstrip("%"))
+    except (OSError, subprocess.SubprocessError, IndexError, ValueError) as e:
+        print(time.strftime("%F %T"), "df pve-backup nicht lesbar:", e)
     try:
         aus = subprocess.run(["lvs", "--noheadings", "-o", "data_percent", "pve/data"], capture_output=True, text=True, timeout=20).stdout.strip()
         werte["Host-Thinpool pve/data"] = float(aus.replace(",", "."))

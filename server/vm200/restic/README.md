@@ -45,7 +45,8 @@ Prism-Datenbank per SQLite-Backup-API kopieren und sichern (Tag `prism`), dann `
 
 - Der erste Lauf schreibt grob 8–10 GB, danach je Lauf nur die Änderungen. Die VM-Platte liegt im Thinpool des Hosts (03.11.: 92,9 %),
   deshalb erste Sicherung erst nach dem Aufräumen der AMP-Zips und fstrim (`restic-einrichten` mit Argument `thinpool-ok`).
-- `mc-healthcheck.py` (Proxmox-Host) meldet per Discord, wenn `/srv/ampdata` über 85 % oder der Thinpool `pve/data` über 90 % liegt.
+- `mc-healthcheck.py` (Proxmox-Host) meldet per Discord, wenn `/srv/ampdata` über 85 %, der Thinpool `pve/data` über 90 % oder `/mnt/pve-backup` über 85 % liegt.
+- `pve-backup` ist ein Thin-LV im Pool `pve/data`: gelöschte vzdump-Dateien gibt erst ein Trim frei. Dafür `pve-backup-trim.sh` (Timer täglich 05:30 auf dem Host, zusätzlich zum Montags-`fstrim.timer`).
 
 ## Vorgemerkt
 
