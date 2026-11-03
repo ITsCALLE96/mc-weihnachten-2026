@@ -7,6 +7,8 @@ Zustand: /var/lib/mc-healthcheck/zustand.json (Alarmpause 03:58–04:10 entfernt
 TPS-Alarm (Pascal 01.11.): liest per SSH die Status-Dateien, die das serverwahl-Plugin alle 20 s schreibt (TpsWaechter,
 /srv/ampdata/mc-netzwerk-geteilt/status/tps-<server>.json). TPS (1 min) zweimal hintereinander unter 18 → „TPS niedrig“,
 wieder ab 19 → „TPS wieder normal“. Status-Dateien älter als 5 min zählen nicht (Server aus → dafür ist der Ausfall-Alarm da).
+Speicher-Alarm (03.11., restic statt AMP-Vollsicherungen): /srv/ampdata auf VM200 über 85 % oder Thinpool dieses Hosts (lvs pve/data,
+data_percent) über 90 % → Discord, Entwarnung 3 Punkte darunter. Nur lesend (df per SSH, lvs lokal).
 Test: mc-healthcheck.py --test  (schickt eine Testnachricht an den Webhook)
 """
 import json
@@ -25,6 +27,7 @@ FEHLER_BIS_ALARM = 2
 TPS_DATEIEN = "/srv/ampdata/mc-netzwerk-geteilt/status/tps-*.json"
 TPS_GRENZE = 18.0
 TPS_ENTWARNUNG = 19.0
+SPEICHER = [("VM200 /srv/ampdata", 85.0), ("Host-Thinpool pve/data", 90.0)]
 
 
 def varint(n):
@@ -121,6 +124,40 @@ def tps_pruefen(z, jetzt):
         print(time.strftime("%F %T"), f"tps {server} {tps:.1f} mspt {mspt:.1f}")
 
 
+def speicher_lesen():
+    """liefert {name: prozent}; fehlende Werte bleiben weg"""
+    werte = {}
+    try:
+        aus = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "root@" + ZIEL[0], "df -P /srv/ampdata | tail -1"],
+                             capture_output=True, text=True, timeout=20).stdout.split()
+        werte["VM200 /srv/ampdata"] = float(aus[4].rstrip("%"))
+    except (OSError, subprocess.SubprocessError, IndexError, ValueError) as e:
+        print(time.strftime("%F %T"), "df nicht lesbar:", e)
+    try:
+        aus = subprocess.run(["lvs", "--noheadings", "-o", "data_percent", "pve/data"], capture_output=True, text=True, timeout=20).stdout.strip()
+        werte["Host-Thinpool pve/data"] = float(aus.replace(",", "."))
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        print(time.strftime("%F %T"), "lvs nicht lesbar:", e)
+    return werte
+
+
+def speicher_pruefen(z, jetzt):
+    zs = z.setdefault("speicher", {})
+    werte = speicher_lesen()
+    for name, grenze in SPEICHER:
+        if name not in werte:
+            continue
+        p = werte[name]
+        alarm = zs.get(name, False)
+        if p > grenze and not alarm:
+            senden(f"🟠 Speicher knapp: {name} {p:.1f} % belegt (Grenze {grenze:.0f} %, {jetzt}).")
+            zs[name] = True
+        elif alarm and p < grenze - 3:
+            senden(f"✅ Speicher wieder ok: {name} {p:.1f} % ({jetzt}).")
+            zs[name] = False
+    print(time.strftime("%F %T"), "speicher", " ".join(f"{k}={v:.1f}%" for k, v in werte.items()))
+
+
 def main():
     if "--test" in sys.argv:
         senden("🧪 Test: Ausfall-Alarm Minecraft-Netz ist eingerichtet.")
@@ -142,6 +179,7 @@ def main():
             senden(f"🔴 Minecraft-Netz antwortet nicht (seit ca. {2 * z['fehler']} min, {jetzt}). Proxy 192.168.178.78:25577 prüfen.")
             z["alarm"] = True
     tps_pruefen(z, jetzt)
+    speicher_pruefen(z, jetzt)
     json.dump(z, open(ZUSTAND, "w"))
 
 
