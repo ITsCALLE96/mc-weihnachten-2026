@@ -1,5 +1,7 @@
 # Lastüberwachung über das Homelab-Prometheus (Pascal 03.11.)
 
+**Zurückgestellt bis nach dem 27.11.** (Leitung 03.11.: erst die einfache Lösung `../last/`). Nichts davon ist eingespielt.
+
 Prometheus läuft in LXC 105 auf pve-main (`192.168.178.120:9090`, Doku im Vault unter `62 Dienste/Infrastruktur-Dienste/Monitoring/`).
 Dieser Ordner liefert nur die Ziele, die Scrape-Jobs trägt die Homelab-Seite ein.
 
