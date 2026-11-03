@@ -200,3 +200,14 @@ test('Detail-Dateien: Sonderrezept ohne Raster und Block ohne Item werden gemeld
   const s = { 'ankommen/stein': { schritte: [{ de: 'x', en: 'x', items: ['minecraft:end_gateway'], rezept: 'minecraft:firework_rocket' }] } };
   assert.throws(() => baueDetails(s, daten, spiel), (e) => /end_gateway ist kein Item/.test(e.message) && /Sonderrezept/.test(e.message));
 });
+
+test('Lebkuchen-Andenken: 4 Stück, sättigt wie Brot, Lore „Essbar“, Tipp sagt es', () => {
+  const befehl = readFileSync(join(REPO, 'datapack/leitfaden/data/leitfaden/function/items/lebkuchen.mcfunction'), 'utf8').trim();
+  assert.match(befehl, /minecraft:food=\{nutrition:5,saturation:6\.0f\}/);
+  assert.match(befehl, /item\.weihnachten\.kalender\.hinweis\.essen/);
+  assert.match(befehl, /\] 4$/);
+  const echt = JSON.parse(readFileSync(join(REPO, 'datapack/questbuch.json'), 'utf8'));
+  const a = echt.kapitel.find((k) => k.id === 'ankommen').andenken;
+  assert.match(a.de.tipp, /satt/);
+  assert.match(a.en.tipp, /fills you up/);
+});
