@@ -38,6 +38,10 @@ Prism-Datenbank per SQLite-Backup-API kopieren und sichern (Tag `prism`), dann `
 
 - Probe: `restore-test.sh` stellt den jüngsten Stand in eine Wegwerfkopie wieder her und startet dort ein Paper ohne Plugins (Container),
   prüft, dass die Welt lädt, und räumt auf. **Die Umstellung gilt erst nach einer grünen Probe als fertig.**
+  Wöchentlich automatisch (`probe-einrichten.sh`: Timer Mi 05:00), Ergebnis in `mc-netzwerk-geteilt/status/restic-restore.json`
+  (das Go-Live-Skript verlangt < 8 Tage). Eingespielt mit dem restic-Nachtrag, Argument `jetzt` startet die erste Probe sofort.
+- Startstand: `startstand.sh` (auf VM200 `mc-restic-startstand.sh`) sichert nach Reset, Vorgenerieren und Go-Live-Prüfung mit dem Tag
+  `start-27-11`. Die Pflege behält ihn immer (`--keep-tag start-27-11`).
 - Ernstfall (SMP gestoppt): `restic snapshots --tag smp`, dann `restic restore <id> --target /` (stellt die Pfade an Ort und Stelle her) bzw.
   zuerst in einen Ordner und gezielt zurückkopieren; danach `chown -R amp:amp` auf die Instanz.
 
