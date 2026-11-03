@@ -133,10 +133,12 @@ def main():
     for pfad in (ORDNER, datei):
         os.chown(pfad, 1001, 1001)
 
-    # Alarm-Stand: Minuten am Stück über bzw. unter der Grenze (fehlender Wert zählt nicht und setzt nicht zurück)
+    # Alarm-Stand: Minuten am Stück über bzw. unter der Grenze. Fehlender Wert oder keine Spieler zählt nicht und setzt nicht zurück
+    # (Leitung 03.11.: ohne Spieler stammen Upload/MSPT von NFS-Kopien, Chunky oder dem Start, das wären nachts Fehlalarme). Die CSV hat alles.
+    mit_spielern = (zahl(r["spieler"]) or 0) > 0
     for name, wert, grenze in (("mspt", zahl(r["mspt_1m"]), MSPT_GRENZE), ("upload", zahl(up), UP_GRENZE)):
         a = z.setdefault(name, {"ueber": 0, "unter": 0})
-        if wert is not None:
+        if wert is not None and mit_spielern:
             if wert > grenze:
                 a["ueber"] += 1
                 a["unter"] = 0
