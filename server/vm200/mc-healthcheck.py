@@ -134,12 +134,12 @@ def speicher_lesen():
     except (OSError, subprocess.SubprocessError, IndexError, ValueError) as e:
         print(time.strftime("%F %T"), "df nicht lesbar:", e)
     try:
-        aus = subprocess.run(["df", "-P", "/mnt/pve-backup"], capture_output=True, text=True, timeout=20).stdout.splitlines()[-1].split()
+        aus = subprocess.run(["/usr/bin/df", "-P", "/mnt/pve-backup"], capture_output=True, text=True, timeout=20).stdout.splitlines()[-1].split()
         werte["Host /mnt/pve-backup"] = float(aus[4].rstrip("%"))
     except (OSError, subprocess.SubprocessError, IndexError, ValueError) as e:
         print(time.strftime("%F %T"), "df pve-backup nicht lesbar:", e)
     try:
-        aus = subprocess.run(["lvs", "--noheadings", "-o", "data_percent", "pve/data"], capture_output=True, text=True, timeout=20).stdout.strip()
+        aus = subprocess.run(["/usr/sbin/lvs", "--noheadings", "-o", "data_percent", "pve/data"], capture_output=True, text=True, timeout=20).stdout.strip()
         werte["Host-Thinpool pve/data"] = float(aus.replace(",", "."))
     except (OSError, subprocess.SubprocessError, ValueError) as e:
         print(time.strftime("%F %T"), "lvs nicht lesbar:", e)
