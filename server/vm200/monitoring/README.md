@@ -1,6 +1,8 @@
 # Lastüberwachung über das Homelab-Prometheus (Pascal 03.11.)
 
-**Zurückgestellt bis nach dem 27.11.** (Leitung 03.11.: erst die einfache Lösung `../last/`). Nichts davon ist eingespielt.
+**Host-Teil eingespielt am 12.11.2026:** node-exporter auf `192.168.178.200:9100` mit allen Hardware-Sensoren (nouveau/GPU ausgeschlossen), Firewall nur von .120, Prometheus-Job `testlab-host` aktiv (erweiterte Fassung statt `monitoring-host200.sh`, siehe Vault-Changelog Monitoring).
+
+**VM-200-Teil zurückgestellt bis nach dem 27.11.** (Leitung 03.11.: erst die einfache Lösung `../last/`; Pascal hat am 12.11. die Vorbereitung freigegeben, Einbau/Neustart von SMP/Hub nur ohne Spieler). Davon ist nichts eingespielt.
 
 Prometheus läuft in LXC 105 auf pve-main (`192.168.178.120:9090`, Doku im Vault unter `62 Dienste/Infrastruktur-Dienste/Monitoring/`).
 Dieser Ordner liefert nur die Ziele, die Scrape-Jobs trägt die Homelab-Seite ein.
