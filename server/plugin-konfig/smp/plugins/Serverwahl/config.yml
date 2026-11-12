@@ -97,6 +97,9 @@ kategorien:
 # Kopf/Fuß der TAB-Liste (Leitung 30.10.), Kurzfassung aus server/REGELN.md (dort ändern, hier und im Hub nachziehen). Zeilen = MiniMessage
 tab-liste:
   aktiv: true
+  # Platzhalter <tps> (1 min), <mspt>, <server> in kopf/fuss, farbig nach Wert, alle 5 s neu (Pascal 12.11.); servername optional (sonst tps.name)
+  servername: SMP
+  aktualisierung-sekunden: 5
   kopf:
     - "<gradient:#4cd964:#ffffff:#5ac8fa><bold>Minecraft SMP</bold></gradient>"
     - ""
@@ -105,6 +108,7 @@ tab-liste:
     - "<gold>Regeln: <gray>respektvoll bleiben · kein Griefing/Stehlen · keine Cheats/X-Ray · PvP nur, wenn beide wollen"
     - "<gray>Abstand zu fremden Bauten · nicht auf der Spawn-Insel bauen · keine Lag-Maschinen"
     - "<aqua>Probleme? ITsCALLE96 oder Moderatoren im Discord"
+    - "<gray>TPS <tps> <dark_gray>· <gray><mspt> ms"
 # Xaero: eigene Welt-ID, damit Minimap/Weltkarte Hub und SMP getrennt speichern (hinter Velocity sonst dieselbe „Welt“). Fest lassen, sonst neue leere Karte
 xaero-welt-id: 26120501
 # Nicknames und Clan-Tags (Pascal 28.10., Plan server/namen-clans-grief.md): /nick <name> | /nick reset, gespeichert in LuckPerms (gemeinsam mit dem

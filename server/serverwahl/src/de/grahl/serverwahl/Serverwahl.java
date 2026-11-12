@@ -122,6 +122,11 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     /** TAB-Liste: Kopf/Fuß (MiniMessage-Zeilen), null = aus */
     private Component tabKopf;
     private Component tabFuss;
+    /** Vorlagen mit Platzhaltern (<tps>, <mspt>, <server>), null ohne Platzhalter; werden alle 5 s neu gerendert (12.11.) */
+    private String tabKopfVorlage;
+    private String tabFussVorlage;
+    private String tabServername = "";
+    private org.bukkit.scheduler.BukkitTask tabTask;
     /** jede Ender-Kiste öffnet diese Kategorie (Testwelt); null = nur die Kisten aus „kisten“ */
     private String enderkistenKategorie;
     /** Winterkalender: Scoreboard-Ziel/Eintrag, das täglich auf den Dezembertag (1–24) gesetzt wird, null = aus */
@@ -408,8 +413,28 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         // Regeln in der TAB-Liste (Leitung 30.10., Quelle server/REGELN.md): Zeilen als Liste, beim Beitritt und bei jedem Reload gesendet
         ConfigurationSection tab = getConfig().getConfigurationSection("tab-liste");
         boolean tabAn = tab != null && tab.getBoolean("aktiv", false);
-        tabKopf = tabAn ? MM.deserialize(String.join("<newline>", tab.getStringList("kopf"))) : null;
-        tabFuss = tabAn ? MM.deserialize(String.join("<newline>", tab.getStringList("fuss"))) : null;
+        String kopfT = tabAn ? String.join("<newline>", tab.getStringList("kopf")) : null;
+        String fussT = tabAn ? String.join("<newline>", tab.getStringList("fuss")) : null;
+        tabServername = tabAn ? tab.getString("servername", getConfig().getString("tps.name", "")) : "";
+        tabKopfVorlage = TabAnzeige.hatPlatzhalter(kopfT) ? kopfT : null;
+        tabFussVorlage = TabAnzeige.hatPlatzhalter(fussT) ? fussT : null;
+        if (tabTask != null) {
+            tabTask.cancel();
+            tabTask = null;
+        }
+        if (tabAn) {
+            // Ohne Platzhalter bleibt es beim festen Text; sonst Vorlage mit dem aktuellen Stand rendern (TPS-Anzeige unter Tab)
+            tabKopf = tabKopfVorlage == null ? MM.deserialize(kopfT) : null;
+            tabFuss = tabFussVorlage == null ? MM.deserialize(fussT) : null;
+            if (tabKopfVorlage != null || tabFussVorlage != null) {
+                tabAktualisieren();
+                int sek = Math.max(1, tab.getInt("aktualisierung-sekunden", 5));
+                tabTask = Bukkit.getScheduler().runTaskTimer(this, this::tabAktualisieren, sek * 20L, sek * 20L);
+            }
+        } else {
+            tabKopf = null;
+            tabFuss = null;
+        }
         Bukkit.getOnlinePlayers().forEach(this::tabSetzen);
         enderkistenKategorie = getConfig().getString("alle-enderkisten", null);
         if (namen != null) {
@@ -715,6 +740,19 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         if (tabKopf != null) {
             p.sendPlayerListHeaderAndFooter(tabKopf, tabFuss);
         }
+    }
+
+    /** Hauptthread (Bukkit.getTPS ist billig); rendert die Vorlagen mit Platzhaltern neu und schickt sie allen */
+    private void tabAktualisieren() {
+        double tps = Bukkit.getTPS()[0];
+        double mspt = Bukkit.getAverageTickTime();
+        if (tabKopfVorlage != null) {
+            tabKopf = TabAnzeige.rendern(tabKopfVorlage, tps, mspt, tabServername);
+        }
+        if (tabFussVorlage != null) {
+            tabFuss = TabAnzeige.rendern(tabFussVorlage, tps, mspt, tabServername);
+        }
+        Bukkit.getOnlinePlayers().forEach(this::tabSetzen);
     }
 
     @EventHandler
