@@ -2,7 +2,7 @@
 
 **Host-Teil eingespielt am 12.11.2026:** node-exporter auf `192.168.178.200:9100` mit allen Hardware-Sensoren (nouveau/GPU ausgeschlossen), Firewall nur von .120, Prometheus-Job `testlab-host` aktiv (erweiterte Fassung statt `monitoring-host200.sh`, siehe Vault-Changelog Monitoring).
 
-**VM-200-Teil zurückgestellt bis nach dem 27.11.** (Leitung 03.11.: erst die einfache Lösung `../last/`; Pascal hat am 12.11. die Vorbereitung freigegeben, Einbau/Neustart von SMP/Hub nur ohne Spieler). Davon ist nichts eingespielt.
+**VM-200-Teil eingespielt am 12.11.2026** (Pascal hob die Zurückstellung auf; 0 Spieler online): node-exporter `.78:9100`, TickScope 2.0.1 in SMP (9101) und Hub (9102), ufw 9100–9102 nur von .120, Neustart von SMP/Hub 19:18–19:19, Prometheus-Job `minecraft-vm200` mit `up=1` für alle drei Ziele. Wegwerf-Test vorher bestanden (Paper 26.3, collection 3,2 ms). Erste Werte: SMP TPS 20,05 / MSPT avg 2,8 ms; Hub TPS 19,7 / avg 0,96 ms. Der Ablauf unten ist damit erledigt; Ausbau siehe letzter Absatz.
 
 Prometheus läuft in LXC 105 auf pve-main (`192.168.178.120:9090`, Doku im Vault unter `62 Dienste/Infrastruktur-Dienste/Monitoring/`).
 Dieser Ordner liefert nur die Ziele, die Scrape-Jobs trägt die Homelab-Seite ein.
