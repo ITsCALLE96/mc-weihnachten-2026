@@ -8,6 +8,9 @@ S=/root/mcw-staging
 NEU=$S/serverwahl-neu.jar
 [ -s "$NEU" ] || { echo "ABBRUCH: $NEU fehlt"; exit 0; }
 [ -n "${SHA:-}" ] && [ "$(sha256sum "$NEU" | cut -d' ' -f1)" != "$SHA" ] && { echo "ABBRUCH: Pruefsumme falsch"; exit 0; }
+# Erst pruefen, dann aendern: ein Jar im laufenden Server zu ueberschreiben kann ihn abstuerzen lassen (PA 12.11.)
+vorher=$(ss -Htn state established '( sport = :25577 )' | grep -vc ' 127\.0\.0\.1:' || true)
+[ "${vorher:-1}" -gt 0 ] && { echo "ABBRUCH: $vorher Verbindungen am Proxy, nichts geaendert. Spaeter erneut starten."; exit 0; }
 for inst in MinecraftHub01 MinecraftSMP01; do
   P=$I/$inst/Minecraft/plugins
   C=$P/Serverwahl/config.yml
