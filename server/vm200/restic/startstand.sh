@@ -9,6 +9,8 @@ n=$(python3 -c "import json;print(json.load(open('/srv/ampdata/mc-netzwerk-getei
 systemctl stop mc-restic.timer   # kein stündlicher Lauf dazwischen
 /usr/local/sbin/mc-restic-sicherung.sh start-27-11
 systemctl start mc-restic.timer
+# Falls die installierte Sicherung das Argument nicht kennt (27.11. war so): Tag nachtragen
+restic snapshots --tag start-27-11 --json | grep -q short_id || restic tag --add start-27-11 latest --host vm200 --tag smp
 restic snapshots --tag start-27-11 --compact | tail -3
 echo
 echo "Jetzt auf dem Proxmox-Host (192.168.178.200) – vzdump nur lokal, geschützt gegen keep-daily:"
