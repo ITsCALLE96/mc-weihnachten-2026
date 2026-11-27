@@ -7,6 +7,10 @@ im Plugin-Ordner, nicht in der Welt, und übersteht deshalb einen Welt-Reset –
 Was es NICHT kann (Konsole bzw. andere Sessions, siehe vor-dem-start.md): weihnachtsinsel:zuruecksetzen/vorbereiten,
 Leitfaden-Phase 0, Hub-Datapack-Text (Spawn & Welt), Statistik-Season, neue SMP-Welt.
 Aufruf: python3 generalprobe-zurueck.py [--ausfuehren]
+Seit 27.11.: Die Hub-Termine start-ankuendigung (18:00) und start-rueckfall (18:10) entfallen, Pascal eroeffnet ohne feste Uhrzeit von Hand
+(`function hub:eroeffnung`); nichts darf von selbst oeffnen. Nether/End-Termine im Dezember bleiben.
+Repo-Modus: NUR_REPO=<Repo-Wurzel> wendet dieselben Regeln auf server/plugin-konfig/ und server/velocity/velocity.toml.auszug an
+(nur Textersetzungen, kein Loeschen, kein discord.json, kein DimensionControl).
 Reset-Probe (31.10.): Umgebung NUR_SMP=<Minecraft-Ordner> PORT=<port> → nur die SMP-Regeln und SMP-Merker in diesem Ordner,
 Hub, Proxy, discord.json und der geteilte Ordner bleiben unberührt.
 """
@@ -20,9 +24,13 @@ import time
 
 I = "/home/amp/.ampdata/instances"
 NUR_SMP = os.environ.get("NUR_SMP")
+NUR_REPO = os.environ.get("NUR_REPO")
 SMP = NUR_SMP or f"{I}/MinecraftSMP01/Minecraft"
 HUB = f"{I}/MinecraftHub01/Minecraft"
 PROXY = f"{I}/MinecraftProxy01/Minecraft"
+if NUR_REPO:
+    SMP = f"{NUR_REPO}/server/plugin-konfig/smp"
+    HUB = f"{NUR_REPO}/server/plugin-konfig/hub"
 GETEILT = "/srv/ampdata/mc-netzwerk-geteilt"
 FINAL_GILDE = "899675876298469457"  # leonraws - cruiserDE; Testserver-C96 und testserver crleon fliegen raus
 AUSFUEHREN = "--ausfuehren" in sys.argv
@@ -41,6 +49,9 @@ ERSETZEN = [
         (r'(?m)^(\s+- )"<gray>Generalprobe im November"$', r'\1"<gray>Start am <white>27.11.</white>"'),
         (r'(?m)^(  aktive-liste: )liste-november$', r"\1liste"),
         (r'(?m)^(    gilden: )\[.*\]$', rf'\1["{FINAL_GILDE}"]'),
+        # Start ohne feste Uhrzeit (Pascal 27.11.): automatische Ankündigung (18:00) und Rückfall-Eröffnung (18:10) entfallen
+        (r'(?ms)^    - name: start-ankuendigung\n.*?^    - name: start-rueckfall\n.*?(?=^    # Nether/End: im Hub)',
+         "    # start-ankuendigung (18:00) und start-rueckfall (18:10) entfallen (Pascal 27.11.: Eröffnung von Hand ohne feste Uhrzeit, function hub:eroeffnung)\n"),
     ]),
     (f"{PROXY}/velocity.toml", [
         (r'<gray>Generalprobe im November</gray>"', '<gray>Start am <white>27.11.</white></gray>"'),
@@ -48,6 +59,8 @@ ERSETZEN = [
 ]
 if NUR_SMP:
     ERSETZEN = ERSETZEN[:1]
+if NUR_REPO:
+    ERSETZEN[2] = (f"{NUR_REPO}/server/velocity/velocity.toml.auszug", ERSETZEN[2][1])
 LOESCHEN = [
     f"{SMP}/plugins/Serverwahl/eroeffnet.txt",
     f"{SMP}/plugins/Serverwahl/termine.txt",
@@ -72,12 +85,14 @@ def sichern(pfad):
 
 def schreiben(pfad, text):
     if AUSFUEHREN:
-        sichern(pfad)
+        if not NUR_REPO:
+            sichern(pfad)
         open(pfad, "w", encoding="utf-8", newline="").write(text)
-        shutil.chown(pfad, "amp", "amp")
+        if not NUR_REPO:
+            shutil.chown(pfad, "amp", "amp")
 
 
-for port in ((int(os.environ.get("PORT", "25569")),) if NUR_SMP else (25577, 25567, 25568)):
+for port in (() if NUR_REPO else (int(os.environ.get("PORT", "25569")),) if NUR_SMP else (25577, 25567, 25568)):
     import socket
     with socket.socket() as s:
         s.settimeout(1)
@@ -102,6 +117,10 @@ if fehler:
 
 for pfad, neu in geplant:
     schreiben(pfad, neu)
+
+if NUR_REPO:
+    print("Repo-Modus: ausgefuehrt" if AUSFUEHREN else "Repo-Modus: nur angezeigt – mit --ausfuehren schreiben")
+    sys.exit(0)
 
 # discord.json: Test-Guilds aus den Einträgen, Einträge ohne Guild fallen weg (nicht bei NUR_SMP)
 dj = f"{GETEILT}/whitelist/discord.json"

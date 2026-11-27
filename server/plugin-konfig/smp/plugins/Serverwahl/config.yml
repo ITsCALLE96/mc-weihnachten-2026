@@ -15,7 +15,7 @@ eroeffnung:
   datei: /AMP/geteilt/status/smp-offen
   beitritt-sperren: true
   # Generalprobe: neutral; zum 27.11. wieder "<red>Der Server öffnet am <white>27.11.</white>"
-  text: "<red>Der Server ist noch nicht geöffnet"
+  text: "<red>Der Server öffnet am <white>27.11.</white>"
   # einmalig, sobald der Merker auftaucht (Konsole). Erledigt-Merker plugins/Serverwahl/eroeffnet.txt, zurückgesetzt wenn der Merker wieder fehlt
   befehle:
     - "execute if score #phase lf_phase matches 0 run function leitfaden:phase/setzen_1"
@@ -65,7 +65,7 @@ kalender:
   eintrag: "#tag"
   zeitzone: Europe/Berlin
   # GENERALPROBE NOVEMBER (Pascal 30.10.): Türchen N am N. November. Vor dem 27.11. zurück auf "12-01"
-  erster-tag: "2026-11-01"
+  erster-tag: "12-01"
   fester-tag: 0
   # Rechtsklick auf ein Türchen (Interaction mit Tag klick.tag) führt serverwahl selbst aus, sonst sperrt WorldGuard ihn in der Spawn-Region.
   # {n} = Zahl aus dem Tag <nummer-praefix><n>, z. B. insel_kal_7 → insel:kalender/tuer_7 (als der Spieler, wie „on target“ im Datapack)
@@ -189,7 +189,7 @@ termine:
   # GENERALPROBE NOVEMBER (Pascal 30.10.): liste-november gilt. Vor dem 27.11. auf "liste" (Dezember) zurückstellen.
   # Eigene Namen (…-probe), damit der Merker termine.txt die Dezember-Termine nicht als erledigt führt.
   # Nach der Probe Nether/End wieder schließen (nether close / end close) und die Leitfaden-Phase zurücksetzen (vor-dem-start.md)
-  aktive-liste: liste-november
+  aktive-liste: liste
   liste-november:
     - name: nether-probe
       zeitpunkt: "2026-11-06T18:00"
@@ -273,7 +273,6 @@ mission:
   traenke-je-stufe: 3
   # GENERALPROBE NOVEMBER (Leitung 30.10.): Spenden ab sofort statt erst ab "start" aus mission.json (27.11.). Stufe 1 startet in der Minute
   # nach dem Laden. Vor dem 27.11. Zeile entfernen und Stand zurücksetzen (vor-dem-start.md)
-  start: "2026-10-30"
   # nach jeder angenommenen Spende und beim Login bisheriger Spender (wiederholbar!), {spieler} = Kontoname. Quest „Erste Spende“ (Questbuch 30.10.)
   # Skalierung (Spawn & Welt, freigegeben Pascal 30.10.): Ziel = Grundmenge × aktive Spieler, begrenzt auf spieler-min…spieler-max (beim Stufenstart).
   # Keine Spende seit absenken-nach-tagen → alle Ziele der Stufe × (1 − absenkung), nie unter dem Gespendeten, höchstens absenkungen-max je Stufe

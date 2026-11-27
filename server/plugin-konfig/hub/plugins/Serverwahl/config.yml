@@ -44,7 +44,7 @@ eroeffnung:
   datei: /AMP/geteilt/status/smp-offen
   ausloeser: {objective: insel_zustand, eintrag: "#offen", ab: 1}
   # Generalprobe: neutral; zum 27.11. wieder "<red>Der Server öffnet am <white>27.11.</white>"
-  text: "<red>Der Server ist noch nicht geöffnet"
+  text: "<red>Der Server öffnet am <white>27.11.</white>"
 # Crate-Kisten im Fantasy Village: Rechtsklick öffnet das Menü der Kategorie.
 # Koordinaten vom Testserver (Leitung 24.10.), nach dem Hub-Aufbau der Spawn-&-Welt-Session prüfen.
 kisten:
@@ -66,7 +66,7 @@ kategorien:
         beschreibung:
           - "<gray>Survival mit dem Weihnachts-Modpack"
           # Generalprobe; zum 27.11. wieder "<gray>Start am <white>27.11.</white>"
-          - "<gray>Generalprobe im November"
+          - "<gray>Start am <white>27.11.</white>"
           - ""
           - "<yellow>Klicken zum Beitreten"
   alle:
@@ -156,7 +156,7 @@ termine:
   zeitzone: Europe/Berlin
   # GENERALPROBE NOVEMBER (Pascal 30.10.): liste-november gilt (SMP ist für Tester schon offen, daher ohne Start-Termine).
   # Vor dem 27.11. auf "liste" (Dezember) zurückstellen. Eigene Namen, damit termine.txt die Dezember-Termine nicht als erledigt führt
-  aktive-liste: liste-november
+  aktive-liste: liste
   liste-november:
     - name: nether-probe
       zeitpunkt: "2026-11-06T18:00"
@@ -174,18 +174,7 @@ termine:
       event: end
   # Dezember (echter Start)
   liste:
-    - name: start-ankuendigung
-      zeitpunkt: "2026-11-27T18:00"
-      ankuendigen: [1440, 60, 30, 10, 5, 1]
-      countdown: 0
-      text: "<gold>Der Server öffnet!"
-      befehle: []
-    - name: start-rueckfall
-      zeitpunkt: "2026-11-27T18:10"
-      ankuendigen: []
-      countdown: 0
-      text: "Eröffnung"
-      befehle: ["execute if score #offen insel_zustand matches 0 run function hub:eroeffnung"]
+    # start-ankuendigung (18:00) und start-rueckfall (18:10) entfallen (Pascal 27.11.: Eröffnung von Hand ohne feste Uhrzeit, function hub:eroeffnung)
     # Nether/End: im Hub nur Countdown und dezente Stimmung (geöffnet wird auf dem SMP), gleiche Zeitpunkte wie dort
     - name: nether
       zeitpunkt: "2026-12-11T18:00"
@@ -233,7 +222,7 @@ discord-whitelist:
     # Erlaubte Discord-Server (Guild-IDs, in Anführungszeichen); andere werden mit 403 abgelehnt. Beim Einrichten eintragen (Leitung/Bot-Session):
     # Server der Jungs, Community-Server … Leer = alle Anmeldungen abgelehnt
     # Testserver-C96, testserver crleon (fliegen später raus), leonraws - cruiserDE (Final-Server) – Leitung 30.10., Go von Pascal
-    gilden: ["1555895861458767872", "1561036947541987360", "899675876298469457"]
+    gilden: ["899675876298469457"]
 # AUS, nur als Option (Pascal 01.11.: live keine geplanten Neustarts, Ansage von Hand in der AMP-Konsole). Neustart bei Bedarf (kein täglicher Neustart mehr, Hub nur wenn sich am Hub etwas ändert): /serverwahl neustart in <minuten> |
 # abbrechen | test <sek>. Chat 60/30/10/5/1 Minuten vorher, Countdown 10 s; nach Discord sendet nur das SMP. Neustart per Cron auf VM200
 # (server/vm200/mc-neustart-bedarf.sh) anhand des Merkers <ordner>/<instanz>.
