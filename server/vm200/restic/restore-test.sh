@@ -13,7 +13,7 @@ ergebnis() {  # Status für Alarm/Auswertung: {"zeit":…, "ok":true/false, "tex
   python3 -c "import json,sys,time;json.dump({'zeit':int(time.time()),'ok':sys.argv[1]=='1','text':sys.argv[2]},open(sys.argv[3],'w'))" "$1" "$2" "$ST" 2>/dev/null || true
 }
 frei=$(df --output=avail -B1G /srv/ampdata | tail -1 | tr -dc 0-9)
-welt=$(du -s -BG --exclude=lss-lod /home/amp/.ampdata/instances/MinecraftSMP01/Minecraft/world | tr -dc 0-9)
+welt=$(du -s -BG --exclude=lss-lod /home/amp/.ampdata/instances/MinecraftSMP01/Minecraft/world | cut -f1 | tr -dc 0-9)
 [ "$frei" -gt $(( welt * 2 )) ] || { echo "Abbruch: zu wenig Platz auf /srv/ampdata ($frei GB frei, Welt $welt GB)"; ergebnis 0 "zu wenig Platz"; exit 0; }
 J=/usr/lib/jvm/temurin-25-jdk-amd64/bin/java
 mkdir -p "$D"
