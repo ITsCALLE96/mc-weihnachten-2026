@@ -63,10 +63,10 @@ test('Spawn-Datapack: kein Befehl reicht über die Grenze y 80 (sonst würde hoc
   assert.deepEqual(quer, []);
 });
 
-test('Standhöhe: Weltspawn mindestens y 186, bei hohem Boden kein Absenken', async () => {
+test('Standhöhe: Weltspawn mindestens y 230 (Pascal 27.11., Insel von weitem sichtbar), bei hohem Boden kein Absenken', async () => {
   const { hochFuer, STAND } = await import('./welt.mjs');
-  assert.equal(STAND, 186);
-  assert.equal(hochFuer(-1), 31); // Boden 65 → Spawn 155 + 31 = 186
-  assert.equal(hochFuer(10), 20);
-  assert.equal(hochFuer(40), 0); // Boden 106 → Spawn 196 bleibt
+  assert.equal(STAND, 230);
+  assert.equal(hochFuer(-1), 75); // Boden 65 → Spawn 155 + 75 = 230
+  assert.equal(hochFuer(34), 40); // Boden 100 → Spawn 190 + 40 = 230
+  assert.equal(hochFuer(80), 0); // Boden 146 → Spawn 236 bleibt
 });

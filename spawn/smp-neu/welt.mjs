@@ -13,7 +13,7 @@ import { hole } from '../../tools/schem.mjs';
 export const BAU = { x: 0, z: 48, boden: 66 };
 // Pascal 31.10.: Spawn-Insel und Weihnachtsinsel deutlich höher, Spieler-Standfläche (Weltspawn) mindestens auf y STAND, Plattform bleibt am Boden.
 // Bau-Lage: Weltspawn y 156. hoch = was die Inseln über den Bodenversatz dy hinaus steigen (verschieben.mjs, Höhen ab y 80)
-export const STAND = 186;
+export const STAND = 230;
 export const hochFuer = (dy, stand = STAND) => Math.max(0, stand - (156 + dy));
 // Bereiche in Bau-Lage: Insel (Kreis um die Ovalmitte, Unterkante 89), Weihnachtsinsel (Kasten, Unterkante 100), Lichtung um die Rückweg-Plattform
 export const BEREICHE = {
