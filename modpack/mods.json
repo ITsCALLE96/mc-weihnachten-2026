@@ -98,7 +98,7 @@
   ],
   "lokal": [
     "../block-marker/build/libs/block-marker-1.0.0.jar",
-    "../quest-details/build/libs/quest-details-1.0.0.jar"
+    "../quest-details/build/libs/quest-details-1.1.0.jar"
   ],
   "server": [
     {

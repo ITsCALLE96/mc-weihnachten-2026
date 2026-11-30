@@ -108,4 +108,4 @@ Minecraft 26.3, Fabric Loader 0.20.1
 | shaderpacks/ComplementaryReimagined_r5.9.3.zip | https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/ComplementaryReimagined_r5.9.3.zip |
 | shaderpacks/ComplementaryUnbound_r5.9.3.zip | https://cdn.modrinth.com/data/R6NEzAwj/versions/B1kyfoUZ/ComplementaryUnbound_r5.9.3.zip |
 | overrides/mods/block-marker-1.0.0.jar | eigene Mod, liegt im Pack |
-| overrides/mods/quest-details-1.0.0.jar | eigene Mod, liegt im Pack |
+| overrides/mods/quest-details-1.1.0.jar | eigene Mod, liegt im Pack |
