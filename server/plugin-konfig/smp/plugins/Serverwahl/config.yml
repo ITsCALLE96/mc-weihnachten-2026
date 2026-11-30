@@ -312,3 +312,13 @@ tps:
   status-ordner: /AMP/geteilt/status
   sekunden: 20
   verlauf-tage: 30
+
+# /sethome, /home, /spawn (Pascal 30.11.): ein Home je Spieler, stillstehen, Abbruch bei Bewegung oder Schaden, gratis, nur Oberwelt.
+# sethome-spawn-abstand: so viele Blöcke um den Weltspawn lässt sich kein Home setzen
+teleport:
+  aktiv: true
+  aufwaermzeit-sekunden: 5
+  home-abklingzeit-minuten: 10
+  spawn-abklingzeit-minuten: 30
+  sethome-abklingzeit-minuten: 30
+  sethome-spawn-abstand: 150

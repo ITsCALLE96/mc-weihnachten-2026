@@ -23,6 +23,18 @@ commands:
     usage: "/bestenliste [kategorie]"
     aliases: [top]
     permission: serverwahl.bestenliste
+  sethome:
+    description: "Home an deinem Standort setzen (Oberwelt, nicht am Spawn)"
+    usage: "/sethome"
+    permission: serverwahl.teleport
+  home:
+    description: "Zu deinem Home teleportieren"
+    usage: "/home"
+    permission: serverwahl.teleport
+  spawn:
+    description: "Zum Weltspawn teleportieren"
+    usage: "/spawn"
+    permission: serverwahl.teleport
   tpsanzeige:
     description: "TPS, MSPT und Spielerzahl als Bossbar an/aus (Admins)"
     usage: "/tpsanzeige"
@@ -32,6 +44,9 @@ commands:
     usage: "/mission [abholen|spenden]"
     permission: serverwahl.mission
 permissions:
+  serverwahl.teleport:
+    description: /sethome, /home, /spawn
+    default: true
   serverwahl.bestenliste:
     default: true
   serverwahl.tps:

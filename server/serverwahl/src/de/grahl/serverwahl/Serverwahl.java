@@ -93,6 +93,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private TpsWaechter tpsWaechter;
     private Clans clans;
     private BestenlisteBefehl bestenlisteBefehl;
+    private Teleport teleport;
     private WinterRaeumen winterRaeumen;
     /** Tode in der Tab-Liste (Ziel „tode“), siehe laden() */
     private boolean todeInTab;
@@ -408,6 +409,15 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             getCommand("bestenliste").setTabCompleter(bestenlisteBefehl);
         }
         bestenlisteBefehl.laden(getConfig().getConfigurationSection("bestenliste-befehl"));
+        // /sethome, /home, /spawn (Pascal 30.11.), nur wo teleport.aktiv (SMP)
+        if (teleport == null) {
+            teleport = new Teleport(this);
+            getServer().getPluginManager().registerEvents(teleport, this);
+            for (String befehl : new String[] {"sethome", "home", "spawn"}) {
+                getCommand(befehl).setExecutor(teleport);
+            }
+        }
+        teleport.laden(getConfig().getConfigurationSection("teleport"));
         xaeroWeltId = getConfig().getInt("xaero-welt-id", 0);
         beitrittOrt = getConfig().getString("beitritt-ort", "").trim();
         // Regeln in der TAB-Liste (Leitung 30.10., Quelle server/REGELN.md): Zeilen als Liste, beim Beitritt und bei jedem Reload gesendet

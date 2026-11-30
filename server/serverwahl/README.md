@@ -106,6 +106,8 @@ bzw. Enderauge neu (`dimensionZu`), fällt also mit dem nächsten Versuch. `func
 
 ## /bestenliste (01.11.)
 
+**Teleport (Pascal 30.11.):** `/sethome`, `/home`, `/spawn` (Permission `serverwahl.teleport`, Standard für alle), nur mit `teleport.aktiv` (SMP). Ein Home je Spieler, 5 s stillstehen, Abbruch bei Bewegung oder Schaden, Abklingzeit home 10 min, spawn 30 min, sethome 30 min (beginnt erst nach Erfolg), nicht näher als 150 Blöcke am Weltspawn setzbar, nur Oberwelt (Start und Ziel), vor dem Teleport wird der Zielort geprüft. Daten: `plugins/Serverwahl/homes.yml` (ist sie unlesbar, wird nichts überschrieben). Test: `TeleportRegelnTest`.
+
 `/bestenliste` (Alias `/top`, Permission `serverwahl.bestenliste`, Standard für alle) im Hub und im SMP: liest die Bestenlisten-Datei der Statistik (`/AMP/geteilt/bestenliste/bestenliste.json`, dieselbe wie die Hub-Figuren), rechnet nichts selbst. Ohne Argument je Kategorie die Top 3 in einer Zeile (Hover: Untertitel und Werte, Klick: ganze Liste), `/bestenliste <kategorie>` (id oder deutscher Titel, Tab-Vervollständigung) die Top 10 und der eigene Platz, auch außerhalb der Top 10, sofern die Datei ihn enthält. Dazu „Stand vor X Min.“. Abklingzeit 3 s je Spieler (Ops ausgenommen). Config optional `bestenliste-befehl: {aktiv, datei, abklingzeit-sekunden}`. Test: `BestenlisteBefehlTest`.
 
 ## TPS in der Tab-Liste (12.11.)
