@@ -1,0 +1,49 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.teleport.schritt.1",
+        "fallback": "/sethome saves where you stand as your home. You have one and can move it every 30 minutes, at least 150 blocks from spawn."
+      },
+      "items": [
+        "minecraft:red_bed"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.teleport.schritt.2",
+        "fallback": "/home takes you home, once every 10 minutes."
+      },
+      "items": [
+        "minecraft:oak_door"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.teleport.schritt.3",
+        "fallback": "/spawn takes you to spawn, once every 30 minutes."
+      },
+      "items": [
+        "minecraft:nether_star"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.teleport.schritt.4",
+        "fallback": "Stand still for 5 seconds. Moving or taking damage cancels it. It is free."
+      },
+      "items": [
+        "minecraft:clock"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.teleport.schritt.5",
+        "fallback": "All three work in the Overworld only. If the target is blocked or dangerous, you are not teleported."
+      },
+      "items": [
+        "minecraft:grass_block"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "parent": "leitfaden:info/teleport",
+  "criteria": {
+    "info": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "questbuch.info.befehle.titel",
+      "fallback": "More Commands"
+    },
+    "description": [
+      "",
+      {
+        "translate": "questbuch.info.befehle.tun",
+        "fallback": "/hub, /bestenliste, /mission, /nick and clans."
+      }
+    ],
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

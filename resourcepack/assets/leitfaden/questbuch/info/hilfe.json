@@ -1,0 +1,31 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.hilfe.schritt.1",
+        "fallback": "Ask on Discord first. Your contacts are ITsCALLE96 and the moderators."
+      },
+      "items": [
+        "minecraft:bell"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.hilfe.schritt.2",
+        "fallback": "Reporting a bug: what you did, where you were (F3 shows coordinates), ideally with a screenshot."
+      },
+      "items": [
+        "minecraft:writable_book"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.hilfe.schritt.3",
+        "fallback": "Server address: mc.grahl.cloud (Java 26.3; Bedrock port 19132). Joining requires signing up on Discord."
+      },
+      "items": [
+        "minecraft:oak_sign"
+      ]
+    }
+  ]
+}

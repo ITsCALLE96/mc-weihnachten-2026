@@ -1,0 +1,67 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.1",
+        "fallback": "Be respectful: no insults, no spam."
+      },
+      "items": [
+        "minecraft:poppy"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.2",
+        "fallback": "No griefing, no stealing, do not change other players’ builds."
+      },
+      "items": [
+        "minecraft:chest"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.3",
+        "fallback": "No cheats, hacks, X-ray or unfair mods (the modpack is allowed)."
+      },
+      "items": [
+        "minecraft:barrier"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.4",
+        "fallback": "PvP only if both players agree."
+      },
+      "items": [
+        "minecraft:iron_sword"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.5",
+        "fallback": "Keep your distance from other builds; no building on the spawn island."
+      },
+      "items": [
+        "minecraft:oak_fence"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.6",
+        "fallback": "No lag machines or huge farms without asking first."
+      },
+      "items": [
+        "minecraft:piston"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.regeln.schritt.7",
+        "fallback": "Problems? Ask ITsCALLE96 or a moderator on Discord."
+      },
+      "items": [
+        "minecraft:bell"
+      ]
+    }
+  ]
+}

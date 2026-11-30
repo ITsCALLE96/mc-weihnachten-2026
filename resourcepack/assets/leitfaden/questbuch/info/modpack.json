@@ -1,0 +1,49 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.modpack.schritt.1",
+        "fallback": "Only the server resource pack, loaded when you join, is required. The modpack is optional."
+      },
+      "items": [
+        "minecraft:painting"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.modpack.schritt.2",
+        "fallback": "Find the modpack and instructions in the Discord channel #mc-modpack."
+      },
+      "items": [
+        "minecraft:crafting_table"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.modpack.schritt.3",
+        "fallback": "L opens this quest book. With the modpack, clicking a card opens the guide on the right."
+      },
+      "items": [
+        "minecraft:book"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.modpack.schritt.4",
+        "fallback": "With the modpack: M opens the world map, B sets a waypoint."
+      },
+      "items": [
+        "minecraft:map"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.modpack.schritt.5",
+        "fallback": "With the modpack: V opens voice chat, Ä (key next to L on German keyboards) mutes your mic."
+      },
+      "items": [
+        "minecraft:note_block"
+      ]
+    }
+  ]
+}

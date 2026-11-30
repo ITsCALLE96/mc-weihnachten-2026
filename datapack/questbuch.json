@@ -2403,6 +2403,106 @@
           }
         }
       ]
+    },
+    {
+      "id": "info",
+      "phase": 1,
+      "icon": "minecraft:oak_sign",
+      "hintergrund": "minecraft:block/spruce_planks",
+      "de": {
+        "titel": "Server-Info",
+        "beschreibung": "Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte."
+      },
+      "en": {
+        "titel": "Server Info",
+        "beschreibung": "Rules, commands, dates and help to look up. Click a card."
+      },
+      "quests": [
+        {
+          "id": "regeln",
+          "parent": "start",
+          "icon": "minecraft:writable_book",
+          "erkennung": "info",
+          "de": {
+            "titel": "Regelwerk",
+            "tun": "Die Server-Regeln. Klick für alle 7 Punkte."
+          },
+          "en": {
+            "titel": "Rules",
+            "tun": "The server rules. Click to read all 7."
+          }
+        },
+        {
+          "id": "teleport",
+          "parent": "regeln",
+          "icon": "minecraft:red_bed",
+          "erkennung": "info",
+          "de": {
+            "titel": "Home und Spawn",
+            "tun": "/sethome, /home und /spawn. Klick für die Abklingzeiten."
+          },
+          "en": {
+            "titel": "Home and Spawn",
+            "tun": "/sethome, /home and /spawn. Click for the cooldowns."
+          }
+        },
+        {
+          "id": "befehle",
+          "parent": "teleport",
+          "icon": "minecraft:compass",
+          "erkennung": "info",
+          "de": {
+            "titel": "Weitere Befehle",
+            "tun": "/hub, /bestenliste, /mission, /nick und Clans."
+          },
+          "en": {
+            "titel": "More Commands",
+            "tun": "/hub, /bestenliste, /mission, /nick and clans."
+          }
+        },
+        {
+          "id": "termine",
+          "parent": "befehle",
+          "icon": "minecraft:clock",
+          "erkennung": "info",
+          "de": {
+            "titel": "Termine",
+            "tun": "Wann Kalender, Nether und End öffnen."
+          },
+          "en": {
+            "titel": "Dates",
+            "tun": "When the calendar, Nether and End open."
+          }
+        },
+        {
+          "id": "modpack",
+          "parent": "termine",
+          "icon": "minecraft:spyglass",
+          "erkennung": "info",
+          "de": {
+            "titel": "Modpack und Tasten",
+            "tun": "Das freiwillige Modpack und wichtige Tasten."
+          },
+          "en": {
+            "titel": "Modpack and Keys",
+            "tun": "The optional modpack and important keys."
+          }
+        },
+        {
+          "id": "hilfe",
+          "parent": "modpack",
+          "icon": "minecraft:bell",
+          "erkennung": "info",
+          "de": {
+            "titel": "Hilfe",
+            "tun": "An wen du dich wendest, wenn etwas nicht klappt."
+          },
+          "en": {
+            "titel": "Help",
+            "tun": "Who to ask when something does not work."
+          }
+        }
+      ]
     }
   ],
   "texte": {

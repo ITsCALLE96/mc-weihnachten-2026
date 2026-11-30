@@ -1,0 +1,49 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.befehle.schritt.1",
+        "fallback": "/hub (or /lobby) takes you to the hub. On your next login you return to where you were last."
+      },
+      "items": [
+        "minecraft:ender_chest"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.befehle.schritt.2",
+        "fallback": "/bestenliste (or /top) shows the leaderboards; add a category for the top 10 and your rank."
+      },
+      "items": [
+        "minecraft:gold_ingot"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.befehle.schritt.3",
+        "fallback": "/mission shows the Christmas island progress, /mission abholen collects open rewards."
+      },
+      "items": [
+        "minecraft:snowball"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.befehle.schritt.4",
+        "fallback": "/nick <name> sets your nickname, /nick reset removes it."
+      },
+      "items": [
+        "minecraft:name_tag"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.befehle.schritt.5",
+        "fallback": "Create clans and invite people with the clan panel in the Discord channel #mc-teams."
+      },
+      "items": [
+        "minecraft:white_banner"
+      ]
+    }
+  ]
+}

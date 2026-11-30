@@ -1,0 +1,27 @@
+{
+  "parent": "leitfaden:info/regeln",
+  "criteria": {
+    "info": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:red_bed"
+    },
+    "title": {
+      "translate": "questbuch.info.teleport.titel",
+      "fallback": "Home and Spawn"
+    },
+    "description": [
+      "",
+      {
+        "translate": "questbuch.info.teleport.tun",
+        "fallback": "/sethome, /home and /spawn. Click for the cooldowns."
+      }
+    ],
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

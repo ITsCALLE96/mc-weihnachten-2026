@@ -9,6 +9,7 @@ execute if score #phase lf_phase matches 1.. unless entity @s[advancements={leit
 execute if score #phase lf_phase matches 1.. unless entity @s[advancements={leitfaden:entdecken/start=true}] run function leitfaden:questbuch/neu/entdecken
 execute if score #phase lf_phase matches 2.. unless entity @s[advancements={leitfaden:nether/start=true}] run function leitfaden:questbuch/neu/nether
 execute if score #phase lf_phase matches 4.. unless entity @s[advancements={leitfaden:end/start=true}] run function leitfaden:questbuch/neu/end
+execute if score #phase lf_phase matches 1.. unless entity @s[advancements={leitfaden:info/start=true}] run function leitfaden:questbuch/neu/info
 
 # Schon erreichte Vanilla-Fortschritte nachreichen (z. B. Spieler aus dem Testlauf)
 execute if entity @s[advancements={minecraft:story/root=true}] run advancement grant @s only leitfaden:ankommen/werkbank

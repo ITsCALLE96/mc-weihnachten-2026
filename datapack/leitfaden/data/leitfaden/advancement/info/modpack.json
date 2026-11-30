@@ -1,0 +1,27 @@
+{
+  "parent": "leitfaden:info/termine",
+  "criteria": {
+    "info": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:spyglass"
+    },
+    "title": {
+      "translate": "questbuch.info.modpack.titel",
+      "fallback": "Modpack and Keys"
+    },
+    "description": [
+      "",
+      {
+        "translate": "questbuch.info.modpack.tun",
+        "fallback": "The optional modpack and important keys."
+      }
+    ],
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

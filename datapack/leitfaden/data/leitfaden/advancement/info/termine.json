@@ -1,0 +1,27 @@
+{
+  "parent": "leitfaden:info/befehle",
+  "criteria": {
+    "info": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:clock"
+    },
+    "title": {
+      "translate": "questbuch.info.termine.titel",
+      "fallback": "Dates"
+    },
+    "description": [
+      "",
+      {
+        "translate": "questbuch.info.termine.tun",
+        "fallback": "When the calendar, Nether and End open."
+      }
+    ],
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

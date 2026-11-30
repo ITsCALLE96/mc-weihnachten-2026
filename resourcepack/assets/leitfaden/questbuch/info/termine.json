@@ -1,0 +1,49 @@
+{
+  "schritte": [
+    {
+      "text": {
+        "translate": "questbuch.info.termine.schritt.1",
+        "fallback": "From 1 December: the advent calendar at spawn, one new door every day."
+      },
+      "items": [
+        "minecraft:chest"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.termine.schritt.2",
+        "fallback": "Friday 11 December, 6 pm (German time): the Nether opens."
+      },
+      "items": [
+        "minecraft:netherrack"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.termine.schritt.3",
+        "fallback": "Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight."
+      },
+      "items": [
+        "minecraft:end_stone"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.termine.schritt.4",
+        "fallback": "24 to 26 December: villagers sell everything at half price."
+      },
+      "items": [
+        "minecraft:emerald"
+      ]
+    },
+    {
+      "text": {
+        "translate": "questbuch.info.termine.schritt.5",
+        "fallback": "New Year’s Eve: fireworks at midnight."
+      },
+      "items": [
+        "minecraft:firework_rocket"
+      ]
+    }
+  ]
+}

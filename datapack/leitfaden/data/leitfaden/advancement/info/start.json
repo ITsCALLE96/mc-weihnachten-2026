@@ -1,0 +1,24 @@
+{
+  "criteria": {
+    "freigeschaltet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_sign"
+    },
+    "title": {
+      "translate": "questbuch.info.titel",
+      "fallback": "Server Info"
+    },
+    "description": {
+      "translate": "questbuch.info.beschreibung",
+      "fallback": "Rules, commands, dates and help to look up. Click a card."
+    },
+    "background": "minecraft:block/spruce_planks",
+    "hidden": true,
+    "show_toast": true,
+    "announce_to_chat": false
+  }
+}

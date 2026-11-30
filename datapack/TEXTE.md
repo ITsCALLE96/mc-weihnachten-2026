@@ -1306,3 +1306,66 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 5. Wende jede Vorlage einmal am Schmiedetisch auf eine Rüstung an. · _Apply each template once to armor at a smithing table._
 - 📍 Die Turmspitze liegt in Truhen der Endsiedlungen. · _The Spire template is in End city chests._ · minecraft:end_highlands, minecraft:end_midlands
 - 📍 Stille und Warthof liegen in antiken Städten. · _Silence and Ward are in ancient cities._ · minecraft:deep_dark
+
+## Server-Info / Server Info (ab Phase 1)
+
+_Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rules, commands, dates and help to look up. Click a card._
+
+| Quest | Deutsch | English | Vanilla |
+|---|---|---|---|
+| regeln | **Regelwerk** Die Server-Regeln. Klick für alle 7 Punkte. | **Rules** The server rules. Click to read all 7. | Info |
+| teleport | **Home und Spawn** /sethome, /home und /spawn. Klick für die Abklingzeiten. | **Home and Spawn** /sethome, /home and /spawn. Click for the cooldowns. | Info |
+| befehle | **Weitere Befehle** /hub, /bestenliste, /mission, /nick und Clans. | **More Commands** /hub, /bestenliste, /mission, /nick and clans. | Info |
+| termine | **Termine** Wann Kalender, Nether und End öffnen. | **Dates** When the calendar, Nether and End open. | Info |
+| modpack | **Modpack und Tasten** Das freiwillige Modpack und wichtige Tasten. | **Modpack and Keys** The optional modpack and important keys. | Info |
+| hilfe | **Hilfe** An wen du dich wendest, wenn etwas nicht klappt. | **Help** Who to ask when something does not work. | Info |
+
+### Schritte Server-Info (Seitenleiste)
+
+**regeln**
+
+1. Respektvoll bleiben: kein Beleidigen, kein Spammen. · _Be respectful: no insults, no spam._
+2. Kein Griefing, kein Stehlen, Bauten anderer nicht verändern. · _No griefing, no stealing, do not change other players’ builds._
+3. Keine Cheats, Hacks, X-Ray oder unfaire Mods (erlaubt ist das Modpack). · _No cheats, hacks, X-ray or unfair mods (the modpack is allowed)._
+4. PvP nur, wenn beide wollen. · _PvP only if both players agree._
+5. Abstand zu fremden Bauten halten, auf der Spawn-Insel wird nicht gebaut. · _Keep your distance from other builds; no building on the spawn island._
+6. Keine Lag-Maschinen bzw. riesigen Farmen ohne Absprache. · _No lag machines or huge farms without asking first._
+7. Bei Problemen: ITsCALLE96 oder Moderatoren im Discord ansprechen. · _Problems? Ask ITsCALLE96 or a moderator on Discord._
+
+**teleport**
+
+1. /sethome merkt sich deinen Standort als Home. Du hast eins und kannst es alle 30 Minuten neu setzen, nicht näher als 150 Blöcke am Spawn. · _/sethome saves where you stand as your home. You have one and can move it every 30 minutes, at least 150 blocks from spawn._
+2. /home bringt dich zu deinem Home, alle 10 Minuten. · _/home takes you home, once every 10 minutes._
+3. /spawn bringt dich zum Spawn, alle 30 Minuten. · _/spawn takes you to spawn, once every 30 minutes._
+4. Bleib 5 Sekunden stehen. Bewegst du dich oder nimmst du Schaden, wird abgebrochen. Es kostet nichts. · _Stand still for 5 seconds. Moving or taking damage cancels it. It is free._
+5. Alle drei gehen nur in der Oberwelt. Ist das Ziel zugebaut oder gefährlich, wirst du nicht teleportiert. · _All three work in the Overworld only. If the target is blocked or dangerous, you are not teleported._
+
+**befehle**
+
+1. /hub (oder /lobby) bringt dich in den Hub. Beim nächsten Login landest du wieder dort, wo du zuletzt warst. · _/hub (or /lobby) takes you to the hub. On your next login you return to where you were last._
+2. /bestenliste (oder /top) zeigt die Bestenlisten, mit Kategorie dahinter die Top 10 und deinen Platz. · _/bestenliste (or /top) shows the leaderboards; add a category for the top 10 and your rank._
+3. /mission zeigt den Stand der Weihnachtsinsel, /mission abholen holt offene Belohnungen. · _/mission shows the Christmas island progress, /mission abholen collects open rewards._
+4. /nick <Name> setzt deinen Nickname, /nick reset nimmt ihn zurück. · _/nick <name> sets your nickname, /nick reset removes it._
+5. Clans gründest du und lädst ein über das Clan-Panel im Discord-Kanal #mc-teams. · _Create clans and invite people with the clan panel in the Discord channel #mc-teams._
+
+**termine**
+
+1. Ab 1. Dezember: Winterkalender am Spawn, jeden Tag ein neues Türchen. · _From 1 December: the advent calendar at spawn, one new door every day._
+2. Freitag, 11.12., 18 Uhr: Der Nether öffnet. · _Friday 11 December, 6 pm (German time): the Nether opens._
+3. Freitag, 18.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf. · _Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight._
+4. 24. bis 26.12.: Dorfbewohner verkaufen alles zum halben Preis. · _24 to 26 December: villagers sell everything at half price._
+5. Silvester: Feuerwerk um Mitternacht. · _New Year’s Eve: fireworks at midnight._
+
+**modpack**
+
+1. Pflicht ist nur das Server-Resourcepack, das beim Beitritt geladen wird. Das Modpack ist freiwillig. · _Only the server resource pack, loaded when you join, is required. The modpack is optional._
+2. Modpack und Anleitung findest du im Discord-Kanal #mc-modpack. · _Find the modpack and instructions in the Discord channel #mc-modpack._
+3. L öffnet dieses Questbuch. Mit Modpack öffnet ein Klick auf eine Karte die Anleitung rechts. · _L opens this quest book. With the modpack, clicking a card opens the guide on the right._
+4. Mit Modpack: M öffnet die Weltkarte, B setzt einen Wegpunkt. · _With the modpack: M opens the world map, B sets a waypoint._
+5. Mit Modpack: V öffnet den Voice Chat, Ä schaltet dein Mikro stumm. · _With the modpack: V opens voice chat, Ä (key next to L on German keyboards) mutes your mic._
+
+**hilfe**
+
+1. Frag zuerst im Discord. Ansprechpartner sind ITsCALLE96 und die Moderatoren. · _Ask on Discord first. Your contacts are ITsCALLE96 and the moderators._
+2. Fehler melden: Was hast du gemacht, wo warst du (F3 zeigt die Koordinaten), gern mit Screenshot. · _Reporting a bug: what you did, where you were (F3 shows coordinates), ideally with a screenshot._
+3. Serveradresse: mc.grahl.cloud (Java 26.3; Bedrock mit Port 19132). Beitreten geht nur mit Anmeldung im Discord. · _Server address: mc.grahl.cloud (Java 26.3; Bedrock port 19132). Joining requires signing up on Discord._

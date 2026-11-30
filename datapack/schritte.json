@@ -5969,5 +5969,239 @@
         ]
       }
     ]
+  },
+  "info/regeln": {
+    "schritte": [
+      {
+        "de": "Respektvoll bleiben: kein Beleidigen, kein Spammen.",
+        "en": "Be respectful: no insults, no spam.",
+        "items": [
+          "minecraft:poppy"
+        ]
+      },
+      {
+        "de": "Kein Griefing, kein Stehlen, Bauten anderer nicht verändern.",
+        "en": "No griefing, no stealing, do not change other players’ builds.",
+        "items": [
+          "minecraft:chest"
+        ]
+      },
+      {
+        "de": "Keine Cheats, Hacks, X-Ray oder unfaire Mods (erlaubt ist das Modpack).",
+        "en": "No cheats, hacks, X-ray or unfair mods (the modpack is allowed).",
+        "items": [
+          "minecraft:barrier"
+        ]
+      },
+      {
+        "de": "PvP nur, wenn beide wollen.",
+        "en": "PvP only if both players agree.",
+        "items": [
+          "minecraft:iron_sword"
+        ]
+      },
+      {
+        "de": "Abstand zu fremden Bauten halten, auf der Spawn-Insel wird nicht gebaut.",
+        "en": "Keep your distance from other builds; no building on the spawn island.",
+        "items": [
+          "minecraft:oak_fence"
+        ]
+      },
+      {
+        "de": "Keine Lag-Maschinen bzw. riesigen Farmen ohne Absprache.",
+        "en": "No lag machines or huge farms without asking first.",
+        "items": [
+          "minecraft:piston"
+        ]
+      },
+      {
+        "de": "Bei Problemen: ITsCALLE96 oder Moderatoren im Discord ansprechen.",
+        "en": "Problems? Ask ITsCALLE96 or a moderator on Discord.",
+        "items": [
+          "minecraft:bell"
+        ]
+      }
+    ]
+  },
+  "info/teleport": {
+    "schritte": [
+      {
+        "de": "/sethome merkt sich deinen Standort als Home. Du hast eins und kannst es alle 30 Minuten neu setzen, nicht näher als 150 Blöcke am Spawn.",
+        "en": "/sethome saves where you stand as your home. You have one and can move it every 30 minutes, at least 150 blocks from spawn.",
+        "items": [
+          "minecraft:red_bed"
+        ]
+      },
+      {
+        "de": "/home bringt dich zu deinem Home, alle 10 Minuten.",
+        "en": "/home takes you home, once every 10 minutes.",
+        "items": [
+          "minecraft:oak_door"
+        ]
+      },
+      {
+        "de": "/spawn bringt dich zum Spawn, alle 30 Minuten.",
+        "en": "/spawn takes you to spawn, once every 30 minutes.",
+        "items": [
+          "minecraft:nether_star"
+        ]
+      },
+      {
+        "de": "Bleib 5 Sekunden stehen. Bewegst du dich oder nimmst du Schaden, wird abgebrochen. Es kostet nichts.",
+        "en": "Stand still for 5 seconds. Moving or taking damage cancels it. It is free.",
+        "items": [
+          "minecraft:clock"
+        ]
+      },
+      {
+        "de": "Alle drei gehen nur in der Oberwelt. Ist das Ziel zugebaut oder gefährlich, wirst du nicht teleportiert.",
+        "en": "All three work in the Overworld only. If the target is blocked or dangerous, you are not teleported.",
+        "items": [
+          "minecraft:grass_block"
+        ]
+      }
+    ]
+  },
+  "info/befehle": {
+    "schritte": [
+      {
+        "de": "/hub (oder /lobby) bringt dich in den Hub. Beim nächsten Login landest du wieder dort, wo du zuletzt warst.",
+        "en": "/hub (or /lobby) takes you to the hub. On your next login you return to where you were last.",
+        "items": [
+          "minecraft:ender_chest"
+        ]
+      },
+      {
+        "de": "/bestenliste (oder /top) zeigt die Bestenlisten, mit Kategorie dahinter die Top 10 und deinen Platz.",
+        "en": "/bestenliste (or /top) shows the leaderboards; add a category for the top 10 and your rank.",
+        "items": [
+          "minecraft:gold_ingot"
+        ]
+      },
+      {
+        "de": "/mission zeigt den Stand der Weihnachtsinsel, /mission abholen holt offene Belohnungen.",
+        "en": "/mission shows the Christmas island progress, /mission abholen collects open rewards.",
+        "items": [
+          "minecraft:snowball"
+        ]
+      },
+      {
+        "de": "/nick <Name> setzt deinen Nickname, /nick reset nimmt ihn zurück.",
+        "en": "/nick <name> sets your nickname, /nick reset removes it.",
+        "items": [
+          "minecraft:name_tag"
+        ]
+      },
+      {
+        "de": "Clans gründest du und lädst ein über das Clan-Panel im Discord-Kanal #mc-teams.",
+        "en": "Create clans and invite people with the clan panel in the Discord channel #mc-teams.",
+        "items": [
+          "minecraft:white_banner"
+        ]
+      }
+    ]
+  },
+  "info/termine": {
+    "schritte": [
+      {
+        "de": "Ab 1. Dezember: Winterkalender am Spawn, jeden Tag ein neues Türchen.",
+        "en": "From 1 December: the advent calendar at spawn, one new door every day.",
+        "items": [
+          "minecraft:chest"
+        ]
+      },
+      {
+        "de": "Freitag, 11.12., 18 Uhr: Der Nether öffnet.",
+        "en": "Friday 11 December, 6 pm (German time): the Nether opens.",
+        "items": [
+          "minecraft:netherrack"
+        ]
+      },
+      {
+        "de": "Freitag, 18.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf.",
+        "en": "Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight.",
+        "items": [
+          "minecraft:end_stone"
+        ]
+      },
+      {
+        "de": "24. bis 26.12.: Dorfbewohner verkaufen alles zum halben Preis.",
+        "en": "24 to 26 December: villagers sell everything at half price.",
+        "items": [
+          "minecraft:emerald"
+        ]
+      },
+      {
+        "de": "Silvester: Feuerwerk um Mitternacht.",
+        "en": "New Year’s Eve: fireworks at midnight.",
+        "items": [
+          "minecraft:firework_rocket"
+        ]
+      }
+    ]
+  },
+  "info/modpack": {
+    "schritte": [
+      {
+        "de": "Pflicht ist nur das Server-Resourcepack, das beim Beitritt geladen wird. Das Modpack ist freiwillig.",
+        "en": "Only the server resource pack, loaded when you join, is required. The modpack is optional.",
+        "items": [
+          "minecraft:painting"
+        ]
+      },
+      {
+        "de": "Modpack und Anleitung findest du im Discord-Kanal #mc-modpack.",
+        "en": "Find the modpack and instructions in the Discord channel #mc-modpack.",
+        "items": [
+          "minecraft:crafting_table"
+        ]
+      },
+      {
+        "de": "L öffnet dieses Questbuch. Mit Modpack öffnet ein Klick auf eine Karte die Anleitung rechts.",
+        "en": "L opens this quest book. With the modpack, clicking a card opens the guide on the right.",
+        "items": [
+          "minecraft:book"
+        ]
+      },
+      {
+        "de": "Mit Modpack: M öffnet die Weltkarte, B setzt einen Wegpunkt.",
+        "en": "With the modpack: M opens the world map, B sets a waypoint.",
+        "items": [
+          "minecraft:map"
+        ]
+      },
+      {
+        "de": "Mit Modpack: V öffnet den Voice Chat, Ä schaltet dein Mikro stumm.",
+        "en": "With the modpack: V opens voice chat, Ä (key next to L on German keyboards) mutes your mic.",
+        "items": [
+          "minecraft:note_block"
+        ]
+      }
+    ]
+  },
+  "info/hilfe": {
+    "schritte": [
+      {
+        "de": "Frag zuerst im Discord. Ansprechpartner sind ITsCALLE96 und die Moderatoren.",
+        "en": "Ask on Discord first. Your contacts are ITsCALLE96 and the moderators.",
+        "items": [
+          "minecraft:bell"
+        ]
+      },
+      {
+        "de": "Fehler melden: Was hast du gemacht, wo warst du (F3 zeigt die Koordinaten), gern mit Screenshot.",
+        "en": "Reporting a bug: what you did, where you were (F3 shows coordinates), ideally with a screenshot.",
+        "items": [
+          "minecraft:writable_book"
+        ]
+      },
+      {
+        "de": "Serveradresse: mc.grahl.cloud (Java 26.3; Bedrock mit Port 19132). Beitreten geht nur mit Anmeldung im Discord.",
+        "en": "Server address: mc.grahl.cloud (Java 26.3; Bedrock port 19132). Joining requires signing up on Discord.",
+        "items": [
+          "minecraft:oak_sign"
+        ]
+      }
+    ]
   }
 }
