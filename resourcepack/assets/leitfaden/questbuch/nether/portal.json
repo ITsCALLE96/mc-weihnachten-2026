@@ -39,5 +39,83 @@
         "minecraft:flint_and_steel"
       ]
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.nether.portal.bauplan",
+      "fallback": "The frame seen from the front: 10 obsidian, corners left out. Then light the inside bottom."
+    },
+    "legende": {
+      "O": "minecraft:obsidian"
+    },
+    "reihen": [
+      ".OO.",
+      "OxxO",
+      "OxxO",
+      "OxxO",
+      ".OO."
+    ],
+    "zuenden": {
+      "zeichen": "x",
+      "item": "minecraft:flint_and_steel",
+      "fuellung": "minecraft:purple_stained_glass_pane"
+    }
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.portal.variante.1.titel",
+        "fallback": "No diamond pickaxe: cast it"
+      },
+      "text": {
+        "translate": "questbuch.nether.portal.variante.1",
+        "fallback": "Make the frame in place, block by block: pour lava into a dirt mould and let water run over it."
+      },
+      "items": [
+        "minecraft:lava_bucket",
+        "minecraft:water_bucket",
+        "minecraft:dirt"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.nether.portal.variante.2.titel",
+        "fallback": "Repair a ruined portal"
+      },
+      "text": {
+        "translate": "questbuch.nether.portal.variante.2",
+        "fallback": "Fill the gaps with obsidian. Crying obsidian does not count and has to be replaced. Check the chest nearby too."
+      },
+      "items": [
+        "minecraft:obsidian",
+        "minecraft:crying_obsidian"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.nether.portal.variante.3.titel",
+        "fallback": "With corners: 14 obsidian"
+      },
+      "text": {
+        "translate": "questbuch.nether.portal.variante.3",
+        "fallback": "You may fill the four corners too. That takes four more blocks."
+      },
+      "items": [
+        "minecraft:obsidian"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.nether.portal.variante.4.titel",
+        "fallback": "Another way to light it"
+      },
+      "text": {
+        "translate": "questbuch.nether.portal.variante.4",
+        "fallback": "A fire charge lights the portal just like flint and steel."
+      },
+      "items": [
+        "minecraft:fire_charge"
+      ]
+    }
   ]
 }

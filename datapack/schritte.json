@@ -3653,6 +3653,74 @@
           "minecraft:flint_and_steel"
         ]
       }
+    ],
+    "bauplan": {
+      "de": "So sieht der Rahmen von vorn aus: 10 Obsidian, die Ecken bleiben frei. Dann unten innen anzünden.",
+      "en": "The frame seen from the front: 10 obsidian, corners left out. Then light the inside bottom.",
+      "legende": {
+        "O": "minecraft:obsidian"
+      },
+      "reihen": [
+        ".OO.",
+        "OxxO",
+        "OxxO",
+        "OxxO",
+        ".OO."
+      ],
+      "zuenden": {
+        "zeichen": "x",
+        "item": "minecraft:flint_and_steel",
+        "fuellung": "minecraft:purple_stained_glass_pane"
+      }
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Ohne Diamantspitzhacke: gießen",
+          "en": "No diamond pickaxe: cast it"
+        },
+        "de": "Mach den Rahmen Block für Block direkt an Ort und Stelle: Lava aus dem Eimer in eine Form aus Erde setzen und Wasser darüberlaufen lassen.",
+        "en": "Make the frame in place, block by block: pour lava into a dirt mould and let water run over it.",
+        "items": [
+          "minecraft:lava_bucket",
+          "minecraft:water_bucket",
+          "minecraft:dirt"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Zerfallenes Portal reparieren",
+          "en": "Repair a ruined portal"
+        },
+        "de": "Fülle die Lücken mit Obsidian. Weinendes Obsidian zählt nicht und muss ersetzt werden. Schau auch in die Truhe daneben.",
+        "en": "Fill the gaps with obsidian. Crying obsidian does not count and has to be replaced. Check the chest nearby too.",
+        "items": [
+          "minecraft:obsidian",
+          "minecraft:crying_obsidian"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Mit Ecken: 14 Obsidian",
+          "en": "With corners: 14 obsidian"
+        },
+        "de": "Die vier Ecken darfst du auch füllen. Das braucht vier Blöcke mehr.",
+        "en": "You may fill the four corners too. That takes four more blocks.",
+        "items": [
+          "minecraft:obsidian"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Anders anzünden",
+          "en": "Another way to light it"
+        },
+        "de": "Eine Feuerkugel zündet das Portal genauso wie ein Feuerzeug.",
+        "en": "A fire charge lights the portal just like flint and steel.",
+        "items": [
+          "minecraft:fire_charge"
+        ]
+      }
     ]
   },
   "nether/betten": {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { baueQuestbuch, baueErkennung, pruefeAbdeckung, baueDetails } from './questbuch.mjs';
+import { baueQuestbuch, baueErkennung, pruefeAbdeckung, baueDetails , vanillaZuordnung } from './questbuch.mjs';
 
 const REPO = join(fileURLToPath(import.meta.url), '..', '..');
 
@@ -210,4 +210,43 @@ test('Lebkuchen-Andenken: 16 Stück, sättigt wie Brot, Lore „Essbar“, Tipp 
   const a = echt.kapitel.find((k) => k.id === 'ankommen').andenken;
   assert.match(a.de.tipp, /satt/);
   assert.match(a.en.tipp, /fills you up/);
+});
+
+const KLEIN = { kapitel: [
+  { id: 'nether', quests: [
+    { id: 'portal', vanilla: ['story/enter_the_nether', 'nether/root'] },
+    { id: 'wurzel2', vanilla: ['nether/root'] },
+    { id: 'bonus', erkennung: 'info' },
+  ] },
+  { id: 'mission', aktiv: false, quests: [{ id: 'x', vanilla: 'story/root' }] },
+] };
+
+test('Vanilla-Zuordnung: erste Nennung gewinnt, weitere füllen Lücken, ausgeblendete Kapitel fehlen', () => {
+  const z = vanillaZuordnung(KLEIN);
+  assert.deepEqual(z, { 'minecraft:nether/root': 'nether/wurzel2', 'minecraft:story/enter_the_nether': 'nether/portal' });
+});
+
+const SPIEL = { rezepte: new Map(), biome: new Set(), biomTags: new Set(), itemTags: new Set(), items: new Set(['minecraft:obsidian', 'minecraft:flint_and_steel', 'minecraft:purple_stained_glass_pane', 'minecraft:lava_bucket']) };
+const PLAN = () => ({ 'nether/portal': {
+  schritte: [{ de: 'a', en: 'a' }],
+  bauplan: { de: 'Rahmen', en: 'Frame', legende: { O: 'minecraft:obsidian' }, reihen: ['.OO.', 'OxxO', '.OO.'], zuenden: { zeichen: 'x', item: 'minecraft:flint_and_steel', fuellung: 'minecraft:purple_stained_glass_pane' } },
+  varianten: [{ titel: { de: 'Gießen', en: 'Casting' }, de: 'Lava', en: 'Lava', items: ['minecraft:lava_bucket'] }],
+} });
+
+test('Detail-Dateien: Bauplan und Varianten mit Übersetzungsschlüsseln', () => {
+  const { dateien, lang } = baueDetails(PLAN(), KLEIN, SPIEL);
+  const d = dateien.get('nether/portal');
+  assert.deepEqual(d.bauplan.text, { translate: 'questbuch.nether.portal.bauplan', fallback: 'Frame' });
+  assert.deepEqual(d.bauplan.reihen, ['.OO.', 'OxxO', '.OO.']);
+  assert.equal(d.bauplan.zuenden.item, 'minecraft:flint_and_steel');
+  assert.deepEqual(d.varianten[0].titel, { translate: 'questbuch.nether.portal.variante.1.titel', fallback: 'Casting' });
+  assert.deepEqual(d.varianten[0].items, ['minecraft:lava_bucket']);
+  assert.equal(lang.de['questbuch.nether.portal.variante.1'], 'Lava');
+});
+
+test('Detail-Dateien: unbekanntes Zeichen, zu großer Plan und falsches Item werden gemeldet', () => {
+  const s = PLAN();
+  s['nether/portal'].bauplan.reihen = ['O?OOOOOOOO'];
+  s['nether/portal'].varianten[0].items = ['minecraft:gibtsnicht'];
+  assert.throws(() => baueDetails(s, KLEIN, SPIEL), (e) => /Zeichen \?/.test(e.message) && /größer als 9/.test(e.message) && /gibtsnicht/.test(e.message));
 });

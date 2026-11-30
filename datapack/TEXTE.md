@@ -912,6 +912,11 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Mach dir ein Feuerzeug: Eisenbarren plus Feuerstein. · _Craft a flint and steel: iron ingot plus flint._ · Rezept `minecraft:flint_and_steel`
 3. Stell den Rahmen 4 breit und 5 hoch auf, die Ecken bleiben leer. · _Build the frame 4 wide and 5 tall; the corners stay empty._
 4. Zünde das Innere an und geh hindurch. Merk dir die Koordinaten! · _Light the inside and walk through. Note your coordinates!_
+- 🧱 So sieht der Rahmen von vorn aus: 10 Obsidian, die Ecken bleiben frei. Dann unten innen anzünden. · _The frame seen from the front: 10 obsidian, corners left out. Then light the inside bottom._ · `.OO. / OxxO / OxxO / OxxO / .OO.`
+- 🔀 **Ohne Diamantspitzhacke: gießen** Mach den Rahmen Block für Block direkt an Ort und Stelle: Lava aus dem Eimer in eine Form aus Erde setzen und Wasser darüberlaufen lassen. · _No diamond pickaxe: cast it: Make the frame in place, block by block: pour lava into a dirt mould and let water run over it._
+- 🔀 **Zerfallenes Portal reparieren** Fülle die Lücken mit Obsidian. Weinendes Obsidian zählt nicht und muss ersetzt werden. Schau auch in die Truhe daneben. · _Repair a ruined portal: Fill the gaps with obsidian. Crying obsidian does not count and has to be replaced. Check the chest nearby too._
+- 🔀 **Mit Ecken: 14 Obsidian** Die vier Ecken darfst du auch füllen. Das braucht vier Blöcke mehr. · _With corners: 14 obsidian: You may fill the four corners too. That takes four more blocks._
+- 🔀 **Anders anzünden** Eine Feuerkugel zündet das Portal genauso wie ein Feuerzeug. · _Another way to light it: A fire charge lights the portal just like flint and steel._
 
 **betten**
 

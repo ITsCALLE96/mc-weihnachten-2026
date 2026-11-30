@@ -193,6 +193,40 @@ export function baueQuestbuch(daten, vanilla) {
   return { advancements, funktionen, lang };
 }
 
+// Quest-Details im Vanilla-Reiter: Vanilla-Fortschritt → Quest, deren Detail-Datei die Mod dort zeigt.
+// Erste Nennung einer Quest („vanilla“[0]) gewinnt, weitere Nennungen füllen nur Lücken.
+export function vanillaZuordnung(daten) {
+  const quests = daten.kapitel.filter((k) => k.aktiv !== false).flatMap((k) => k.quests.map((q) => [`${k.id}/${q.id}`, vanillaListe(q)]));
+  const z = new Map();
+  for (const [ziel, [erstes]] of quests) if (erstes && !z.has(erstes)) z.set(erstes, ziel);
+  for (const [ziel, liste] of quests) for (const v of liste) if (!z.has(v)) z.set(v, ziel);
+  return Object.fromEntries([...z].map(([v, ziel]) => [`minecraft:${v}`, ziel]).sort(([a], [b]) => a.localeCompare(b)));
+}
+
+// Bauplan (Raster von vorn, „.“ = leer) und Varianten einer Quest prüfen und in Übersetzungsschlüssel umsetzen
+function baueExtras(e, datei, basis, q, { text, spiel, fehler }) {
+  const item = (id, wo) => { if (!id || (spiel.items && !spiel.items.has(id))) fehler.push(`${wo}: ${id} ist kein Item`); };
+  if (e.bauplan) {
+    const p = e.bauplan;
+    const wo = `${q} Bauplan`;
+    const reihen = p.reihen ?? [];
+    if (reihen.length > 9 || reihen.some((r) => r.length > 9)) fehler.push(`${wo}: größer als 9×9`);
+    for (const id of Object.values(p.legende ?? {})) item(id, wo);
+    const zuend = p.zuenden;
+    if (zuend) { item(zuend.item, wo); item(zuend.fuellung, wo); }
+    const unbekannt = new Set([...reihen.join('')].filter((c) => c !== '.' && c !== zuend?.zeichen && !p.legende?.[c]));
+    for (const c of unbekannt) fehler.push(`${wo}: Zeichen ${c} steht nicht in der Legende`);
+    datei.bauplan = { text: text(`${basis}.bauplan`, p, wo), legende: p.legende, reihen, ...(zuend ? { zuenden: zuend } : {}) };
+  }
+  if (e.varianten?.length) {
+    datei.varianten = e.varianten.map((v, i) => {
+      const wo = `${q} Variante ${i + 1}`;
+      for (const id of v.items ?? []) item(id, wo);
+      return { titel: text(`${basis}.variante.${i + 1}.titel`, v.titel, wo), text: text(`${basis}.variante.${i + 1}`, v, wo), ...(v.items ? { items: v.items } : {}) };
+    });
+  }
+}
+
 // Detail-Seitenleiste (Mod „Quest-Details“, Format v1): je Quest eine Datei assets/leitfaden/questbuch/<kapitel>/<quest>.json
 // mit nummerierten Schritten (Text, Item-Symbole, Rezept) und „Wo finde ich das?“. Quelle: datapack/schritte.json.
 // `spiel` = { rezepte (ID → Rezeptart), biome, biomTags, itemTags, items? } aus Server- bzw. Client-Jar zum Prüfen der IDs.
@@ -233,6 +267,7 @@ export function baueDetails(schritte, daten, spiel) {
       return aus;
     }) };
     if (!datei.schritte.length) fehler.push(`${q}: keine Schritte`);
+    baueExtras(e, datei, basis, q, { text, spiel, fehler });
     if (e.fundort?.length) {
       datei.fundort = e.fundort.map((o, i) => {
         const wo = `${q} Fundort ${i + 1}`;
@@ -286,6 +321,8 @@ function texteMarkdown(daten, schritte = {}) {
         const e = schritte[`${k.id}/${q.id}`];
         z.push(`**${q.id}**`, '');
         e.schritte.forEach((s, i) => z.push(`${i + 1}. ${s.de} · _${s.en}_${s.rezept ? ` · Rezept \`${s.rezept}\`` : ''}`));
+        if (e.bauplan) z.push(`- 🧱 ${e.bauplan.de} · _${e.bauplan.en}_ · \`${e.bauplan.reihen.join(' / ')}\``);
+        for (const v of e.varianten ?? []) z.push(`- 🔀 **${v.titel.de}** ${v.de} · _${v.titel.en}: ${v.en}_`);
         for (const o of e.fundort ?? []) z.push(`- 📍 ${o.de} · _${o.en}_${o.hoehe ? ` · Y ${o.hoehe[0]} bis ${o.hoehe[1]}` : ''}${o.biome ? ` · ${o.biome.join(', ')}` : ''}`);
         z.push('');
       }
@@ -337,6 +374,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const assets = join(repo, 'resourcepack/assets');
   const geyserDe = Object.assign({}, ...readdirSync(assets).map((ns) => join(assets, ns, 'lang/de_de.json')).filter(existsSync).map((d) => JSON.parse(readFileSync(d, 'utf8'))));
   schreibe(join(repo, GEYSER_DE), JSON.stringify(sortiert(geyserDe), null, 2) + '\n');
+  // Zuordnung für die Seitenleiste im Vanilla-Reiter (eine Kopie liegt in der Mod quest-details)
+  schreibe(join(repo, 'resourcepack/assets', NS, 'questbuch_vanilla.json'), JSON.stringify(vanillaZuordnung(daten), null, 2) + '\n');
   schreibe(join(repo, 'datapack/vanilla-26.3.txt'), [...vanilla.keys()].sort().join('\n') + '\n');
   writeFileSync(join(repo, 'datapack/TEXTE.md'), texteMarkdown(daten, existsSync(schritteDatei) ? JSON.parse(readFileSync(schritteDatei, 'utf8')) : {}));
   console.log(`${advancements.size} Advancements, ${funktionen.size} Funktionen, ${Object.keys(lang.de).length} Sprachschlüssel, ${details.dateien.size} Detail-Dateien und Geyser-Übersetzung geschrieben, TEXTE.md aktualisiert`);
