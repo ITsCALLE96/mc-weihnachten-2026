@@ -10,9 +10,9 @@ ST = "/root/mcw-staging/vm200"
 INST = "/home/amp/.ampdata/instances"
 RP = {
     "Minecraft.RequireResourcePack": "True",
-    "Minecraft.ResourcePackURL": "https://github.com/ITsCALLE96/mc-weihnachten-2026/releases/download/rp-v7/weihnachten-rp.zip",
-    "Minecraft.ResourcePackSHA1": "0b2e48108b1f200bec1ecd2aaa128cec06614cc6",
-    "Minecraft.ResourcePackID": "ee8f0d51-7e58-468a-a8e4-54a94fd86709",
+    "Minecraft.ResourcePackURL": "https://github.com/ITsCALLE96/mc-weihnachten-2026/releases/download/rp-v8/weihnachten-rp.zip",
+    "Minecraft.ResourcePackSHA1": "71cb594cbdd1cc2b4e9824002a400a0dd9e18863",
+    "Minecraft.ResourcePackID": "bd0bac16-a73a-4f92-a3fd-78157151ef70",
     "Minecraft.ResourcePackPrompt": '{"text":"Pflicht: Weihnachts-Texturen und das deutsche Questbuch. Ohne Annehmen kein Beitritt.","color":"aqua"}',
 }
 AIKAR = ("-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC "
