@@ -25,9 +25,9 @@ enable-query=false
 spawn-protection=0
 difficulty=normal
 require-resource-pack=true
-resource-pack=https://github.com/ITsCALLE96/mc-weihnachten-2026/releases/download/rp-v8/weihnachten-rp.zip
-resource-pack-sha1=71cb594cbdd1cc2b4e9824002a400a0dd9e18863
-resource-pack-id=bd0bac16-a73a-4f92-a3fd-78157151ef70
+resource-pack=https://github.com/ITsCALLE96/mc-weihnachten-2026/releases/download/rp-v9/weihnachten-rp.zip
+resource-pack-sha1=6c6cee893f57131055d21788774405df5815e2ff
+resource-pack-id=c34da39f-5a11-4836-8bbe-627028b7f459
 resource-pack-prompt={"text":"Pflicht: Weihnachts-Texturen und das deutsche Questbuch. Ohne Annehmen kein Beitritt.","color":"aqua"}
 motd=§bSMP
 ```
@@ -40,7 +40,8 @@ Gehört zusammen mit `force-key-authentication = false` in Velocity, Begründung
 **`resource-pack-id`** (seit 24.10.): feste UUID, damit der Client das Pack über Updates hinweg als dasselbe erkennt (sonst meldet Paper „resource-pack-id missing,
 using default“). Bei neuen Pack-Versionen ändern sich URL und `resource-pack-sha1`; seit rp-v4 bekommt jede Version zusätzlich eine neue ID (Leitung 26.10.),
 damit Clients sicher neu laden. ID, URL und SHA1 immer auf Hub und SMP gleichzeitig ändern.
-**Seit 30.11. mittags: `rp-v8`** (9.636.644 Bytes, SHA1 `71cb594cbdd1cc2b4e9824002a400a0dd9e18863`, ID `bd0bac16-a73a-4f92-a3fd-78157151ef70`; Baupläne und Varianten für die Seitenleiste, beim Einspielen auf VM200 per Download geprüft).
+**Seit 30.11. 12:43: `rp-v9`** (9.642.921 Bytes, SHA1 `6c6cee893f57131055d21788774405df5815e2ff`, ID `c34da39f-5a11-4836-8bbe-627028b7f459`; Questbuch-Reiter „Server-Info“, beim Einspielen auf VM200 per Download geprüft).
+**Vorher (30.11. mittags): `rp-v8`** (9.636.644 Bytes, SHA1 `71cb594cbdd1cc2b4e9824002a400a0dd9e18863`, ID `bd0bac16-a73a-4f92-a3fd-78157151ef70`; Baupläne und Varianten für die Seitenleiste, beim Einspielen auf VM200 per Download geprüft).
 **Vorher (30.10. abends): `rp-v7`** (9.624.253 Bytes, SHA1 `0b2e48108b1f200bec1ecd2aaa128cec06614cc6`, von Leitung und Server-Session per Download geprüft), ID `ee8f0d51-7e58-468a-a8e4-54a94fd86709`, über das Sammel-Paket Testrunde 1 in die AMP-Einstellungen.
 **Vorher (30.10.): `rp-v6`** (9.623.076 Bytes, SHA1 `99ef6e55bc93a0789c08fee13a41337dd2d15ab6`, von Leitung und Server-Session per Download geprüft), ID `ea12c61e-6669-4c55-a40f-5ebf8dff6194`. Auf VM200 in den AMP-Einstellungen von Hub und SMP (`Minecraft.ResourcePack*`), sonst überschreibt AMP es.
 **Vorher (26.10.): `rp-v4`** (883.440 Bytes, SHA1 `45e2d461d097f6ece7f5dad8aa756d527984be0b`, von Leitung und Server-Session per Download geprüft), neue ID `366d33f6-84ba-41df-8376-97e055b7d368`.
