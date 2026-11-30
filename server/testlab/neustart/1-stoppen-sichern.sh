@@ -7,7 +7,7 @@ stop() { echo; echo "ABBRUCH: $*"; exit 0; }
 H=$((10#$(date +%H%M)))
 { [ $H -ge 145 ] && [ $H -le 430 ]; } && stop "Sicherungsfenster 01:45-04:30"
 pgrep -x vzdump >/dev/null && stop "es laeuft gerade ein vzdump"
-pgrep -f "bash /root/neustart/1-stoppen" | grep -vqx $$ && stop "Teil 1 laeuft schon in einem anderen Fenster"
+exec 9>/run/neustart-teil1.lock; flock -n 9 || stop "Teil 1 laeuft schon in einem anderen Fenster"
 [ "$DRY" = 0 ] && qm listsnapshot 200 | grep -q vor-neustart && stop "Snapshot vor-neustart gibt es schon: Teil 1 ist bereits gelaufen"
 ssh -o BatchMode=yes -o ConnectTimeout=8 root@$VM true </dev/null || stop "VM200 per SSH nicht erreichbar"
 ssh root@$VM "DRY=$DRY MIN=$MIN bash -s" <<'VMEND' || stop "Schritt in VM200 fehlgeschlagen (oben nachsehen). Gestoppte Instanzen ggf. in AMP wieder starten."
