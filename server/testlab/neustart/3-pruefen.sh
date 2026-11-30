@@ -39,5 +39,5 @@ if [ -f /root/neustart/vorher.txt ]; then
 else echo "kein Vorher-Stand (Teil 1 noch nicht gelaufen)"; fi
 VMEND
 echo; echo "== Healthcheck"; tail -3 /var/log/mc-healthcheck.log
-echo "Der Snapshot vor-neustart bleibt, bis alles laeuft (loeschen nur nach Ruecksprache)."
+echo "Snapshots von VM200 bleiben liegen (loeschen nur nach Ruecksprache):"; qm listsnapshot 200
 exit 0

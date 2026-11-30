@@ -8,7 +8,8 @@ H=$((10#$(date +%H%M)))
 { [ $H -ge 145 ] && [ $H -le 430 ]; } && stop "Sicherungsfenster 01:45-04:30"
 pgrep -x vzdump >/dev/null && stop "es laeuft gerade ein vzdump"
 exec 9>/run/neustart-teil1.lock; flock -n 9 || stop "Teil 1 laeuft schon in einem anderen Fenster"
-[ "$DRY" = 0 ] && qm listsnapshot 200 | grep -q vor-neustart && stop "Snapshot vor-neustart gibt es schon: Teil 1 ist bereits gelaufen"
+[ "$DRY" = 0 ] && [ -f $D/teil1-ok ] && [ $(( $(date +%s) - $(cat $D/teil1-ok) )) -lt 7200 ] && stop "Teil 1 ist bereits gelaufen (vor weniger als 2 Stunden)"
+SNAP=vor-neustart-$(date +%m%d-%H%M)
 ssh -o BatchMode=yes -o ConnectTimeout=8 root@$VM true </dev/null || stop "VM200 per SSH nicht erreichbar"
 ssh root@$VM "DRY=$DRY MIN=$MIN bash -s" <<'VMEND' || stop "Schritt in VM200 fehlgeschlagen (oben nachsehen). Gestoppte Instanzen ggf. in AMP wieder starten."
 set -u
@@ -42,12 +43,12 @@ VMEND
 echo
 echo "== Host-Einstellungen und Snapshot"
 if [ "$DRY" = 1 ]; then
-  echo "wuerde: /etc sichern, qm snapshot 200 vor-neustart"; qm listsnapshot 200
+  echo "wuerde: /etc sichern, qm snapshot 200 $SNAP"; qm listsnapshot 200
   pvesm status 2>/dev/null | grep -E 'local-lvm|backup-lvm'; ls -t /mnt/pve-backup/dump/*.vma.zst | head -1; exit 0
 fi
 mkdir -p $D && tar czf $D/etc-host.tgz /etc 2>/dev/null; ls -l $D/etc-host.tgz
-qm listsnapshot 200 | grep -q vor-neustart && stop "Snapshot vor-neustart gibt es schon"
-qm snapshot 200 vor-neustart --description "Vor Neustart/Updates $(date '+%F %H:%M')" || stop "Snapshot fehlgeschlagen"
+# Aeltere Snapshots bleiben liegen (Pascal 30.11.); loeschen erst nach Ruecksprache
+qm snapshot 200 $SNAP --description "Vor Neustart/Updates $(date '+%F %H:%M')" || stop "Snapshot fehlgeschlagen"
 date +%s > $D/teil1-ok
 echo; echo "TEIL 1 OK - jetzt Teil 2."
 exit 0
