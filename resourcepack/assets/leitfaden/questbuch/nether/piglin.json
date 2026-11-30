@@ -40,5 +40,20 @@
         "minecraft:iron_nugget"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.piglin.variante.1.titel",
+        "fallback": "Hand it over"
+      },
+      "text": {
+        "translate": "questbuch.nether.piglin.variante.1",
+        "fallback": "Instead of dropping the ingot, right-click the piglin while holding it."
+      },
+      "items": [
+        "minecraft:gold_ingot"
+      ]
+    }
   ]
 }

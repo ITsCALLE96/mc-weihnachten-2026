@@ -262,6 +262,20 @@
           "minecraft:iron_ore"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Anderer Stein geht auch",
+          "en": "Other stone works too"
+        },
+        "de": "Bruchtiefenschiefer und Schwarzstein taugen genauso für Steinwerkzeuge.",
+        "en": "Cobbled deepslate and blackstone work just as well for stone tools.",
+        "items": [
+          "minecraft:cobbled_deepslate",
+          "minecraft:blackstone"
+        ]
+      }
     ]
   },
   "ankommen/fackeln": {
@@ -348,6 +362,31 @@
         ],
         "dimension": "minecraft:overworld"
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Schneller: Schmelzofen",
+          "en": "Faster: blast furnace"
+        },
+        "de": "Der Schmelzofen schmilzt Erz doppelt so schnell.",
+        "en": "A blast furnace smelts ore twice as fast.",
+        "items": [
+          "minecraft:blast_furnace"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Aus Truhen",
+          "en": "From chests"
+        },
+        "de": "Ein gefundener Eisenbarren zählt auch, zum Beispiel aus Schiffswracks oder Dörfern.",
+        "en": "A found iron ingot counts too, for example from shipwrecks or villages.",
+        "items": [
+          "minecraft:chest",
+          "minecraft:iron_ingot"
+        ]
+      }
     ]
   },
   "ankommen/ruestung": {
@@ -383,6 +422,20 @@
           "minecraft:iron_chestplate"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Fundstück anziehen",
+          "en": "Use a find"
+        },
+        "de": "Auch ein Rüstungsteil aus Eisen aus einer Truhe zählt.",
+        "en": "An iron armor piece from a chest counts as well.",
+        "items": [
+          "minecraft:chest",
+          "minecraft:iron_chestplate"
+        ]
+      }
     ]
   },
   "ankommen/eisenspitzhacke": {
@@ -410,6 +463,20 @@
           "minecraft:diamond",
           "minecraft:gold_ingot",
           "minecraft:redstone"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Fundstück",
+          "en": "Use a find"
+        },
+        "de": "Eine Eisenspitzhacke aus einer Truhe zählt auch.",
+        "en": "An iron pickaxe from a chest counts too.",
+        "items": [
+          "minecraft:chest",
+          "minecraft:iron_pickaxe"
         ]
       }
     ]
@@ -442,6 +509,21 @@
         "de": "Grab nie direkt unter dir nach unten, sonst wird es heiß.",
         "en": "Never dig straight down, or it gets hot.",
         "items": [
+          "minecraft:lava_bucket"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Lava ohne Ende: Tropfstein",
+          "en": "Endless lava: dripstone"
+        },
+        "de": "Spitzer Tropfstein mit Lava darüber füllt langsam einen Kessel darunter. Aus dem Kessel schöpfst du immer wieder.",
+        "en": "Pointed dripstone with lava above slowly fills a cauldron below. You can scoop from it again and again.",
+        "items": [
+          "minecraft:pointed_dripstone",
+          "minecraft:cauldron",
           "minecraft:lava_bucket"
         ]
       }
@@ -479,6 +561,21 @@
           "minecraft:apple"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Ohne Jagen",
+          "en": "Without hunting"
+        },
+        "de": "Brot aus 3 Weizen oder Beeren vom Strauch tun es auch.",
+        "en": "Bread from 3 wheat or berries from a bush work as well.",
+        "items": [
+          "minecraft:bread",
+          "minecraft:sweet_berries",
+          "minecraft:glow_berries"
+        ]
+      }
     ]
   },
   "ankommen/bett": {
@@ -510,6 +607,31 @@
         "en": "It sets your respawn point. Without a bed you land at spawn.",
         "items": [
           "minecraft:white_bed"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Wolle aus Fäden",
+          "en": "Wool from string"
+        },
+        "de": "Aus 4 Fäden wird ein Block weiße Wolle, ganz ohne Schafe.",
+        "en": "4 string make one block of white wool, no sheep needed.",
+        "items": [
+          "minecraft:string",
+          "minecraft:white_wool"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Bett im Dorf",
+          "en": "Village bed"
+        },
+        "de": "In einem Bett im Dorf darfst du auch schlafen.",
+        "en": "Sleeping in a village bed counts too.",
+        "items": [
+          "minecraft:red_bed"
         ]
       }
     ]
@@ -554,6 +676,21 @@
         "biome": [
           "minecraft:snowy_slopes",
           "minecraft:grove"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Eigener Pulverschnee",
+          "en": "Your own powder snow"
+        },
+        "de": "Ein Kessel im Freien füllt sich bei Schneefall mit Pulverschnee. Mit einem Eimer schöpfen, hinstellen, drüberlaufen.",
+        "en": "A cauldron outside fills with powder snow while it snows. Scoop it with a bucket, place it and walk over it.",
+        "items": [
+          "minecraft:cauldron",
+          "minecraft:powder_snow_bucket",
+          "minecraft:leather_boots"
         ]
       }
     ]
@@ -612,6 +749,21 @@
         "de": "Steh mit dem Rücken zur Wand, dann kommt nichts von hinten.",
         "en": "Keep your back to a wall so nothing comes from behind."
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Aus der Ferne",
+          "en": "From a distance"
+        },
+        "de": "Mit Bogen oder Armbrust zählt der Sieg genauso.",
+        "en": "A kill with bow or crossbow counts just the same.",
+        "items": [
+          "minecraft:bow",
+          "minecraft:crossbow",
+          "minecraft:arrow"
+        ]
+      }
     ]
   },
   "ankommen/pfeil": {
@@ -648,6 +800,20 @@
           "minecraft:arrow"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Armbrust oder Spektralpfeil",
+          "en": "Crossbow or spectral arrow"
+        },
+        "de": "Pfeile aus der Armbrust zählen auch, Spektralpfeile ebenso.",
+        "en": "Arrows shot from a crossbow count, spectral arrows too.",
+        "items": [
+          "minecraft:crossbow",
+          "minecraft:spectral_arrow"
+        ]
+      }
     ]
   },
   "ankommen/schild": {
@@ -673,6 +839,21 @@
         "items": [
           "minecraft:skeleton_skull",
           "minecraft:arrow"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Andere Geschosse",
+          "en": "Other projectiles"
+        },
+        "de": "Statt eines Pfeils kannst du auch einen Feuerball einer Lohe oder einen Dreizack abwehren.",
+        "en": "Instead of an arrow you can also block a blaze fireball or a trident.",
+        "items": [
+          "minecraft:shield",
+          "minecraft:fire_charge",
+          "minecraft:trident"
         ]
       }
     ]
@@ -705,6 +886,20 @@
         "en": "Please don't practise over lava. It only ends in smoke.",
         "items": [
           "minecraft:lava_bucket"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Der Schacht",
+          "en": "The shaft"
+        },
+        "de": "Du musst ganz unten (Y -59 oder tiefer) ankommen: Grab einen Schacht vom Boden bis dort und fang dich unten mit Wasser ab.",
+        "en": "You have to land at Y -59 or lower: dig a shaft down to that depth and break your fall with water at the bottom.",
+        "items": [
+          "minecraft:water_bucket",
+          "minecraft:iron_shovel"
         ]
       }
     ]
@@ -753,6 +948,32 @@
         ],
         "dimension": "minecraft:overworld"
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Aus Truhen",
+          "en": "From chests"
+        },
+        "de": "Ein Diamant aus einer Truhe zählt auch.",
+        "en": "A diamond from a chest counts too.",
+        "items": [
+          "minecraft:chest",
+          "minecraft:diamond"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Mehr Ausbeute: Glück",
+          "en": "More drops: Fortune"
+        },
+        "de": "Mit Glück auf der Spitzhacke fallen aus einem Erz oft mehrere Diamanten.",
+        "en": "With Fortune on your pickaxe one ore often drops several diamonds.",
+        "items": [
+          "minecraft:iron_pickaxe",
+          "minecraft:diamond_ore"
+        ]
+      }
     ]
   },
   "bergbau/diamantruestung": {
@@ -777,6 +998,21 @@
         "en": "Keep 2 diamonds for an enchanting table.",
         "items": [
           "minecraft:diamond"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Handeln oder finden",
+          "en": "Trade or find"
+        },
+        "de": "Rüstungsschmiede verkaufen auf hohen Stufen Diamantrüstung, und auch Truhen enthalten manchmal welche.",
+        "en": "Armorers sell diamond armor at high levels, and some chests hold pieces too.",
+        "items": [
+          "minecraft:emerald",
+          "minecraft:diamond_chestplate",
+          "minecraft:chest"
         ]
       }
     ]
@@ -813,6 +1049,21 @@
         "en": "Mine the obsidian with it. It takes a while.",
         "items": [
           "minecraft:obsidian"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Tauschen oder finden",
+          "en": "Barter or find"
+        },
+        "de": "Piglins geben für Gold manchmal Obsidian, und in Truhen zerfallener Portale liegt oft welcher.",
+        "en": "Piglins sometimes trade obsidian for gold, and ruined portal chests often hold some.",
+        "items": [
+          "minecraft:gold_ingot",
+          "minecraft:obsidian",
+          "minecraft:chest"
         ]
       }
     ]
@@ -869,6 +1120,35 @@
           32
         ],
         "dimension": "minecraft:overworld"
+      }
+    ],
+    "bauplan": {
+      "de": "Von oben: 15 Bücherregale rund um den Zaubertisch, ein Block Abstand, vorne bleibt der Eingang.",
+      "en": "Top view: 15 bookshelves around the enchanting table, one block apart, with an entrance at the front.",
+      "legende": {
+        "B": "minecraft:bookshelf",
+        "T": "minecraft:enchanting_table"
+      },
+      "reihen": [
+        "BBBBB",
+        "B...B",
+        "B.T.B",
+        "B...B",
+        "BB.BB"
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Erst ohne Regale",
+          "en": "Without bookshelves first"
+        },
+        "de": "Auch ohne Bücherregale geht eine kleine Verzauberung, das zählt schon.",
+        "en": "Even without bookshelves a small enchantment works, and it already counts.",
+        "items": [
+          "minecraft:enchanting_table",
+          "minecraft:lapis_lazuli"
+        ]
       }
     ]
   },
@@ -1103,6 +1383,21 @@
           "minecraft:wheat_seeds"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Andere Samen",
+          "en": "Other seeds"
+        },
+        "de": "Rote Bete, Kürbis oder Melone zählen genauso wie Weizen.",
+        "en": "Beetroot, pumpkin or melon seeds count just like wheat.",
+        "items": [
+          "minecraft:beetroot_seeds",
+          "minecraft:pumpkin_seeds",
+          "minecraft:melon_seeds"
+        ]
+      }
     ]
   },
   "landwirtschaft/knochenmehl": {
@@ -1193,6 +1488,33 @@
           "minecraft:honey_bottle"
         ],
         "rezept": "minecraft:glass_bottle"
+      }
+    ],
+    "bauplan": {
+      "de": "Von der Seite: Bienenstock oben, Lagerfeuer darunter, dazwischen Luft.",
+      "en": "Side view: hive on top, campfire below, air in between.",
+      "legende": {
+        "H": "minecraft:beehive",
+        "C": "minecraft:campfire"
+      },
+      "reihen": [
+        "H",
+        ".",
+        "C"
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Sicher aufstellen",
+          "en": "Place it safely"
+        },
+        "de": "Stell das Lagerfeuer in eine Vertiefung, damit du nicht hineinläufst. Ein Seelenlagerfeuer geht auch.",
+        "en": "Sink the campfire into the ground so you do not walk into it. A soul campfire works too.",
+        "items": [
+          "minecraft:campfire",
+          "minecraft:soul_campfire"
+        ]
       }
     ]
   },
@@ -1287,6 +1609,21 @@
           "minecraft:waxed_copper_block"
         ],
         "rezept": "minecraft:waxed_copper_block_from_honeycomb"
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Auch geschnittenes Kupfer",
+          "en": "Cut copper works too"
+        },
+        "de": "Geschnittener Kupfer, Treppen und Stufen lassen sich genauso wachsen.",
+        "en": "Cut copper, stairs and slabs can be waxed just the same.",
+        "items": [
+          "minecraft:cut_copper",
+          "minecraft:cut_copper_stairs",
+          "minecraft:honeycomb"
+        ]
       }
     ]
   },
@@ -1464,6 +1801,20 @@
           "minecraft:forest"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Mit Samen: Hühner",
+          "en": "With seeds: chickens"
+        },
+        "de": "Hühner lassen sich mit Samen vermehren, die bekommst du aus hohem Gras.",
+        "en": "Chickens breed with seeds, which you get from tall grass.",
+        "items": [
+          "minecraft:wheat_seeds",
+          "minecraft:egg"
+        ]
+      }
     ]
   },
   "tiere/alle_tiere": {
@@ -1557,6 +1908,20 @@
         "biome": [
           "minecraft:forest",
           "minecraft:taiga"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Andere Tiere",
+          "en": "Other animals"
+        },
+        "de": "Pferde zähmst du durch wiederholtes Aufsteigen, Papageien mit Samen.",
+        "en": "Tame horses by mounting them repeatedly, parrots with seeds.",
+        "items": [
+          "minecraft:saddle",
+          "minecraft:wheat_seeds"
         ]
       }
     ]
@@ -2335,6 +2700,20 @@
           "minecraft:villager_spawn_egg"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Fahrender Händler",
+          "en": "Wandering trader"
+        },
+        "de": "Ein Handel mit dem fahrenden Händler zählt auch.",
+        "en": "A trade with the wandering trader counts as well.",
+        "items": [
+          "minecraft:emerald",
+          "minecraft:lead"
+        ]
+      }
     ]
   },
   "dorf/rabatt": {
@@ -2430,6 +2809,21 @@
           "minecraft:villager_spawn_egg"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Trank selbst brauen",
+          "en": "Brew the potion"
+        },
+        "de": "Wasserflasche mit fermentiertem Spinnenauge ergibt Schwäche, mit Schwarzpulver wird daraus ein Wurftrank.",
+        "en": "A water bottle with a fermented spider eye gives weakness; add gunpowder to make it a splash potion.",
+        "items": [
+          "minecraft:fermented_spider_eye",
+          "minecraft:gunpowder",
+          "minecraft:splash_potion"
+        ]
+      }
     ]
   },
   "dorf/golem": {
@@ -2465,6 +2859,33 @@
         "items": [
           "minecraft:carved_pumpkin",
           "minecraft:iron_golem_spawn_egg"
+        ]
+      }
+    ],
+    "bauplan": {
+      "de": "Von vorn: 4 Eisenblöcke als T, der geschnitzte Kürbis kommt zuletzt oben drauf.",
+      "en": "Front view: 4 iron blocks in a T, the carved pumpkin goes on top last.",
+      "legende": {
+        "P": "minecraft:carved_pumpkin",
+        "I": "minecraft:iron_block"
+      },
+      "reihen": [
+        ".P.",
+        "III",
+        ".I."
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Selbst bauen zählt",
+          "en": "Build it yourself"
+        },
+        "de": "Nur ein Golem, den du selbst baust, zählt. Die Golems der Dörfer reichen nicht.",
+        "en": "Only a golem you build yourself counts. Village golems do not.",
+        "items": [
+          "minecraft:carved_pumpkin",
+          "minecraft:iron_block"
         ]
       }
     ]
@@ -2548,6 +2969,20 @@
           "minecraft:snowy_plains",
           "minecraft:taiga",
           "minecraft:grove"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Patrouillen",
+          "en": "Patrols"
+        },
+        "de": "Hauptmänner ziehen auch in Patrouillen durch die Gegend, du erkennst sie am Banner.",
+        "en": "Captains also roam in patrols; look for the banner.",
+        "items": [
+          "minecraft:ominous_bottle",
+          "minecraft:crossbow"
         ]
       }
     ]
@@ -2719,6 +3154,20 @@
           "minecraft:arrow"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Mit der Armbrust",
+          "en": "With a crossbow"
+        },
+        "de": "Die Armbrust trifft auf diese Entfernung auch, der Pfeil fliegt flacher.",
+        "en": "A crossbow works at this range too, with a flatter shot.",
+        "items": [
+          "minecraft:crossbow",
+          "minecraft:target"
+        ]
+      }
     ]
   },
   "kampf/scharfschuetze": {
@@ -2749,6 +3198,20 @@
         "de": "Erledige es mit einem Pfeil. Nur Pfeile zählen, kein Schwert!",
         "en": "Finish it with an arrow. Only arrows count, no sword!",
         "items": [
+          "minecraft:arrow"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Mit der Armbrust",
+          "en": "With a crossbow"
+        },
+        "de": "Auch ein Armbrustpfeil zählt, nur der Abstand muss stimmen.",
+        "en": "A crossbow arrow counts too, only the distance matters.",
+        "items": [
+          "minecraft:crossbow",
           "minecraft:arrow"
         ]
       }
@@ -3331,6 +3794,21 @@
           "minecraft:meadow"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Platte vom Creeper",
+          "en": "Disc from a creeper"
+        },
+        "de": "Erlegt ein Skelett mit seinem Pfeil einen Creeper, fällt eine Schallplatte.",
+        "en": "If a skeleton arrow kills a creeper, it drops a music disc.",
+        "items": [
+          "minecraft:music_disc_13",
+          "minecraft:jukebox",
+          "minecraft:bone"
+        ]
+      }
     ]
   },
   "entdecken/pruefkammer": {
@@ -3507,6 +3985,20 @@
           "minecraft:old_growth_pine_taiga",
           "minecraft:jungle",
           "minecraft:cold_ocean"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Krüge in Prüfungskammern",
+          "en": "Pots in trial chambers"
+        },
+        "de": "Verzierte Krüge in Prüfungskammern geben beim Abbauen mit der Spitzhacke ihre Scherben her.",
+        "en": "Decorated pots in trial chambers drop their sherds when mined with a pickaxe.",
+        "items": [
+          "minecraft:decorated_pot",
+          "minecraft:iron_pickaxe"
         ]
       }
     ]
@@ -3808,6 +4300,19 @@
           "minecraft:iron_nugget"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Direkt geben",
+          "en": "Hand it over"
+        },
+        "de": "Statt den Barren hinzuwerfen, kannst du den Piglin mit dem Gold in der Hand anklicken.",
+        "en": "Instead of dropping the ingot, right-click the piglin while holding it.",
+        "items": [
+          "minecraft:gold_ingot"
+        ]
+      }
     ]
   },
   "nether/festung": {
@@ -4029,6 +4534,33 @@
           "minecraft:nether_star"
         ]
       }
+    ],
+    "bauplan": {
+      "de": "Von vorn: 4 Seelensand als T, die 3 Schädel zuletzt oben drauf. Abstand halten!",
+      "en": "Front view: 4 soul sand in a T, the 3 skulls go on top last. Stand back!",
+      "legende": {
+        "W": "minecraft:wither_skeleton_skull",
+        "S": "minecraft:soul_sand"
+      },
+      "reihen": [
+        "WWW",
+        "SSS",
+        ".S."
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Seelenerde",
+          "en": "Soul soil"
+        },
+        "de": "Seelenerde geht genauso wie Seelensand, auch gemischt.",
+        "en": "Soul soil works like soul sand, even mixed.",
+        "items": [
+          "minecraft:soul_soil",
+          "minecraft:soul_sand"
+        ]
+      }
     ]
   },
   "nether/leuchtfeuer": {
@@ -4063,6 +4595,34 @@
           "minecraft:beacon"
         ]
       }
+    ],
+    "bauplan": {
+      "de": "Von vorn: eine Lage 3 × 3 (9 Blöcke), darauf das Leuchtfeuer.",
+      "en": "Front view: one 3 × 3 layer (9 blocks) with the beacon on top.",
+      "legende": {
+        "B": "minecraft:beacon",
+        "I": "minecraft:iron_block"
+      },
+      "reihen": [
+        ".B.",
+        "III"
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Andere Blöcke",
+          "en": "Other blocks"
+        },
+        "de": "Gold, Smaragd, Diamant oder Netherit tragen die Pyramide genauso wie Eisen.",
+        "en": "Gold, emerald, diamond or netherite blocks work just like iron.",
+        "items": [
+          "minecraft:gold_block",
+          "minecraft:emerald_block",
+          "minecraft:diamond_block",
+          "minecraft:netherite_block"
+        ]
+      }
     ]
   },
   "nether/leuchtfeuer_voll": {
@@ -4093,6 +4653,36 @@
         "en": "Beacon on top: full power reached!",
         "items": [
           "minecraft:beacon"
+        ]
+      }
+    ],
+    "bauplan": {
+      "de": "Von vorn: vier Lagen, unten 9 × 9, dann 7 × 7, 5 × 5, 3 × 3, oben das Leuchtfeuer.",
+      "en": "Front view: four layers, 9 × 9 at the bottom, then 7 × 7, 5 × 5, 3 × 3, beacon on top.",
+      "legende": {
+        "B": "minecraft:beacon",
+        "I": "minecraft:iron_block"
+      },
+      "reihen": [
+        "....B....",
+        "...III...",
+        "..IIIII..",
+        ".IIIIIII.",
+        "IIIIIIIII"
+      ]
+    },
+    "varianten": [
+      {
+        "titel": {
+          "de": "Gemischt bauen",
+          "en": "Mix the blocks"
+        },
+        "de": "Du darfst Eisen, Gold, Smaragd, Diamant und Netherit in der Pyramide mischen.",
+        "en": "You may mix iron, gold, emerald, diamond and netherite in the pyramid.",
+        "items": [
+          "minecraft:iron_block",
+          "minecraft:gold_block",
+          "minecraft:emerald_block"
         ]
       }
     ]
@@ -4263,6 +4853,33 @@
           120
         ],
         "dimension": "minecraft:the_nether"
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Mit TNT freilegen",
+          "en": "Blast it free"
+        },
+        "de": "Antiker Schrott hält Explosionen aus: TNT legt ihn frei. Abstand halten, Lava kann nachlaufen.",
+        "en": "Ancient debris survives explosions, so TNT uncovers it. Keep your distance, lava may flow in.",
+        "items": [
+          "minecraft:tnt",
+          "minecraft:flint_and_steel",
+          "minecraft:ancient_debris"
+        ]
+      },
+      {
+        "titel": {
+          "de": "Bastionstruhen",
+          "en": "Bastion chests"
+        },
+        "de": "In Truhen der Bastionsruinen liegt manchmal antiker Schrott.",
+        "en": "Bastion chests sometimes contain ancient debris.",
+        "items": [
+          "minecraft:chest",
+          "minecraft:ancient_debris"
+        ]
       }
     ]
   },
@@ -4567,6 +5184,21 @@
           "minecraft:ghast_tear"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Mit einem Pfeil",
+          "en": "With an arrow"
+        },
+        "de": "Du kannst den Feuerball auch mit einem Pfeil zurückschicken.",
+        "en": "You can also send the fireball back with an arrow.",
+        "items": [
+          "minecraft:bow",
+          "minecraft:arrow",
+          "minecraft:fire_charge"
+        ]
+      }
     ]
   },
   "nether/ghast_ausflug": {
@@ -4819,6 +5451,20 @@
           "minecraft:desert"
         ]
       }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Perlen kaufen",
+          "en": "Buy the pearls"
+        },
+        "de": "Geistliche verkaufen auf hohen Stufen Enderperlen.",
+        "en": "Clerics sell ender pearls at high levels.",
+        "items": [
+          "minecraft:emerald",
+          "minecraft:ender_pearl"
+        ]
+      }
     ]
   },
   "end/end": {
@@ -4860,7 +5506,26 @@
           "minecraft:end_stone"
         ]
       }
-    ]
+    ],
+    "bauplan": {
+      "de": "Von oben: 12 Rahmen um eine 3 × 3 große Mitte. In jeden kommt ein Enderauge.",
+      "en": "Top view: 12 frames around a 3 × 3 middle. Each one gets an eye of ender.",
+      "legende": {
+        "F": "minecraft:end_portal_frame"
+      },
+      "reihen": [
+        ".FFF.",
+        "FxxxF",
+        "FxxxF",
+        "FxxxF",
+        ".FFF."
+      ],
+      "zuenden": {
+        "zeichen": "x",
+        "item": "minecraft:ender_eye",
+        "fuellung": "minecraft:black_concrete"
+      }
+    }
   },
   "end/drache": {
     "schritte": [
@@ -4902,6 +5567,20 @@
         "en": "The dragon lives on the main island in the End.",
         "biome": [
           "minecraft:the_end"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Betten (riskant)",
+          "en": "Beds (risky)"
+        },
+        "de": "Im End explodieren Betten und treffen den Drachen hart. Stell einen Block als Deckung davor.",
+        "en": "Beds explode in the End and hit the dragon hard. Put a block in between as cover.",
+        "items": [
+          "minecraft:red_bed",
+          "minecraft:obsidian"
         ]
       }
     ]
@@ -4961,6 +5640,20 @@
         "en": "Push the egg down with the piston and pick it up.",
         "items": [
           "minecraft:piston",
+          "minecraft:dragon_egg"
+        ]
+      }
+    ],
+    "varianten": [
+      {
+        "titel": {
+          "de": "Fackel-Trick",
+          "en": "Torch trick"
+        },
+        "de": "Stell eine Fackel zwei Blöcke unter das Ei und baue den Block direkt darunter weg: Das Ei fällt und wird zum Item.",
+        "en": "Place a torch two blocks below the egg and remove the block right under it: the egg falls and drops as an item.",
+        "items": [
+          "minecraft:torch",
           "minecraft:dragon_egg"
         ]
       }
@@ -5024,7 +5717,22 @@
           "minecraft:bedrock"
         ]
       }
-    ]
+    ],
+    "bauplan": {
+      "de": "Von oben: je ein Enderkristall auf jede der vier Seiten des Ausgangsportals (Mitte).",
+      "en": "Top view: one end crystal on each of the four sides of the exit portal (centre).",
+      "legende": {
+        "C": "minecraft:end_crystal",
+        "P": "minecraft:bedrock"
+      },
+      "reihen": [
+        "..C..",
+        ".....",
+        "C.P.C",
+        ".....",
+        "..C.."
+      ]
+    }
   },
   "end/transitportal": {
     "schritte": [

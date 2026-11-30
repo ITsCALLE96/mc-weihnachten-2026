@@ -37,5 +37,22 @@
         "minecraft:lava_bucket"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.lava.variante.1.titel",
+        "fallback": "Endless lava: dripstone"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.lava.variante.1",
+        "fallback": "Pointed dripstone with lava above slowly fills a cauldron below. You can scoop from it again and again."
+      },
+      "items": [
+        "minecraft:pointed_dripstone",
+        "minecraft:cauldron",
+        "minecraft:lava_bucket"
+      ]
+    }
   ]
 }

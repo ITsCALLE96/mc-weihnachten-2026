@@ -41,6 +41,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.entdecken.scherbe.variante.1.titel",
+        "fallback": "Pots in trial chambers"
+      },
+      "text": {
+        "translate": "questbuch.entdecken.scherbe.variante.1",
+        "fallback": "Decorated pots in trial chambers drop their sherds when mined with a pickaxe."
+      },
+      "items": [
+        "minecraft:decorated_pot",
+        "minecraft:iron_pickaxe"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

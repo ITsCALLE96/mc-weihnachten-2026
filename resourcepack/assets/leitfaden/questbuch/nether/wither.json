@@ -39,5 +39,36 @@
         "minecraft:nether_star"
       ]
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.nether.wither.bauplan",
+      "fallback": "Front view: 4 soul sand in a T, the 3 skulls go on top last. Stand back!"
+    },
+    "legende": {
+      "W": "minecraft:wither_skeleton_skull",
+      "S": "minecraft:soul_sand"
+    },
+    "reihen": [
+      "WWW",
+      "SSS",
+      ".S."
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.wither.variante.1.titel",
+        "fallback": "Soul soil"
+      },
+      "text": {
+        "translate": "questbuch.nether.wither.variante.1",
+        "fallback": "Soul soil works like soul sand, even mixed."
+      },
+      "items": [
+        "minecraft:soul_soil",
+        "minecraft:soul_sand"
+      ]
+    }
   ]
 }

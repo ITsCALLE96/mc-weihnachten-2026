@@ -38,6 +38,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.dorf.hauptmann.variante.1.titel",
+        "fallback": "Patrols"
+      },
+      "text": {
+        "translate": "questbuch.dorf.hauptmann.variante.1",
+        "fallback": "Captains also roam in patrols; look for the banner."
+      },
+      "items": [
+        "minecraft:ominous_bottle",
+        "minecraft:crossbow"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

@@ -39,5 +39,21 @@
         "minecraft:iron_chestplate"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.ruestung.variante.1.titel",
+        "fallback": "Use a find"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.ruestung.variante.1",
+        "fallback": "An iron armor piece from a chest counts as well."
+      },
+      "items": [
+        "minecraft:chest",
+        "minecraft:iron_chestplate"
+      ]
+    }
   ]
 }

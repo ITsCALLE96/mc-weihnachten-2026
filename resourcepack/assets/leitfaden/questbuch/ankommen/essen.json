@@ -38,5 +38,22 @@
         "minecraft:apple"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.essen.variante.1.titel",
+        "fallback": "Without hunting"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.essen.variante.1",
+        "fallback": "Bread from 3 wheat or berries from a bush work as well."
+      },
+      "items": [
+        "minecraft:bread",
+        "minecraft:sweet_berries",
+        "minecraft:glow_berries"
+      ]
+    }
   ]
 }

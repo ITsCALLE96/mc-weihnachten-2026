@@ -37,5 +37,34 @@
         "minecraft:white_bed"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.bett.variante.1.titel",
+        "fallback": "Wool from string"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.bett.variante.1",
+        "fallback": "4 string make one block of white wool, no sheep needed."
+      },
+      "items": [
+        "minecraft:string",
+        "minecraft:white_wool"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.bett.variante.2.titel",
+        "fallback": "Village bed"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.bett.variante.2",
+        "fallback": "Sleeping in a village bed counts too."
+      },
+      "items": [
+        "minecraft:red_bed"
+      ]
+    }
   ]
 }

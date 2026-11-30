@@ -28,6 +28,37 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.schrott.variante.1.titel",
+        "fallback": "Blast it free"
+      },
+      "text": {
+        "translate": "questbuch.nether.schrott.variante.1",
+        "fallback": "Ancient debris survives explosions, so TNT uncovers it. Keep your distance, lava may flow in."
+      },
+      "items": [
+        "minecraft:tnt",
+        "minecraft:flint_and_steel",
+        "minecraft:ancient_debris"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.nether.schrott.variante.2.titel",
+        "fallback": "Bastion chests"
+      },
+      "text": {
+        "translate": "questbuch.nether.schrott.variante.2",
+        "fallback": "Bastion chests sometimes contain ancient debris."
+      },
+      "items": [
+        "minecraft:chest",
+        "minecraft:ancient_debris"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

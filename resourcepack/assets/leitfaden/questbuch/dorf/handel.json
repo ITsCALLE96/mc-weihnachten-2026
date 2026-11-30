@@ -38,5 +38,21 @@
         "minecraft:villager_spawn_egg"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.dorf.handel.variante.1.titel",
+        "fallback": "Wandering trader"
+      },
+      "text": {
+        "translate": "questbuch.dorf.handel.variante.1",
+        "fallback": "A trade with the wandering trader counts as well."
+      },
+      "items": [
+        "minecraft:emerald",
+        "minecraft:lead"
+      ]
+    }
   ]
 }

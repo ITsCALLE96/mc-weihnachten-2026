@@ -38,5 +38,37 @@
         "minecraft:beacon"
       ]
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.nether.leuchtfeuer.bauplan",
+      "fallback": "Front view: one 3 × 3 layer (9 blocks) with the beacon on top."
+    },
+    "legende": {
+      "B": "minecraft:beacon",
+      "I": "minecraft:iron_block"
+    },
+    "reihen": [
+      ".B.",
+      "III"
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.leuchtfeuer.variante.1.titel",
+        "fallback": "Other blocks"
+      },
+      "text": {
+        "translate": "questbuch.nether.leuchtfeuer.variante.1",
+        "fallback": "Gold, emerald, diamond or netherite blocks work just like iron."
+      },
+      "items": [
+        "minecraft:gold_block",
+        "minecraft:emerald_block",
+        "minecraft:diamond_block",
+        "minecraft:netherite_block"
+      ]
+    }
   ]
 }

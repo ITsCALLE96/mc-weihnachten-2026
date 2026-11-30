@@ -50,6 +50,39 @@
       "rezept": "minecraft:bookshelf"
     }
   ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.bergbau.verzaubern.bauplan",
+      "fallback": "Top view: 15 bookshelves around the enchanting table, one block apart, with an entrance at the front."
+    },
+    "legende": {
+      "B": "minecraft:bookshelf",
+      "T": "minecraft:enchanting_table"
+    },
+    "reihen": [
+      "BBBBB",
+      "B...B",
+      "B.T.B",
+      "B...B",
+      "BB.BB"
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.bergbau.verzaubern.variante.1.titel",
+        "fallback": "Without bookshelves first"
+      },
+      "text": {
+        "translate": "questbuch.bergbau.verzaubern.variante.1",
+        "fallback": "Even without bookshelves a small enchantment works, and it already counts."
+      },
+      "items": [
+        "minecraft:enchanting_table",
+        "minecraft:lapis_lazuli"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

@@ -29,5 +29,22 @@
         "minecraft:arrow"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.schild.variante.1.titel",
+        "fallback": "Other projectiles"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.schild.variante.1",
+        "fallback": "Instead of an arrow you can also block a blaze fireball or a trident."
+      },
+      "items": [
+        "minecraft:shield",
+        "minecraft:fire_charge",
+        "minecraft:trident"
+      ]
+    }
   ]
 }

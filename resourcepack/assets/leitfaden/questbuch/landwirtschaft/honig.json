@@ -39,5 +39,36 @@
       ],
       "rezept": "minecraft:glass_bottle"
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.landwirtschaft.honig.bauplan",
+      "fallback": "Side view: hive on top, campfire below, air in between."
+    },
+    "legende": {
+      "H": "minecraft:beehive",
+      "C": "minecraft:campfire"
+    },
+    "reihen": [
+      "H",
+      ".",
+      "C"
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.landwirtschaft.honig.variante.1.titel",
+        "fallback": "Place it safely"
+      },
+      "text": {
+        "translate": "questbuch.landwirtschaft.honig.variante.1",
+        "fallback": "Sink the campfire into the ground so you do not walk into it. A soul campfire works too."
+      },
+      "items": [
+        "minecraft:campfire",
+        "minecraft:soul_campfire"
+      ]
+    }
   ]
 }

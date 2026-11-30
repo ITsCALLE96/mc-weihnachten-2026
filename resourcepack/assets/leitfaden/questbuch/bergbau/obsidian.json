@@ -40,5 +40,22 @@
         "minecraft:obsidian"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.bergbau.obsidian.variante.1.titel",
+        "fallback": "Barter or find"
+      },
+      "text": {
+        "translate": "questbuch.bergbau.obsidian.variante.1",
+        "fallback": "Piglins sometimes trade obsidian for gold, and ruined portal chests often hold some."
+      },
+      "items": [
+        "minecraft:gold_ingot",
+        "minecraft:obsidian",
+        "minecraft:chest"
+      ]
+    }
   ]
 }

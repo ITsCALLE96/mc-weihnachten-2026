@@ -47,5 +47,26 @@
         "minecraft:end_stone"
       ]
     }
-  ]
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.end.end.bauplan",
+      "fallback": "Top view: 12 frames around a 3 × 3 middle. Each one gets an eye of ender."
+    },
+    "legende": {
+      "F": "minecraft:end_portal_frame"
+    },
+    "reihen": [
+      ".FFF.",
+      "FxxxF",
+      "FxxxF",
+      "FxxxF",
+      ".FFF."
+    ],
+    "zuenden": {
+      "zeichen": "x",
+      "item": "minecraft:ender_eye",
+      "fuellung": "minecraft:black_concrete"
+    }
+  }
 }

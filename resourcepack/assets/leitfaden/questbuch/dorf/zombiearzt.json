@@ -49,5 +49,22 @@
         "minecraft:villager_spawn_egg"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.dorf.zombiearzt.variante.1.titel",
+        "fallback": "Brew the potion"
+      },
+      "text": {
+        "translate": "questbuch.dorf.zombiearzt.variante.1",
+        "fallback": "A water bottle with a fermented spider eye gives weakness; add gunpowder to make it a splash potion."
+      },
+      "items": [
+        "minecraft:fermented_spider_eye",
+        "minecraft:gunpowder",
+        "minecraft:splash_potion"
+      ]
+    }
   ]
 }

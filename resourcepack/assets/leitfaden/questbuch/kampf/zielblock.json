@@ -40,5 +40,21 @@
         "minecraft:arrow"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.kampf.zielblock.variante.1.titel",
+        "fallback": "With a crossbow"
+      },
+      "text": {
+        "translate": "questbuch.kampf.zielblock.variante.1",
+        "fallback": "A crossbow works at this range too, with a flatter shot."
+      },
+      "items": [
+        "minecraft:crossbow",
+        "minecraft:target"
+      ]
+    }
   ]
 }

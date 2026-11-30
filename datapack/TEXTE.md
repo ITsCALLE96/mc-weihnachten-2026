@@ -94,6 +94,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 1. Sammle mindestens 3 Bruchstein mit der Holzspitzhacke. · _Collect at least 3 cobblestone with the wooden pickaxe._
 2. Leg 3 Bruchstein und 2 Stöcke wie bei der Holzspitzhacke aus. · _Lay out 3 cobblestone and 2 sticks like the wooden pickaxe._ · Rezept `minecraft:stone_pickaxe`
 3. Mit ihr kannst du Eisenerz abbauen. · _This one can mine iron ore._
+- 🔀 **Anderer Stein geht auch** Bruchtiefenschiefer und Schwarzstein taugen genauso für Steinwerkzeuge. · _Other stone works too: Cobbled deepslate and blackstone work just as well for stone tools._
 
 **fackeln**
 
@@ -107,6 +108,8 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Leg 8 Bruchstein im Ring um ein leeres Feld: Das ist der Ofen. · _Put 8 cobblestone in a ring around an empty slot: that's a furnace._ · Rezept `minecraft:furnace`
 3. Leg Roheisen oben und Brennstoff unten in den Ofen. · _Put raw iron on top and fuel at the bottom of the furnace._
 4. Warte kurz und nimm den Eisenbarren heraus. · _Wait a moment and take out the iron ingot._ · Rezept `minecraft:iron_ingot_from_smelting_raw_iron`
+- 🔀 **Schneller: Schmelzofen** Der Schmelzofen schmilzt Erz doppelt so schnell. · _Faster: blast furnace: A blast furnace smelts ore twice as fast._
+- 🔀 **Aus Truhen** Ein gefundener Eisenbarren zählt auch, zum Beispiel aus Schiffswracks oder Dörfern. · _From chests: A found iron ingot counts too, for example from shipwrecks or villages._
 - 📍 Eisen liegt am häufigsten in Höhen von etwa -24 bis 56. · _Iron is most common at heights of about -24 to 56._ · Y -24 bis 56
 - 📍 Hoch oben in den Bergen gibt es noch einmal viel Eisen, ab Höhe 80. · _High up in the mountains there is plenty more iron, from height 80._ · Y 80 bis 384
 
@@ -116,12 +119,14 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Leg 4 Eisenbarren als Stiefel aus: das billigste Teil. · _Lay out 4 iron ingots as boots: the cheapest piece._ · Rezept `minecraft:iron_boots`
 3. Oder nimm 8 Barren für den Eisenharnisch, der schützt am meisten. · _Or use 8 ingots for the chestplate, which protects most._ · Rezept `minecraft:iron_chestplate`
 4. Zieh es an: Leg es im Inventar in den Rüstungsplatz. · _Put it on by dragging it into an armor slot in your inventory._
+- 🔀 **Fundstück anziehen** Auch ein Rüstungsteil aus Eisen aus einer Truhe zählt. · _Use a find: An iron armor piece from a chest counts as well._
 
 **eisenspitzhacke**
 
 1. Schmelze 3 Roheisen zu Eisenbarren. · _Smelt 3 raw iron into iron ingots._ · Rezept `minecraft:iron_ingot_from_smelting_raw_iron`
 2. Leg 3 Eisenbarren und 2 Stöcke an der Werkbank wie eine Spitzhacke aus. · _Lay out 3 iron ingots and 2 sticks like a pickaxe at the crafting table._ · Rezept `minecraft:iron_pickaxe`
 3. Mit ihr baust du Diamanten, Gold und Redstone ab. · _With it you can mine diamonds, gold and redstone._
+- 🔀 **Fundstück** Eine Eisenspitzhacke aus einer Truhe zählt auch. · _Use a find: An iron pickaxe from a chest counts too._
 
 **lava**
 
@@ -129,6 +134,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Such einen Lavasee, am besten tief unter der Erde. · _Find a lava pool, best deep underground._
 3. Steh sicher und fang die Lava mit Rechtsklick. · _Stand safely and scoop the lava with right-click._
 4. Grab nie direkt unter dir nach unten, sonst wird es heiß. · _Never dig straight down, or it gets hot._
+- 🔀 **Lava ohne Ende: Tropfstein** Spitzer Tropfstein mit Lava darüber füllt langsam einen Kessel darunter. Aus dem Kessel schöpfst du immer wieder. · _Endless lava: dripstone: Pointed dripstone with lava above slowly fills a cauldron below. You can scoop from it again and again._
 
 **essen**
 
@@ -136,6 +142,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Brat das Fleisch im Ofen, dann macht es viel satter. · _Cook the meat in a furnace: it fills you up far more._
 3. Halte Rechtsklick gedrückt, bis du fertig gegessen hast. · _Hold right-click until you finish eating._
 4. Auch Äpfel von Eichenblättern sind eine Notlösung. · _Apples from oak leaves work in a pinch._
+- 🔀 **Ohne Jagen** Brot aus 3 Weizen oder Beeren vom Strauch tun es auch. · _Without hunting: Bread from 3 wheat or berries from a bush work as well._
 
 **bett**
 
@@ -143,6 +150,8 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Leg 3 Wolle über 3 Bretter an der Werkbank aus. · _Lay 3 wool above 3 planks at the crafting table._ · Rezept `minecraft:white_bed`
 3. Stell das Bett auf und klick es abends mit Rechtsklick an. · _Place the bed and right-click it in the evening._
 4. Das setzt deinen Wiedereinstiegspunkt: Ohne Bett landest du am Spawn. · _It sets your respawn point. Without a bed you land at spawn._
+- 🔀 **Wolle aus Fäden** Aus 4 Fäden wird ein Block weiße Wolle, ganz ohne Schafe. · _Wool from string: 4 string make one block of white wool, no sheep needed._
+- 🔀 **Bett im Dorf** In einem Bett im Dorf darfst du auch schlafen. · _Village bed: Sleeping in a village bed counts too._
 
 **pulverschnee**
 
@@ -150,6 +159,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Leg 4 Leder als Stiefel aus und zieh sie an. · _Lay out 4 leather as boots and put them on._ · Rezept `minecraft:leather_boots`
 3. Such verschneite Hänge mit Pulverschnee, er sieht aus wie normaler Schnee. · _Find snowy slopes with powder snow. It looks like normal snow._
 4. Lauf mit den Stiefeln darüber und sink nicht ein. · _Walk across it in the boots without sinking._
+- 🔀 **Eigener Pulverschnee** Ein Kessel im Freien füllt sich bei Schneefall mit Pulverschnee. Mit einem Eimer schöpfen, hinstellen, drüberlaufen. · _Your own powder snow: A cauldron outside fills with powder snow while it snows. Scoop it with a bucket, place it and walk over it._
 - 📍 Pulverschnee findest du an verschneiten Hängen. · _Powder snow lies on snowy slopes._ · minecraft:snowy_slopes, minecraft:grove
 
 **abenteuer**
@@ -164,6 +174,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Warte auf die Nacht, dann kommen Zombies und Skelette von selbst. · _Wait for night and zombies and skeletons show up on their own._
 3. Schlag das Monster und zieh dich zurück, wenn deine Herzen schwinden. · _Hit the monster and back off when your hearts run low._
 4. Steh mit dem Rücken zur Wand, dann kommt nichts von hinten. · _Keep your back to a wall so nothing comes from behind._
+- 🔀 **Aus der Ferne** Mit Bogen oder Armbrust zählt der Sieg genauso. · _From a distance: A kill with bow or crossbow counts just the same._
 
 **pfeil**
 
@@ -171,12 +182,14 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Leg sie an der Werkbank als Bogen aus. · _Lay them out as a bow at the crafting table._ · Rezept `minecraft:bow`
 3. Mach Pfeile aus Feuerstein, Stock und Feder. · _Craft arrows from flint, stick and feather._ · Rezept `minecraft:arrow`
 4. Halte Rechtsklick zum Spannen, lass los zum Schießen. · _Hold right-click to draw, release to shoot._
+- 🔀 **Armbrust oder Spektralpfeil** Pfeile aus der Armbrust zählen auch, Spektralpfeile ebenso. · _Crossbow or spectral arrow: Arrows shot from a crossbow count, spectral arrows too._
 
 **schild**
 
 1. Leg 6 Bretter und 1 Eisenbarren als Schild aus. · _Lay out 6 planks and 1 iron ingot as a shield._ · Rezept `minecraft:shield`
 2. Nimm den Schild in die zweite Hand und halte Rechtsklick. · _Hold the shield in your off hand and keep right-click pressed._
 3. Such ein Skelett, das auf dich schießt, und wehr einen Pfeil ab. · _Find a skeleton that shoots at you and block an arrow._
+- 🔀 **Andere Geschosse** Statt eines Pfeils kannst du auch einen Feuerball einer Lohe oder einen Dreizack abwehren. · _Other projectiles: Instead of an arrow you can also block a blaze fireball or a trident._
 
 **freier_fall**
 
@@ -184,6 +197,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 2. Spring und fall ganz nach unten, am besten über einem See. · _Jump and fall all the way down, ideally over a lake._
 3. Setz kurz vor dem Aufprall Wasser, dann fällst du weich. · _Place the water right before you land to soften the fall._
 4. Bitte nicht über Lava üben, das gibt nur Rauch. · _Please don't practise over lava. It only ends in smoke._
+- 🔀 **Der Schacht** Du musst ganz unten (Y -59 oder tiefer) ankommen: Grab einen Schacht vom Boden bis dort und fang dich unten mit Wasser ab. · _The shaft: You have to land at Y -59 or lower: dig a shaft down to that depth and break your fall with water at the bottom._
 
 ## Bergbau & Ausrüstung / Mining & Gear (ab Phase 1)
 
@@ -210,6 +224,8 @@ _Tiefer graben, besser ausrüsten. Unten warten die Diamanten._ / _Dig deeper, g
 2. Drück F3 und achte auf die Höhe (Y), zum Beispiel -59. · _Press F3 and watch your height (Y), for example -59._
 3. Grab dort in einem Gang geradeaus und leuchte ihn aus. · _Dig a straight tunnel there and light it up._
 4. Baue Diamanterz ab, du bekommst Diamanten. · _Mine diamond ore to get diamonds._
+- 🔀 **Aus Truhen** Ein Diamant aus einer Truhe zählt auch. · _From chests: A diamond from a chest counts too._
+- 🔀 **Mehr Ausbeute: Glück** Mit Glück auf der Spitzhacke fallen aus einem Erz oft mehrere Diamanten. · _More drops: Fortune: With Fortune on your pickaxe one ore often drops several diamonds._
 - 📍 Diamanten liegen tief unter der Erde, am häufigsten ganz unten. · _Diamonds lie deep underground, most common near the bottom._ · Y -64 bis 16
 
 **diamantruestung**
@@ -217,6 +233,7 @@ _Tiefer graben, besser ausrüsten. Unten warten die Diamanten._ / _Dig deeper, g
 1. Sammle mindestens 4 Diamanten für ein Rüstungsteil. · _Collect at least 4 diamonds for one piece of armor._
 2. Leg 4 Diamanten als Stiefel an der Werkbank aus. · _Lay out 4 diamonds as boots at the crafting table._ · Rezept `minecraft:diamond_boots`
 3. Heb 2 Diamanten für den Zaubertisch auf. · _Keep 2 diamonds for an enchanting table._
+- 🔀 **Handeln oder finden** Rüstungsschmiede verkaufen auf hohen Stufen Diamantrüstung, und auch Truhen enthalten manchmal welche. · _Trade or find: Armorers sell diamond armor at high levels, and some chests hold pieces too._
 
 **obsidian**
 
@@ -224,6 +241,7 @@ _Tiefer graben, besser ausrüsten. Unten warten die Diamanten._ / _Dig deeper, g
 2. Gieß Wasser auf stehende Lava: Es wird Obsidian. · _Pour water onto still lava: it turns into obsidian._
 3. Bau eine Diamantspitzhacke: 3 Diamanten und 2 Stöcke. · _Craft a diamond pickaxe: 3 diamonds and 2 sticks._ · Rezept `minecraft:diamond_pickaxe`
 4. Baue den Obsidian damit ab. Das dauert ein bisschen. · _Mine the obsidian with it. It takes a while._
+- 🔀 **Tauschen oder finden** Piglins geben für Gold manchmal Obsidian, und in Truhen zerfallener Portale liegt oft welcher. · _Barter or find: Piglins sometimes trade obsidian for gold, and ruined portal chests often hold some._
 
 **verzaubern**
 
@@ -232,6 +250,8 @@ _Tiefer graben, besser ausrüsten. Unten warten die Diamanten._ / _Dig deeper, g
 3. Stell ihn auf, leg Lapislazuli und ein Werkzeug hinein. · _Place it and put lapis lazuli and a tool inside._
 4. Wähl eine Verzauberung und bezahl mit Erfahrung. · _Pick an enchantment and pay with experience._
 5. Mit 15 Bücherregalen im Umkreis gibt es die besten Verzauberungen. · _With 15 bookshelves nearby you unlock the best enchantments._ · Rezept `minecraft:bookshelf`
+- 🧱 Von oben: 15 Bücherregale rund um den Zaubertisch, ein Block Abstand, vorne bleibt der Eingang. · _Top view: 15 bookshelves around the enchanting table, one block apart, with an entrance at the front._ · `BBBBB / B...B / B.T.B / B...B / BB.BB`
+- 🔀 **Erst ohne Regale** Auch ohne Bücherregale geht eine kleine Verzauberung, das zählt schon. · _Without bookshelves first: Even without bookshelves a small enchantment works, and it already counts._
 - 📍 Lapislazuli liegt am häufigsten in Höhen von etwa -32 bis 32. · _Lapis lazuli is most common at heights of about -32 to 32._ · Y -32 bis 32
 
 **buecherregal**
@@ -301,6 +321,7 @@ _Säen, ernten, Bienen umsiedeln. Mit vollem Bauch baut es sich besser._ / _Sow,
 2. Schlag hohes Gras ab, bis Samen fallen. · _Break tall grass until seeds drop._
 3. Pflüg Erde mit der Hacke, am besten neben Wasser. · _Till dirt with the hoe, ideally next to water._
 4. Pflanz die Samen: Wasser bewässert 4 Blöcke in jede Richtung. · _Plant the seeds: water hydrates 4 blocks in every direction._
+- 🔀 **Andere Samen** Rote Bete, Kürbis oder Melone zählen genauso wie Weizen. · _Other seeds: Beetroot, pumpkin or melon seeds count just like wheat._
 
 **knochenmehl**
 
@@ -320,6 +341,8 @@ _Säen, ernten, Bienen umsiedeln. Mit vollem Bauch baut es sich besser._ / _Sow,
 2. Stell ein Lagerfeuer unter den Stock: Der Rauch beruhigt die Bienen. · _Place a campfire under the hive: the smoke calms the bees._
 3. Warte, bis Honig aus dem Stock tropft. · _Wait until honey drips from the hive._
 4. Klick mit einer Glasflasche auf den Stock und nimm den Honig. · _Right-click the hive with a glass bottle to collect the honey._ · Rezept `minecraft:glass_bottle`
+- 🧱 Von der Seite: Bienenstock oben, Lagerfeuer darunter, dazwischen Luft. · _Side view: hive on top, campfire below, air in between._ · `H / . / C`
+- 🔀 **Sicher aufstellen** Stell das Lagerfeuer in eine Vertiefung, damit du nicht hineinläufst. Ein Seelenlagerfeuer geht auch. · _Place it safely: Sink the campfire into the ground so you do not walk into it. A soul campfire works too._
 
 **bienen**
 
@@ -340,6 +363,7 @@ _Säen, ernten, Bienen umsiedeln. Mit vollem Bauch baut es sich besser._ / _Sow,
 1. Hol eine Honigwabe: Scher einen vollen Bienenstock mit einer Schere. · _Get honeycomb: shear a full hive with shears._
 2. Leg 9 Kupferbarren als Kupferblock aus. · _Lay out 9 copper ingots as a copper block._ · Rezept `minecraft:copper_block`
 3. Leg Kupferblock und Honigwabe zusammen ins Werkfeld. · _Put the copper block and honeycomb together in the grid._ · Rezept `minecraft:waxed_copper_block_from_honeycomb`
+- 🔀 **Auch geschnittenes Kupfer** Geschnittener Kupfer, Treppen und Stufen lassen sich genauso wachsen. · _Cut copper works too: Cut copper, stairs and slabs can be waxed just the same._
 
 **wachs_ab**
 
@@ -402,6 +426,7 @@ _Züchten, zähmen, angeln. Und ja, du darfst sie alle behalten._ / _Breed, tame
 2. Halt ihr Futter in der Hand: Weizen für Kuh und Schaf, Karotte für Schweine. · _Hold their food: wheat for cows and sheep, carrots for pigs._
 3. Füttere beide per Rechtsklick, bis Herzchen aufsteigen. · _Right-click both to feed them until hearts appear._
 4. Gratulation, ein Baby! Es braucht ein Weilchen, bis es groß ist. · _Congratulations, it's a baby! It takes a while to grow up._
+- 🔀 **Mit Samen: Hühner** Hühner lassen sich mit Samen vermehren, die bekommst du aus hohem Gras. · _With seeds: chickens: Chickens breed with seeds, which you get from tall grass._
 - 📍 Kühe, Schafe, Schweine und Hühner leben in Ebenen und Wäldern. · _Cows, sheep, pigs and chickens live in plains and forests._ · minecraft:plains, minecraft:forest
 
 **alle_tiere**
@@ -418,6 +443,7 @@ _Züchten, zähmen, angeln. Und ja, du darfst sie alle behalten._ / _Breed, tame
 2. Nimm Knochen für den Wolf oder rohen Fisch für die Katze in die Hand. · _Hold bones for the wolf or raw fish for the cat._
 3. Füttere das Tier per Rechtsklick, bis rote Herzen erscheinen. Das kann dauern. · _Right-click to feed it until red hearts appear. It may take a few tries._
 4. Rechtsklick ohne Futter lässt es sitzen oder wieder mitkommen. · _Right-click without food to make it sit or follow again._
+- 🔀 **Andere Tiere** Pferde zähmst du durch wiederholtes Aufsteigen, Papageien mit Samen. · _Other animals: Tame horses by mounting them repeatedly, parrots with seeds._
 - 📍 Wölfe leben in Wäldern und Taigas. · _Wolves live in forests and taigas._ · minecraft:forest, minecraft:taiga
 
 **woelfe**
@@ -574,6 +600,7 @@ _Handeln, helfen, verteidigen. Hmm!_ / _Trade, help, defend. Hmm!_
 2. Such einen Dorfbewohner mit Beruf. Ohne Beruf handelt er nicht. · _Find a villager with a job. Jobless ones don't trade._
 3. Ohne Beruf: Stell einen Arbeitsblock hin, z. B. einen Komposter für den Bauern. · _No job yet? Place a workstation, e.g. a composter for a farmer._ · Rezept `minecraft:composter`
 4. Rechtsklick auf den Dorfbewohner, wähl ein Angebot und tausch. · _Right-click the villager, pick an offer and trade._
+- 🔀 **Fahrender Händler** Ein Handel mit dem fahrenden Händler zählt auch. · _Wandering trader: A trade with the wandering trader counts as well._
 
 **rabatt**
 
@@ -594,6 +621,7 @@ _Handeln, helfen, verteidigen. Hmm!_ / _Trade, help, defend. Hmm!_
 3. Lock einen Zombiedorfbewohner in den Schatten oder in einen Raum. · _Get a zombie villager into the shade or a room._
 4. Wirf den Trank auf ihn, dann gib ihm den Apfel per Rechtsklick. · _Throw the potion at him, then give him the apple with right-click._
 5. Warte, bis er sich zurückverwandelt. Sonnenschutz nicht vergessen! · _Wait until he turns back. Don't forget the sun protection!_
+- 🔀 **Trank selbst brauen** Wasserflasche mit fermentiertem Spinnenauge ergibt Schwäche, mit Schwarzpulver wird daraus ein Wurftrank. · _Brew the potion: A water bottle with a fermented spider eye gives weakness; add gunpowder to make it a splash potion._
 
 **golem**
 
@@ -601,6 +629,8 @@ _Handeln, helfen, verteidigen. Hmm!_ / _Trade, help, defend. Hmm!_
 2. Schnitz einen Kürbis mit der Schere zum Geschnitzten Kürbis. · _Carve a pumpkin with shears to get a carved pumpkin._
 3. Stell 3 Eisenblöcke nebeneinander und 1 mittig darüber, eine T-Form. · _Place 3 iron blocks in a row and 1 above the middle, a T shape._
 4. Setz den Kürbis zuletzt oben drauf: Der Golem erwacht. · _Put the pumpkin on top last: the golem awakens._
+- 🧱 Von vorn: 4 Eisenblöcke als T, der geschnitzte Kürbis kommt zuletzt oben drauf. · _Front view: 4 iron blocks in a T, the carved pumpkin goes on top last._ · `.P. / III / .I.`
+- 🔀 **Selbst bauen zählt** Nur ein Golem, den du selbst baust, zählt. Die Golems der Dörfer reichen nicht. · _Build it yourself: Only a golem you build yourself counts. Village golems do not._
 
 **blitzableiter**
 
@@ -615,6 +645,7 @@ _Handeln, helfen, verteidigen. Hmm!_ / _Trade, help, defend. Hmm!_
 2. Halt Ausschau nach dem Plünderer mit Banner auf dem Kopf: das ist der Hauptmann. · _Look for the pillager with a banner on their head: that's the captain._
 3. Besieg ihn, am besten mit Rüstung und Abstand. · _Defeat them, ideally with armor and some distance._
 4. Heb die unheilvolle Flasche auf, die er fallen lässt. · _Pick up the ominous bottle they drop._
+- 🔀 **Patrouillen** Hauptmänner ziehen auch in Patrouillen durch die Gegend, du erkennst sie am Banner. · _Patrols: Captains also roam in patrols; look for the banner._
 - 📍 Plünderer-Außenposten stehen in Wüsten, Ebenen, Savannen, Verschneite Ebenen, Taigas, Bergen und Berghainen. · _Pillager outposts stand in deserts, plains, savannas, snowy plains, taigas, mountains and groves._ · minecraft:desert, minecraft:plains, minecraft:savanna, minecraft:snowy_plains, minecraft:taiga, minecraft:grove
 
 **dorfheld**
@@ -674,6 +705,7 @@ _Bogen, Armbrust, Dreizack, Speer und Streitkolben. Für alle, die es krachen la
 2. Leg den Strohballen in die Mitte und 4 Redstone drumherum: Zielblock! · _Put the hay bale in the middle and 4 redstone around it: target block!_ · Rezept `minecraft:target`
 3. Stell den Zielblock auf und geh mindestens 30 Blöcke weg. · _Place the target block and walk at least 30 blocks away._
 4. Zieh den Bogen voll auf, halte etwas höher und triff genau die Mitte. · _Draw the bow fully, aim a bit high and hit the exact center._
+- 🔀 **Mit der Armbrust** Die Armbrust trifft auf diese Entfernung auch, der Pfeil fliegt flacher. · _With a crossbow: A crossbow works at this range too, with a flatter shot._
 
 **scharfschuetze**
 
@@ -681,6 +713,7 @@ _Bogen, Armbrust, Dreizack, Speer und Streitkolben. Für alle, die es krachen la
 2. Such ein Skelett auf freiem Gelände, am besten nachts oder in einer Höhle. · _Find a skeleton out in the open, best at night or in a cave._
 3. Geh mindestens 50 Blöcke auf Abstand und halte höher als das Ziel. · _Back off at least 50 blocks and aim above the target._
 4. Erledige es mit einem Pfeil. Nur Pfeile zählen, kein Schwert! · _Finish it with an arrow. Only arrows count, no sword!_
+- 🔀 **Mit der Armbrust** Auch ein Armbrustpfeil zählt, nur der Abstand muss stimmen. · _With a crossbow: A crossbow arrow counts too, only the distance matters._
 
 **armbrust**
 
@@ -813,6 +846,7 @@ _Biome, Prüfungskammern, Ruinen und alte Scherben. Die Welt ist groß, los geht
 2. Besorg eine Schallplatte aus einer Truhe oder von einem Creeper-Unfall. · _Get a music disc from a chest or a creeper-skeleton accident._
 3. Such eine Alm, das ist das Biom mit den bunten Wiesen und Bergen. · _Find a meadow biome with its flowery grass._
 4. Stell den Plattenspieler dort auf und leg die Platte ein. · _Place the jukebox there and put in the disc._
+- 🔀 **Platte vom Creeper** Erlegt ein Skelett mit seinem Pfeil einen Creeper, fällt eine Schallplatte. · _Disc from a creeper: If a skeleton arrow kills a creeper, it drops a music disc._
 - 📍 Der Plattenspieler muss in einer Alm spielen. · _The jukebox has to play in a meadow._ · minecraft:meadow
 
 **pruefkammer**
@@ -843,6 +877,7 @@ _Biome, Prüfungskammern, Ruinen und alte Scherben. Die Welt ist groß, los geht
 2. Such einen Wüstentempel, Pfadruinen oder Ozeanruinen. · _Find a desert pyramid, trail ruins or ocean ruins._
 3. Halte Rechtsklick auf seltsamen Sand oder Kies und pinsel ihn ab. · _Hold right-click on suspicious sand or gravel to brush it._
 4. Mit Glück kommt eine Töpferscherbe zum Vorschein. · _With luck, a pottery sherd turns up._
+- 🔀 **Krüge in Prüfungskammern** Verzierte Krüge in Prüfungskammern geben beim Abbauen mit der Spitzhacke ihre Scherben her. · _Pots in trial chambers: Decorated pots in trial chambers drop their sherds when mined with a pickaxe._
 - 📍 Seltsamer Sand liegt in Wüstentempeln und warmen Ozeanruinen. · _Suspicious sand hides in desert temples and warm ocean ruins._ · minecraft:desert, minecraft:warm_ocean, minecraft:lukewarm_ocean
 - 📍 Seltsamer Kies liegt in Pfadruinen und kalten Ozeanruinen. · _Suspicious gravel hides in trail ruins and cold ocean ruins._ · minecraft:taiga, minecraft:old_growth_pine_taiga, minecraft:jungle, minecraft:cold_ocean
 
@@ -936,6 +971,7 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Nimm einen Goldbarren in die Hand und geh zu einem Piglin. · _Hold a gold ingot and walk up to a piglin._
 3. Wirf ihn hin und warte kurz: Er prüft ihn und gibt dir etwas zurück. · _Toss it and wait a moment: it inspects it and gives you something back._
 4. Zum Beispiel Obsidian, Seelensand, Enderperlen oder Eisenklumpen. · _For example obsidian, soul sand, ender pearls or iron nuggets._
+- 🔀 **Direkt geben** Statt den Barren hinzuwerfen, kannst du den Piglin mit dem Gold in der Hand anklicken. · _Hand it over: Instead of dropping the ingot, right-click the piglin while holding it._
 
 **festung**
 
@@ -979,6 +1015,8 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Such dir einen Ort weit weg von Häusern und vom Spawn. · _Pick a spot far away from homes and spawn._
 3. Stell 4 Seelensand als T auf, die 3 Schädel oben drauf. · _Place 4 soul sand in a T shape with the 3 skulls on top._
 4. Der Wither erwacht: Kämpf gemeinsam und halte Abstand. · _The Wither awakens: fight together and keep your distance._
+- 🧱 Von vorn: 4 Seelensand als T, die 3 Schädel zuletzt oben drauf. Abstand halten! · _Front view: 4 soul sand in a T, the 3 skulls go on top last. Stand back!_ · `WWW / SSS / .S.`
+- 🔀 **Seelenerde** Seelenerde geht genauso wie Seelensand, auch gemischt. · _Soul soil: Soul soil works like soul sand, even mixed._
 
 **leuchtfeuer**
 
@@ -986,6 +1024,8 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Stell ein Leuchtfeuer her: Netherstern, 5 Glas, 3 Obsidian. · _Craft a beacon: nether star, 5 glass, 3 obsidian._ · Rezept `minecraft:beacon`
 3. Bau eine Pyramide 3 × 3 aus 9 Eisen-, Gold-, Smaragd- oder Diamantblöcken. · _Build a 3 × 3 pyramid from 9 iron, gold, emerald or diamond blocks._
 4. Setz das Leuchtfeuer oben drauf und wähl einen Effekt. · _Place the beacon on top and pick an effect._
+- 🧱 Von vorn: eine Lage 3 × 3 (9 Blöcke), darauf das Leuchtfeuer. · _Front view: one 3 × 3 layer (9 blocks) with the beacon on top._ · `.B. / III`
+- 🔀 **Andere Blöcke** Gold, Smaragd, Diamant oder Netherit tragen die Pyramide genauso wie Eisen. · _Other blocks: Gold, emerald, diamond or netherite blocks work just like iron._
 
 **leuchtfeuer_voll**
 
@@ -993,6 +1033,8 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Bau Stufe 1 mit 3 × 3 (9 Blöcke), Stufe 2 mit 5 × 5 (25 Blöcke). · _Build tier 1 at 3 × 3 (9 blocks), tier 2 at 5 × 5 (25 blocks)._
 3. Stufe 3 ist 7 × 7 (49 Blöcke), Stufe 4 ist 9 × 9 (81 Blöcke). · _Tier 3 is 7 × 7 (49 blocks), tier 4 is 9 × 9 (81 blocks)._
 4. Das Leuchtfeuer oben drauf: Volle Stärke erreicht! · _Beacon on top: full power reached!_
+- 🧱 Von vorn: vier Lagen, unten 9 × 9, dann 7 × 7, 5 × 5, 3 × 3, oben das Leuchtfeuer. · _Front view: four layers, 9 × 9 at the bottom, then 7 × 7, 5 × 5, 3 × 3, beacon on top._ · `....B.... / ...III... / ..IIIII.. / .IIIIIII. / IIIIIIIII`
+- 🔀 **Gemischt bauen** Du darfst Eisen, Gold, Smaragd, Diamant und Netherit in der Pyramide mischen. · _Mix the blocks: You may mix iron, gold, emerald, diamond and netherite in the pyramid._
 
 **bastion**
 
@@ -1020,6 +1062,8 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 1. Mach dir eine Diamantspitzhacke: Nur sie baut antiken Schrott ab. · _Craft a diamond pickaxe: only it mines ancient debris._
 2. Geh in den Nether und grab auf Höhe Y 15 einen Stollen. · _Go to the Nether and dig a tunnel at about Y 15._
 3. Such nach antikem Schrott und bau ihn ab. · _Look for ancient debris and mine it._
+- 🔀 **Mit TNT freilegen** Antiker Schrott hält Explosionen aus: TNT legt ihn frei. Abstand halten, Lava kann nachlaufen. · _Blast it free: Ancient debris survives explosions, so TNT uncovers it. Keep your distance, lava may flow in._
+- 🔀 **Bastionstruhen** In Truhen der Bastionsruinen liegt manchmal antiker Schrott. · _Bastion chests: Bastion chests sometimes contain ancient debris._
 - 📍 Große Adern liegen zwischen Y 8 und 24, am häufigsten um Y 15. · _Large veins lie between Y 8 and 24, most commonly around Y 15._ · Y 8 bis 24
 - 📍 Einzelne Stücke gibt es auch höher, zwischen Y 8 und 120. · _Single pieces also appear higher up, between Y 8 and 120._ · Y 8 bis 120
 
@@ -1082,6 +1126,7 @@ _Der Nether ist offen! Heiß, gefährlich und voller Schätze._ / _The Nether is
 2. Warte, bis er einen Feuerball auf dich schießt. · _Wait until it fires a fireball at you._
 3. Schlag den Feuerball kurz vor dem Treffer zurück. · _Hit the fireball back right before it reaches you._
 4. Der zurückgeschlagene Feuerball erledigt den Ghast. · _The returned fireball finishes off the ghast._
+- 🔀 **Mit einem Pfeil** Du kannst den Feuerball auch mit einem Pfeil zurückschicken. · _With an arrow: You can also send the fireball back with an arrow._
 
 **ghast_ausflug**
 
@@ -1168,6 +1213,7 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 3. Kombiniere Enderperle und Lohenstaub zu einem Enderauge. · _Combine an ender pearl and blaze powder into an eye of ender._ · Rezept `minecraft:ender_eye`
 4. Wirf das Enderauge: Es fliegt in Richtung der Festung. Lauf hinterher! · _Throw the eye of ender: it flies toward the stronghold. Follow it!_
 5. Wiederhole das, bis das Auge nach unten sinkt: Dort ist die Festung. · _Repeat until the eye sinks down: the stronghold is below._
+- 🔀 **Perlen kaufen** Geistliche verkaufen auf hohen Stufen Enderperlen. · _Buy the pearls: Clerics sell ender pearls at high levels._
 - 📍 Festungen liegen unter der Oberwelt, in fast jedem Biom. · _Strongholds lie beneath the Overworld, in almost any biome._ · minecraft:plains, minecraft:forest, minecraft:desert
 
 **end**
@@ -1177,6 +1223,7 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 3. Sind alle gefüllt, öffnet sich das Endportal. · _Once all are filled, the End portal opens._
 4. Nimm Blöcke und einen Bogen mit, bevor du hineinspringst. · _Bring blocks and a bow before you jump in._
 5. Spring ins Portal: Du landest im Ende. · _Jump into the portal: you land in the End._
+- 🧱 Von oben: 12 Rahmen um eine 3 × 3 große Mitte. In jeden kommt ein Enderauge. · _Top view: 12 frames around a 3 × 3 middle. Each one gets an eye of ender._ · `.FFF. / FxxxF / FxxxF / FxxxF / .FFF.`
 
 **drache**
 
@@ -1184,6 +1231,7 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 2. Zerstör die Enderkristalle auf den Obsidiansäulen mit Pfeilen. · _Shoot the End crystals on the obsidian pillars with arrows._
 3. Greif den Drachen an, wenn er tief fliegt. · _Attack the dragon when it swoops low._
 4. Bring seine Lebensleiste auf null: Geschafft! · _Bring its health bar to zero: done!_
+- 🔀 **Betten (riskant)** Im End explodieren Betten und treffen den Drachen hart. Stell einen Block als Deckung davor. · _Beds (risky): Beds explode in the End and hit the dragon hard. Put a block in between as cover._
 - 📍 Der Drache lebt auf der Hauptinsel im Ende. · _The dragon lives on the main island in the End._ · minecraft:the_end
 
 **drache_fernrohr**
@@ -1198,6 +1246,7 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 2. Klick es nicht an, sonst teleportiert es sich weg! · _Don't click it or it teleports away!_
 3. Stell aus Brettern, Bruchstein, Eisen und Redstone einen Kolben her. · _Craft a piston from planks, cobblestone, iron and redstone._ · Rezept `minecraft:piston`
 4. Schieb das Ei mit dem Kolben nach unten und heb es auf. · _Push the egg down with the piston and pick it up._
+- 🔀 **Fackel-Trick** Stell eine Fackel zwei Blöcke unter das Ei und baue den Block direkt darunter weg: Das Ei fällt und wird zum Item. · _Torch trick: Place a torch two blocks below the egg and remove the block right under it: the egg falls and drops as an item._
 
 **drachenatem**
 
@@ -1211,6 +1260,7 @@ _Das End ist offen! Den Drachen besiegen wir gemeinsam._ / _The End is open! We'
 2. Stell einen Enderkristall her: 7 Glas, ein Enderauge und eine Ghastträne. · _Craft an End crystal: 7 glass, an eye of ender and a ghast tear._ · Rezept `minecraft:end_crystal`
 3. Wiederhol das, bis du 4 Enderkristalle hast. · _Repeat until you have 4 End crystals._
 4. Setz je einen Kristall an eine Seite des Ausgangsportals. · _Place one crystal on each side of the exit portal._
+- 🧱 Von oben: je ein Enderkristall auf jede der vier Seiten des Ausgangsportals (Mitte). · _Top view: one end crystal on each of the four sides of the exit portal (centre)._ · `..C.. / ..... / C.P.C / ..... / ..C..`
 
 **transitportal**
 

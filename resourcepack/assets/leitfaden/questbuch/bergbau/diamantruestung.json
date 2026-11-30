@@ -28,5 +28,22 @@
         "minecraft:diamond"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.bergbau.diamantruestung.variante.1.titel",
+        "fallback": "Trade or find"
+      },
+      "text": {
+        "translate": "questbuch.bergbau.diamantruestung.variante.1",
+        "fallback": "Armorers sell diamond armor at high levels, and some chests hold pieces too."
+      },
+      "items": [
+        "minecraft:emerald",
+        "minecraft:diamond_chestplate",
+        "minecraft:chest"
+      ]
+    }
   ]
 }

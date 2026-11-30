@@ -41,5 +41,36 @@
         "minecraft:iron_golem_spawn_egg"
       ]
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.dorf.golem.bauplan",
+      "fallback": "Front view: 4 iron blocks in a T, the carved pumpkin goes on top last."
+    },
+    "legende": {
+      "P": "minecraft:carved_pumpkin",
+      "I": "minecraft:iron_block"
+    },
+    "reihen": [
+      ".P.",
+      "III",
+      ".I."
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.dorf.golem.variante.1.titel",
+        "fallback": "Build it yourself"
+      },
+      "text": {
+        "translate": "questbuch.dorf.golem.variante.1",
+        "fallback": "Only a golem you build yourself counts. Village golems do not."
+      },
+      "items": [
+        "minecraft:carved_pumpkin",
+        "minecraft:iron_block"
+      ]
+    }
   ]
 }

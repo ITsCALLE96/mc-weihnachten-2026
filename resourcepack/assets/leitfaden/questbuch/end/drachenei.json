@@ -38,5 +38,21 @@
         "minecraft:dragon_egg"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.end.drachenei.variante.1.titel",
+        "fallback": "Torch trick"
+      },
+      "text": {
+        "translate": "questbuch.end.drachenei.variante.1",
+        "fallback": "Place a torch two blocks below the egg and remove the block right under it: the egg falls and drops as an item."
+      },
+      "items": [
+        "minecraft:torch",
+        "minecraft:dragon_egg"
+      ]
+    }
   ]
 }

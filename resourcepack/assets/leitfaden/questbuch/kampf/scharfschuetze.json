@@ -37,5 +37,21 @@
         "minecraft:arrow"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.kampf.scharfschuetze.variante.1.titel",
+        "fallback": "With a crossbow"
+      },
+      "text": {
+        "translate": "questbuch.kampf.scharfschuetze.variante.1",
+        "fallback": "A crossbow arrow counts too, only the distance matters."
+      },
+      "items": [
+        "minecraft:crossbow",
+        "minecraft:arrow"
+      ]
+    }
   ]
 }

@@ -38,6 +38,23 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.pulverschnee.variante.1.titel",
+        "fallback": "Your own powder snow"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.pulverschnee.variante.1",
+        "fallback": "A cauldron outside fills with powder snow while it snows. Scoop it with a bucket, place it and walk over it."
+      },
+      "items": [
+        "minecraft:cauldron",
+        "minecraft:powder_snow_bucket",
+        "minecraft:leather_boots"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

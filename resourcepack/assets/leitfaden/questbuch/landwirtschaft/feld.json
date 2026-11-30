@@ -39,5 +39,22 @@
         "minecraft:wheat_seeds"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.landwirtschaft.feld.variante.1.titel",
+        "fallback": "Other seeds"
+      },
+      "text": {
+        "translate": "questbuch.landwirtschaft.feld.variante.1",
+        "fallback": "Beetroot, pumpkin or melon seeds count just like wheat."
+      },
+      "items": [
+        "minecraft:beetroot_seeds",
+        "minecraft:pumpkin_seeds",
+        "minecraft:melon_seeds"
+      ]
+    }
   ]
 }

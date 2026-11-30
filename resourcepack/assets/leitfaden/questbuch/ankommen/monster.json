@@ -35,5 +35,22 @@
         "fallback": "Keep your back to a wall so nothing comes from behind."
       }
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.monster.variante.1.titel",
+        "fallback": "From a distance"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.monster.variante.1",
+        "fallback": "A kill with bow or crossbow counts just the same."
+      },
+      "items": [
+        "minecraft:bow",
+        "minecraft:crossbow",
+        "minecraft:arrow"
+      ]
+    }
   ]
 }

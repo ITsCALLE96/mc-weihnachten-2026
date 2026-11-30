@@ -41,6 +41,35 @@
       "rezept": "minecraft:iron_ingot_from_smelting_raw_iron"
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.eisen.variante.1.titel",
+        "fallback": "Faster: blast furnace"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.eisen.variante.1",
+        "fallback": "A blast furnace smelts ore twice as fast."
+      },
+      "items": [
+        "minecraft:blast_furnace"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.eisen.variante.2.titel",
+        "fallback": "From chests"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.eisen.variante.2",
+        "fallback": "A found iron ingot counts too, for example from shipwrecks or villages."
+      },
+      "items": [
+        "minecraft:chest",
+        "minecraft:iron_ingot"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

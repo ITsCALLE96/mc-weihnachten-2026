@@ -36,5 +36,39 @@
         "minecraft:beacon"
       ]
     }
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.nether.leuchtfeuer_voll.bauplan",
+      "fallback": "Front view: four layers, 9 × 9 at the bottom, then 7 × 7, 5 × 5, 3 × 3, beacon on top."
+    },
+    "legende": {
+      "B": "minecraft:beacon",
+      "I": "minecraft:iron_block"
+    },
+    "reihen": [
+      "....B....",
+      "...III...",
+      "..IIIII..",
+      ".IIIIIII.",
+      "IIIIIIIII"
+    ]
+  },
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.leuchtfeuer_voll.variante.1.titel",
+        "fallback": "Mix the blocks"
+      },
+      "text": {
+        "translate": "questbuch.nether.leuchtfeuer_voll.variante.1",
+        "fallback": "You may mix iron, gold, emerald, diamond and netherite in the pyramid."
+      },
+      "items": [
+        "minecraft:iron_block",
+        "minecraft:gold_block",
+        "minecraft:emerald_block"
+      ]
+    }
   ]
 }

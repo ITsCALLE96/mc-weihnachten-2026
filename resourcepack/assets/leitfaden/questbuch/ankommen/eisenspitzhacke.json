@@ -31,5 +31,21 @@
         "minecraft:redstone"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.eisenspitzhacke.variante.1.titel",
+        "fallback": "Use a find"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.eisenspitzhacke.variante.1",
+        "fallback": "An iron pickaxe from a chest counts too."
+      },
+      "items": [
+        "minecraft:chest",
+        "minecraft:iron_pickaxe"
+      ]
+    }
   ]
 }

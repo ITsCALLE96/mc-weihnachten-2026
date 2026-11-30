@@ -39,6 +39,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.end.drache.variante.1.titel",
+        "fallback": "Beds (risky)"
+      },
+      "text": {
+        "translate": "questbuch.end.drache.variante.1",
+        "fallback": "Beds explode in the End and hit the dragon hard. Put a block in between as cover."
+      },
+      "items": [
+        "minecraft:red_bed",
+        "minecraft:obsidian"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

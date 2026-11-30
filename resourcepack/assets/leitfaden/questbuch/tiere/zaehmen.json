@@ -40,6 +40,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.tiere.zaehmen.variante.1.titel",
+        "fallback": "Other animals"
+      },
+      "text": {
+        "translate": "questbuch.tiere.zaehmen.variante.1",
+        "fallback": "Tame horses by mounting them repeatedly, parrots with seeds."
+      },
+      "items": [
+        "minecraft:saddle",
+        "minecraft:wheat_seeds"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

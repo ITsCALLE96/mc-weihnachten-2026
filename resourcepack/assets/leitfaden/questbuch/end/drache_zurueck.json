@@ -38,5 +38,22 @@
         "minecraft:bedrock"
       ]
     }
-  ]
+  ],
+  "bauplan": {
+    "text": {
+      "translate": "questbuch.end.drache_zurueck.bauplan",
+      "fallback": "Top view: one end crystal on each of the four sides of the exit portal (centre)."
+    },
+    "legende": {
+      "C": "minecraft:end_crystal",
+      "P": "minecraft:bedrock"
+    },
+    "reihen": [
+      "..C..",
+      ".....",
+      "C.P.C",
+      ".....",
+      "..C.."
+    ]
+  }
 }

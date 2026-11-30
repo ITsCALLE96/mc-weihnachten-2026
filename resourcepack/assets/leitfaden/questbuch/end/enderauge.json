@@ -49,6 +49,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.end.enderauge.variante.1.titel",
+        "fallback": "Buy the pearls"
+      },
+      "text": {
+        "translate": "questbuch.end.enderauge.variante.1",
+        "fallback": "Clerics sell ender pearls at high levels."
+      },
+      "items": [
+        "minecraft:emerald",
+        "minecraft:ender_pearl"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

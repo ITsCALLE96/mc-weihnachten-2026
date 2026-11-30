@@ -39,6 +39,22 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.tiere.zuechten.variante.1.titel",
+        "fallback": "With seeds: chickens"
+      },
+      "text": {
+        "translate": "questbuch.tiere.zuechten.variante.1",
+        "fallback": "Chickens breed with seeds, which you get from tall grass."
+      },
+      "items": [
+        "minecraft:wheat_seeds",
+        "minecraft:egg"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

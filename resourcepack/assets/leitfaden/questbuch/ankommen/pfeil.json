@@ -40,5 +40,21 @@
         "minecraft:arrow"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.pfeil.variante.1.titel",
+        "fallback": "Crossbow or spectral arrow"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.pfeil.variante.1",
+        "fallback": "Arrows shot from a crossbow count, spectral arrows too."
+      },
+      "items": [
+        "minecraft:crossbow",
+        "minecraft:spectral_arrow"
+      ]
+    }
   ]
 }

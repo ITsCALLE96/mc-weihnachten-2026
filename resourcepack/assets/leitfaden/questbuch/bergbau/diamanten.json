@@ -39,6 +39,36 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.bergbau.diamanten.variante.1.titel",
+        "fallback": "From chests"
+      },
+      "text": {
+        "translate": "questbuch.bergbau.diamanten.variante.1",
+        "fallback": "A diamond from a chest counts too."
+      },
+      "items": [
+        "minecraft:chest",
+        "minecraft:diamond"
+      ]
+    },
+    {
+      "titel": {
+        "translate": "questbuch.bergbau.diamanten.variante.2.titel",
+        "fallback": "More drops: Fortune"
+      },
+      "text": {
+        "translate": "questbuch.bergbau.diamanten.variante.2",
+        "fallback": "With Fortune on your pickaxe one ore often drops several diamonds."
+      },
+      "items": [
+        "minecraft:iron_pickaxe",
+        "minecraft:diamond_ore"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {

@@ -30,5 +30,22 @@
       ],
       "rezept": "minecraft:waxed_copper_block_from_honeycomb"
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.landwirtschaft.wachs.variante.1.titel",
+        "fallback": "Cut copper works too"
+      },
+      "text": {
+        "translate": "questbuch.landwirtschaft.wachs.variante.1",
+        "fallback": "Cut copper, stairs and slabs can be waxed just the same."
+      },
+      "items": [
+        "minecraft:cut_copper",
+        "minecraft:cut_copper_stairs",
+        "minecraft:honeycomb"
+      ]
+    }
   ]
 }

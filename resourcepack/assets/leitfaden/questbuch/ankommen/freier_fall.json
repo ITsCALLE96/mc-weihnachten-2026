@@ -36,5 +36,21 @@
         "minecraft:lava_bucket"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.ankommen.freier_fall.variante.1.titel",
+        "fallback": "The shaft"
+      },
+      "text": {
+        "translate": "questbuch.ankommen.freier_fall.variante.1",
+        "fallback": "You have to land at Y -59 or lower: dig a shaft down to that depth and break your fall with water at the bottom."
+      },
+      "items": [
+        "minecraft:water_bucket",
+        "minecraft:iron_shovel"
+      ]
+    }
   ]
 }

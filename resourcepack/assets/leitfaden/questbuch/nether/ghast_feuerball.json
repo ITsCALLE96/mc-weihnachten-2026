@@ -36,5 +36,22 @@
         "minecraft:ghast_tear"
       ]
     }
+  ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.nether.ghast_feuerball.variante.1.titel",
+        "fallback": "With an arrow"
+      },
+      "text": {
+        "translate": "questbuch.nether.ghast_feuerball.variante.1",
+        "fallback": "You can also send the fireball back with an arrow."
+      },
+      "items": [
+        "minecraft:bow",
+        "minecraft:arrow",
+        "minecraft:fire_charge"
+      ]
+    }
   ]
 }

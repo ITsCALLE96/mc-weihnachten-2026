@@ -40,6 +40,23 @@
       ]
     }
   ],
+  "varianten": [
+    {
+      "titel": {
+        "translate": "questbuch.entdecken.musik.variante.1.titel",
+        "fallback": "Disc from a creeper"
+      },
+      "text": {
+        "translate": "questbuch.entdecken.musik.variante.1",
+        "fallback": "If a skeleton arrow kills a creeper, it drops a music disc."
+      },
+      "items": [
+        "minecraft:music_disc_13",
+        "minecraft:jukebox",
+        "minecraft:bone"
+      ]
+    }
+  ],
   "fundort": [
     {
       "text": {
