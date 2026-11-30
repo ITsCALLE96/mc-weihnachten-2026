@@ -4,10 +4,13 @@ set -u
 VM=192.168.178.78
 echo "== Host"; uptime -p; uname -r; pveversion
 ethtool -k nic0 | grep -E '^(tcp-segmentation|generic-segmentation)'
+PIN=$(proxmox-boot-tool kernel list 2>/dev/null | awk '/Pinned kernel/{getline; print}')
+if [ "$(uname -r)" = "$PIN" ]; then echo "Kernel ok: es laeuft der gepinnte $PIN"; else echo "FEHLER Kernel: laeuft $(uname -r), gepinnt $PIN"; fi
 echo "Karten-Haenger seit Boot: $(journalctl -k -b --no-pager | grep -c 'Hardware Unit Hang')"
+echo "Link-Wechsel nic0 seit Boot (Zaehler): $(cat /sys/class/net/nic0/carrier_changes)"
+echo "Ping Router:"; ping -c20 -i0.5 192.168.178.1 </dev/null | tail -2
 echo "Fehlgeschlagene Dienste: $(systemctl --failed --no-legend | wc -l)"; systemctl --failed --no-legend
-echo "nut/node-exporter/cpu: $(systemctl is-active nut-monitor prometheus-node-exporter cpu-powersave 2>&1 | tr '
-' ' ')"
+echo "nut/node-exporter/cpu: $(systemctl is-active nut-monitor prometheus-node-exporter cpu-powersave 2>&1 | paste -sd' ')"
 qm status 200
 echo "warte auf VM200 ..."
 for i in $(seq 40); do ssh -o BatchMode=yes -o ConnectTimeout=5 root@$VM true </dev/null 2>/dev/null && break; sleep 8; done
