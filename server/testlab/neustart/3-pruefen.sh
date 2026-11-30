@@ -35,7 +35,7 @@ echo "== Versionen gegen den Stand vor dem Neustart"
 if [ -f /root/neustart/vorher.txt ]; then
   { docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | sort; dpkg-query -W -f='${Package} ${Version}\n' ampinstmgr
     find $I/Minecraft*/Minecraft -maxdepth 2 -name '*.jar' -type f -print0 | xargs -0 sha256sum | sort -k2; } > /tmp/neustart-nachher.txt
-  diff /root/neustart/vorher.txt /tmp/neustart-nachher.txt && echo "AMP, Images, Server und Plugins unveraendert"
+  if diff /root/neustart/vorher.txt /tmp/neustart-nachher.txt; then echo "AMP, Images, Server und Plugins unveraendert"; else echo "ABWEICHUNG bei den Versionen (siehe oben)"; fi
 else echo "kein Vorher-Stand (Teil 1 noch nicht gelaufen)"; fi
 VMEND
 echo; echo "== Healthcheck"; tail -3 /var/log/mc-healthcheck.log
