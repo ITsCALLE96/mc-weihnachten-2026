@@ -20,7 +20,13 @@ n=$(online); echo "Verbindungen am Proxy: $n"
 if [ "$MODE" != zurueck ]; then
   [ "$(sha256sum $NJ 2>/dev/null | cut -d' ' -f1)" = "$JARSHA" ] || ab "Plugin-Jar fehlt oder falsche Pruefsumme"
   [ "$(sha256sum $NT 2>/dev/null | cut -d' ' -f1)" = "$DPSHA" ] || ab "Datapack-Archiv fehlt oder falsche Pruefsumme"
-  H=$(curl -sfL --max-time 120 "$URL" </dev/null | sha1sum | cut -c1-40); echo "Pack-Download SHA1: $H"
+  # Bis zu 5 Versuche: direkt nach dem Veroeffentlichen schlug der Download am 30.11. einmal fehl
+  H=""; P=$(mktemp)
+  for v in 1 2 3 4 5; do
+    E=$(curl -sSfL --max-time 120 -o "$P" "$URL" </dev/null 2>&1) && H=$(sha1sum "$P" | cut -c1-40) && [ "$H" = "$RPSHA" ] && break
+    echo "Download-Versuch $v ohne Erfolg: ${E:-falsche Pruefsumme $H}"; sleep 10
+  done
+  rm -f "$P"; echo "Pack-Download SHA1: ${H:-keiner}"
   [ "$H" = "$RPSHA" ] || ab "Pack nicht abrufbar oder falsche Pruefsumme (Zeile 1 gelaufen?)"
   [ -f $C ] && [ -d $DPD/leitfaden ] || ab "SMP-Dateien fehlen"
   for x in Hub SMP; do [ $(grep -cE '^Minecraft\.ResourcePack(URL|SHA1|ID)=' $I/Minecraft${x}01/MinecraftModule.kvp) = 3 ] || ab "AMP-Einstellungen in $x anders als erwartet"; done
