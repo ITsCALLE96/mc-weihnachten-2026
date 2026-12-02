@@ -13,7 +13,7 @@ Eröffnungs-Merker · serverwahl in Hub und SMP gleich und fehlerfrei geladen, T
 Clans, Winter-Generierung, TPS-Status frisch, Neustart-Ansage aus · LuckPerms Bind-Mount, watch-files, sync-minutes, Präfix-Stack, Track,
 Admin-Präfix · Whitelist-API (Adresse, nur Bot-Host, keine Test-Einträge) · LSS (Generierung aus, 0,5/2 MiB/s, Radius 256/64/128) ·
 Grim = Standard, Gruppe Leise, kein `grim.exempt` in default · Paper `update-equipment-on-player-actions: false`, Anti-Xray `lava-obscures` ·
-Spielregeln per RCON (Schnee 2 Lagen, Schlafen 50 %) · Datapacks (aus `level.dat`) · Ziel `tode` · DiscordSRV und Voice Chat geladen, Token
+Spielregeln per RCON (Schnee 2 Lagen, Schlafen 25 %) · Datapacks (aus `level.dat`) · Ziel `tode` · DiscordSRV und Voice Chat geladen, Token
 geschützt · Geyser geladen · restic-Timer, letzter Stand < 90 min, Startstand (`live`), Wiederherstellungs-Probe < 8 Tage · AMP-SMP-Sicherung aus ·
 täglicher Neustart aus · Platte < 85 %. Healthcheck (Proxmox-Host): `tail -3 /var/log/mc-healthcheck.log` – Zeilen ok/tps/speicher ohne Fehler.
 

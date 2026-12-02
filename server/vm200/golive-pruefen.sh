@@ -101,7 +101,7 @@ if rcon list >/dev/null; then
   g=$(rcon "execute in minecraft:overworld run gamerule max_snow_accumulation_height")
   [[ "$g" == *" 2"* || "$g" == *"set to: 2"* ]] && OK "max_snow_accumulation_height = 2" || FE "max_snow_accumulation_height: $g"
   g=$(rcon "execute in minecraft:overworld run gamerule players_sleeping_percentage")
-  [[ "$g" == *"50"* ]] && OK "players_sleeping_percentage = 50" || FE "players_sleeping_percentage: $g"
+  [[ "$g" == *"25"* ]] && OK "players_sleeping_percentage = 25" || FE "players_sleeping_percentage: $g"
 else
   WA "RCON nicht erreichbar – Spielregeln/Datapacks bitte von Hand (Handliste)"
 fi
