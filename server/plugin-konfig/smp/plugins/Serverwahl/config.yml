@@ -51,8 +51,8 @@ spawn-elytra:
 wetter-rhythmus:
   aktiv: true
   welt: world
-  pause-min: 40
-  pause-max: 60
+  pause-min: 90
+  pause-max: 150
   dauer-min: 5
   dauer-max: 8
 # Winterkalender der Spawn-Insel (Datapack insel, Spawn & Welt 27.10.): serverwahl setzt jede Minute #tag in insel_kalender auf den Kalendertag

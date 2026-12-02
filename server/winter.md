@@ -73,7 +73,7 @@ und vorgeneriert wird. Grasfarbe bleibt winterlich (Registry, gewollt).
 
 ## Wetter-Rhythmus (in serverwahl, `wetter-rhythmus`)
 
-Vanilla: Regen 0,5–1 Spieltag, dazwischen 0,5–7,5 Tage klar. Unser Vorschlag: **alle 40–60 min für 5–8 min Schnee**. serverwahl setzt bei jedem
+Vanilla: Regen 0,5–1 Spieltag, dazwischen 0,5–7,5 Tage klar. Unser Vorschlag: **alle 40–60 min für 5–8 min Schnee**. **Seit 02.12. (Spielerwunsch weniger Regen, Pascal): Pause 90–150 min**, Dauer bleibt 5–8 min (Skript `server/vm200/wetter/`). serverwahl setzt bei jedem
 Wetterwechsel die Dauer (der Vanilla-Zyklus läuft weiter, `advance_weather` bleibt an), Gewitter bleibt Vanilla. `aktiv: false` = wieder Vanilla.
 Bei 25 Spielern und 5–8 min alle ~50 min ist jeder Spielabend 2–3 Mal verschneit. Mehr Schnee heißt auch mehr Schneedecke zum Aufräumen.
 
