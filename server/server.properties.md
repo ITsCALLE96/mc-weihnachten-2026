@@ -33,6 +33,7 @@ motd=§bSMP
 ```
 
 **`difficulty=normal`** (seit 26.10., Leitung beim Testnetz-Test; war vorher nirgends festgelegt, Paper-Standard wäre `easy`). Pascal darf noch widersprechen.
+**Achtung (Befund 03.12.):** Paper 26.3 liest `difficulty` nur beim Erzeugen einer Welt; bei bestehender Welt gilt der Wert in den Weltdaten (je Dimension), nur `/difficulty` ändert ihn. Die echte Welt war am 27.11. lokal mit `easy` erzeugt worden und lief bis 03.12. auf Easy (`server/vm200/schwierigkeit/`).
 
 **`enforce-secure-profile=false`** (seit 24.10., lokaler Testserver): Sonst lehnt Paper Chatnachrichten von Spielern mit No Chat Reports ab („missing profile public key“).
 Gehört zusammen mit `force-key-authentication = false` in Velocity, Begründung in `velocity/README.md` → Chat-Signaturen.

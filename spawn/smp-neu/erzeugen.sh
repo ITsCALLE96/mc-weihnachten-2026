@@ -10,6 +10,8 @@ port=$(grep '^server-port=' "$SRV/server.properties" | cut -d= -f2 | tr -d '\r')
 command -v netstat >/dev/null && netstat -ano | grep -q ":$port .*LISTENING" && { echo "Port $port belegt – Server läuft noch"; exit 1; }
 [ -d "$SRV/world" ] && { echo "$SRV/world existiert – erst wegsichern (nichts wird gelöscht)"; exit 1; }
 [ -f "$SRV/plugins/Chunky.jar" ] || ls "$SRV"/plugins/Chunky*.jar >/dev/null 2>&1 || { echo "Chunky fehlt in $SRV/plugins"; exit 1; }
+# Schwierigkeit wird beim Erzeugen in die Welt geschrieben; Paper liest sie spaeter nicht mehr aus server.properties (Befund 03.12.)
+sed -i 's/^difficulty=.*/difficulty=normal/' "$SRV/server.properties"
 # WIEDERHOLEN=1: denselben Seed aus spawn/quellen/smp-seed.txt noch einmal erzeugen (z. B. nach einer Korrektur am Aufbau), sonst neuer Zufalls-Seed
 if [ "$WIEDERHOLEN" = 1 ]; then sed -i "s/^level-seed=.*/level-seed=$(tr -d '\r\n' < "$REPO/spawn/quellen/smp-seed.txt")/" "$SRV/server.properties"; else sed -i 's/^level-seed=.*/level-seed=/' "$SRV/server.properties"; fi
 cd "$SRV"; rm -f logs/latest.log
