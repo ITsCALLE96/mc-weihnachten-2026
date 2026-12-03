@@ -23,3 +23,5 @@ rm -rf "$hier/build/test" && mkdir -p "$hier/build/test"
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.ClansTest
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.BestenlisteBefehlTest
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.WinterRaeumenTest
+"${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.MissionAnzeigeTest
+"${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.SchlafMeldungTest

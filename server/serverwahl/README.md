@@ -142,7 +142,7 @@ eine Spendenkiste nur, wenn `mission.json` eine `kiste` nennt). Der Slot zeigt S
 ein Spendenfenster, Rechtsklick holt offene Tränke ab; beim Schließen nimmt serverwahl nur Gewünschtes bis zum Ziel an, der Rest geht zurück (sonst vor die Füße). Der Bau wächst mit: je 10 % Fortschritt der Stufe (über alle Wünsche) ruft serverwahl `stufe_N_teil_K` (K = 1…`teile`) auf, erledigte Abschnitte
 stehen im Stand (nach Neustart wird nachgeholt, nichts doppelt). Stufe voll → Abschluss `stufe_N`,
 sofort nächste Stufe (Pascal: keine Datumsbindung), nach der letzten nach 20 s die Feier. Jeder Spieler bekommt je geschaffter Stufe `traenke-je-stufe`
-Tränke (auch Spätere; beim Login, bei vollem Inventar per Kiste oder `/mission abholen`). Tafel: text_display mit dem Tag, Text jede Minute (Stufe,
+Tränke (auch Spätere; beim Login, bei vollem Inventar per Kiste oder `/event abholen`). Tafel: text_display mit dem Tag, Text jede Minute (Stufe,
 Fortschritt je Wunsch, Top 3 der Stufe, Top 5 gesamt, Nicks). Stand `plugins/Serverwahl/mission-stand.yml`, nach jeder Spende gespeichert.
 Admin: `/serverwahl mission status | stufe <n> | ziel <wunsch> <menge> | weiter | neu-laden | vorbereiten`.
 
@@ -217,3 +217,12 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
   Eröffnungsbefehle liefen einmal (Phase 0 → 1, Tag, klares Wetter), nach Zurücksetzen erneut, nach SMP-Neustart nicht noch einmal
 - Pascal 26.10.: Kiste → SMP, `/hub`, Eröffnung mit Countdown, Nether-Sperre
 - **Offen:** Enderauge im Rahmen (braucht Client), Beitritts-Abweisung ohne Op mit Client (Kiste → Menü → Wechsel aufs SMP → `/hub` zurück). Dazu `testnetz/start.cmd`, Client auf `localhost:25577`.
+
+## Stand der Weihnachtsinsel und Schlafanzeige (Pascal 03.12.)
+
+- `/event` (Alias `/mission`): Stufe, Prozent und je Wunsch gespendet/fehlt, mit anklickbarer Spendenzeile.
+- Jede Spende geht an alle (wer, was, wie viel), danach was noch fehlt; füllt sie die Stufe, folgt nur die Stufenmeldung.
+- Tab-Liste: letzte Zeile mit Stufe und Prozent (nur wo `mission.aktiv` und `tab-liste.aktiv`).
+- Schlafanzeige: „<Name> liegt im Bett (1/3)“, „ist aufgestanden“, „Die Nacht wurde übersprungen. Guten Morgen!“ an alle in der Oberwelt,
+  nur ab zwei Spielern (ohne Zuschauer). Abschalten mit `schlaf-meldung.aktiv: false`.
+- Texte: `MissionAnzeige.java`, `SchlafMeldung.java`; Einspielen: `server/vm200/event/`.

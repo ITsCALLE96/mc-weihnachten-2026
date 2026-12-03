@@ -39,9 +39,10 @@ commands:
     description: "TPS, MSPT und Spielerzahl als Bossbar an/aus (Admins)"
     usage: "/tpsanzeige"
     permission: serverwahl.tps
-  mission:
-    description: "Weihnachtsinsel: Stand anzeigen, /mission abholen holt offene Belohnungs-Tränke"
-    usage: "/mission [abholen|spenden]"
+  event:
+    description: "Weihnachtsinsel: Stand anzeigen, /event abholen holt offene Belohnungs-Tränke"
+    usage: "/event [abholen|spenden]"
+    aliases: [mission]
     permission: serverwahl.mission
 permissions:
   serverwahl.teleport:

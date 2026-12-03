@@ -63,7 +63,7 @@ import org.bukkit.potion.PotionEffectType;
  * auf (Standard weihnachtsinsel:stufe_N_teil_K), bei 100 % den Abschluss (stufe_N) und startet sofort die nächste Stufe; nach der letzten die Feier.
  * Erledigte Abschnitte stehen im Stand, nichts läuft doppelt (die Funktionen im Datapack sind zusätzlich idempotent).
  * Jeder Spieler bekommt je geschaffter Stufe traenke-je-stufe Tränke, auch wer später dazukommt (Nachlieferung beim Login,
- * bei vollem Inventar per Rechtsklick auf den Menü-Slot oder /mission abholen). Die Tafel (text_display mit Tag) zeigt Fortschritt und Top-Spender.
+ * bei vollem Inventar per Rechtsklick auf den Menü-Slot oder /event abholen). Die Tafel (text_display mit Tag) zeigt Fortschritt und Top-Spender.
  * Stand in plugins/Serverwahl/mission-stand.yml (kommt mit dem Instanz-Backup), nach jeder Änderung gespeichert.
  */
 final class Mission implements Listener {
@@ -243,7 +243,7 @@ final class Mission implements Listener {
             Bukkit.getOnlinePlayers().forEach(x -> x.showTitle(net.kyori.adventure.title.Title.title(
                     Component.text("Weihnachtsinsel", NamedTextColor.GOLD), Component.text("Stufe " + n + ": " + stufen.get(n - 1).name(), NamedTextColor.WHITE))));
             Bukkit.broadcast(Component.text("» Hier klicken zum Spenden «", NamedTextColor.YELLOW, TextDecoration.BOLD)
-                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/mission spenden"))
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/event spenden"))
                     .hoverEvent(net.kyori.adventure.text.event.HoverEvent.showText(Component.text("Öffnet das Spendenfenster der Weihnachtsinsel"))));
             plugin.getLogger().info("Mission: Stufe " + n + " gestartet, " + aktiv + " aktive Spieler, Ziel für " + spieler);
         }
@@ -460,13 +460,7 @@ final class Mission implements Listener {
         if (!angenommen.isEmpty()) {
             stand.set("letzte-spende." + n, System.currentTimeMillis());
             speichern();
-            Component dank = Component.text("Danke! Angenommen: ", NamedTextColor.GREEN);
-            boolean erster = true;
-            for (Map.Entry<String, Integer> a : angenommen.entrySet()) {
-                dank = dank.append(Component.text((erster ? "" : ", ") + a.getValue() + "× ", NamedTextColor.WHITE)).append(itemName(a.getKey()));
-                erster = false;
-            }
-            p.sendMessage(dank);
+            melden(p, n, angenommen);
             plugin.getLogger().info("Mission: " + p.getName() + " spendet " + angenommen);
             spenderBefehle(p);
             pruefen();
@@ -475,6 +469,37 @@ final class Mission implements Listener {
         if (!zurueck.isEmpty()) {
             p.sendMessage(Component.text("Nicht gewünschte Sachen und Überschuss hast du zurückbekommen.", NamedTextColor.GRAY));
         }
+    }
+
+    /** an alle: wer was gespendet hat und was noch fehlt (Pascal 03.12.); füllt die Spende die Stufe, folgt stattdessen die Stufenmeldung */
+    private void melden(Player p, int n, Map<String, Integer> angenommen) {
+        Map<Component, Integer> sachen = new LinkedHashMap<>();
+        angenommen.forEach((w, anzahl) -> sachen.put(itemName(w), anzahl));
+        Bukkit.broadcast(MissionAnzeige.spende(anzeige.apply(p), sachen));
+        if (fortschritt(n) < 1) {
+            Component fehlt = MissionAnzeige.fehlt(n, prozent(n), wunschStand(n));
+            if (fehlt != null) {
+                Bukkit.broadcast(fehlt);
+            }
+        }
+    }
+
+    private int prozent(int n) {
+        return (int) Math.floor(fortschritt(n) * 100);
+    }
+
+    private List<MissionAnzeige.Wunsch> wunschStand(int n) {
+        return stufen.get(n - 1).wuensche().keySet().stream()
+                .map(w -> new MissionAnzeige.Wunsch(itemName(w), gesamt(n, w), ziel(w))).toList();
+    }
+
+    /** Zeile für die Tab-Liste; null, wenn die Mission aus ist (Hub) oder noch nicht läuft */
+    Component tabZeile() {
+        if (!aktiv) {
+            return null;
+        }
+        int n = stufe();
+        return MissionAnzeige.tab(n, stufen.size(), n >= 1 && n <= stufen.size() ? prozent(n) : 100);
     }
 
     /** Wunsch-Schlüssel, zu dem der Gegenstand passt (Material-ID oder Item-Tag mit #), sonst null */
@@ -613,7 +638,7 @@ final class Mission implements Listener {
             p.sendMessage(Component.text("Weihnachtsinsel: " + bekommen + " Belohnungs-Tränke ins Inventar gelegt.", NamedTextColor.GOLD));
         }
         if (voll) {
-            p.sendMessage(Component.text("Dein Inventar ist voll – weitere Tränke holst du per Rechtsklick auf „Weihnachtsinsel“ im Ender-Kisten-Menü ab (oder /mission abholen).", NamedTextColor.YELLOW));
+            p.sendMessage(Component.text("Dein Inventar ist voll – weitere Tränke holst du per Rechtsklick auf „Weihnachtsinsel“ im Ender-Kisten-Menü ab (oder /event abholen).", NamedTextColor.YELLOW));
         }
     }
 
@@ -696,7 +721,7 @@ final class Mission implements Listener {
 
     // ---------- Befehle ----------
 
-    /** /mission (Spieler): Stand bzw. abholen */
+    /** /event, Alias /mission (Spieler): Stand, abholen, spenden */
     String spieler(Player p, String[] args) {
         if (!aktiv) {
             return "Die Weihnachtsinsel ist gerade aus.";
@@ -711,8 +736,11 @@ final class Mission implements Listener {
             return null;
         }
         int n = stufe();
-        return n < 1 ? "Start am " + start : n > stufen.size() ? "Fertig!"
-                : "Stufe " + n + ": " + stufen.get(n - 1).name() + " – " + (int) Math.floor(fortschritt(n) * 100) + " %, spenden über die Ender-Kiste am Spawn";
+        if (n < 1 || n > stufen.size()) {
+            return n < 1 ? "Start am " + start : "Fertig!";
+        }
+        MissionAnzeige.uebersicht(n, stufen.size(), stufen.get(n - 1).name(), prozent(n), wunschStand(n)).forEach(p::sendMessage);
+        return null;
     }
 
     /** /serverwahl mission status | stufe <n> | ziel <wunsch> <menge> | weiter | neu-laden | vorbereiten */

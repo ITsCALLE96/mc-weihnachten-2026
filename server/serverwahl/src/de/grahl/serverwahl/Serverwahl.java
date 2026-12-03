@@ -99,6 +99,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private boolean todeInTab;
     private DiscordWhitelist discordWhitelist;
     private Mission mission;
+    private SchlafMeldung schlafMeldung;
     private LetzterServer letzterServer;
     private HubBestenliste bestenliste;
     private LiveWerte liveWerte;
@@ -346,6 +347,11 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             getServer().getPluginManager().registerEvents(mission, this);
         }
         mission.laden(getConfig().getConfigurationSection("mission"));
+        if (schlafMeldung == null) {
+            schlafMeldung = new SchlafMeldung(this, p -> namen != null ? namen.nickOderName(p) : p.getName());
+            getServer().getPluginManager().registerEvents(schlafMeldung, this);
+        }
+        schlafMeldung.laden(getConfig().getBoolean("schlaf-meldung.aktiv", true));
         if (letzterServer == null) {
             letzterServer = new LetzterServer(this, p -> istOffen() || p.hasPermission("serverwahl.vorab"), this::verbinden);
             getServer().getPluginManager().registerEvents(letzterServer, this);
@@ -489,7 +495,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (command.getName().equals("mission")) {
+        if (command.getName().equals("event")) {
             if (sender instanceof Player p) {
                 String antwort = mission.spieler(p, args);
                 if (antwort != null) {
@@ -748,7 +754,10 @@ public final class Serverwahl extends JavaPlugin implements Listener {
 
     private void tabSetzen(Player p) {
         if (tabKopf != null) {
-            p.sendPlayerListHeaderAndFooter(tabKopf, tabFuss);
+            // Stand der Weihnachtsinsel als letzte Zeile (Pascal 03.12.); leere Hülle, damit sie keine Farbe vom Fuß erbt
+            Component insel = mission == null ? null : mission.tabZeile();
+            p.sendPlayerListHeaderAndFooter(tabKopf, insel == null ? tabFuss : tabFuss == null ? insel
+                    : Component.text().append(tabFuss).append(Component.newline()).append(insel).build());
         }
     }
 

@@ -1,0 +1,89 @@
+package de.grahl.serverwahl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+
+/**
+ * Chat- und Tab-Texte zum Stand der Weihnachtsinsel (Spielerwunsch, Texte freigegeben von Pascal 03.12.): Meldung an alle bei jeder Spende,
+ * was noch fehlt, /event mit der ganzen Liste und eine Zeile in der Tab-Liste. Nur Texte, ohne Bukkit (Test: MissionAnzeigeTest).
+ */
+final class MissionAnzeige {
+
+    record Wunsch(Component name, int gegeben, int ziel) {
+        int fehlt() {
+            return Math.max(0, ziel - gegeben);
+        }
+    }
+
+    private static Component praefix() {
+        return Component.text("[Weihnachtsinsel] ", NamedTextColor.GOLD, TextDecoration.BOLD);
+    }
+
+    private static Component klickbar(Component c) {
+        return c.clickEvent(ClickEvent.runCommand("/event spenden"))
+                .hoverEvent(HoverEvent.showText(Component.text("Klicken zum Spenden")));
+    }
+
+    /** „<name> hat 64x Goldbarren gespendet. Danke!“, bei mehreren Sachen als Liste */
+    static Component spende(String spieler, Map<Component, Integer> angenommen) {
+        boolean eine = angenommen.size() == 1;
+        TextComponent.Builder b = Component.text().append(praefix())
+                .append(Component.text(spieler + (eine ? " hat " : " hat gespendet: "), NamedTextColor.WHITE));
+        boolean erster = true;
+        for (Map.Entry<Component, Integer> a : angenommen.entrySet()) {
+            b.append(Component.text((erster ? "" : ", ") + a.getValue() + "x ", NamedTextColor.YELLOW))
+                    .append(a.getKey().colorIfAbsent(NamedTextColor.YELLOW));
+            erster = false;
+        }
+        return b.append(Component.text(eine ? " gespendet. Danke!" : ". Danke!", NamedTextColor.WHITE)).build();
+    }
+
+    /** „Stufe 3 bei 33 %. Es fehlen noch: …“, anklickbar; null, wenn nichts mehr fehlt */
+    static Component fehlt(int stufe, int prozent, List<Wunsch> wuensche) {
+        TextComponent.Builder b = Component.text().append(praefix())
+                .append(Component.text("Stufe " + stufe + " bei " + prozent + " %. Es fehlen noch: ", NamedTextColor.GRAY));
+        boolean erster = true;
+        for (Wunsch w : wuensche) {
+            if (w.fehlt() == 0) {
+                continue;
+            }
+            b.append(Component.text((erster ? "" : ", ") + w.fehlt() + "x ", NamedTextColor.WHITE))
+                    .append(w.name().colorIfAbsent(NamedTextColor.WHITE));
+            erster = false;
+        }
+        return erster ? null : klickbar(b.build());
+    }
+
+    /** Ausgabe von /event: Kopf, je Wunsch eine Zeile, Zeile zum Spenden */
+    static List<Component> uebersicht(int stufe, int stufen, String name, int prozent, List<Wunsch> wuensche) {
+        List<Component> zeilen = new ArrayList<>();
+        zeilen.add(Component.text("❄ Weihnachtsinsel, Stufe " + stufe + "/" + stufen + ": " + name + " (" + prozent + " %)",
+                NamedTextColor.GOLD));
+        for (Wunsch w : wuensche) {
+            boolean voll = w.fehlt() == 0;
+            zeilen.add(Component.text().append(Component.text(voll ? "  ✔ " : "  • ", voll ? NamedTextColor.GREEN : NamedTextColor.DARK_GRAY))
+                    .append(w.name().colorIfAbsent(voll ? NamedTextColor.GREEN : NamedTextColor.WHITE))
+                    .append(Component.text(" " + w.gegeben() + "/" + w.ziel(), voll ? NamedTextColor.GREEN : NamedTextColor.WHITE))
+                    .append(voll ? Component.empty() : Component.text(", fehlen " + w.fehlt(), NamedTextColor.YELLOW))
+                    .build());
+        }
+        zeilen.add(klickbar(Component.text("» Hier klicken zum Spenden «", NamedTextColor.YELLOW, TextDecoration.BOLD)));
+        return zeilen;
+    }
+
+    /** Zeile unten in der Tab-Liste; null vor dem Start */
+    static Component tab(int stufe, int stufen, int prozent) {
+        if (stufe < 1) {
+            return null;
+        }
+        return Component.text(stufe > stufen ? "❄ Weihnachtsinsel: fertig, danke an alle!"
+                : "❄ Weihnachtsinsel: Stufe " + stufe + "/" + stufen + ", " + prozent + " % · Details mit /event", NamedTextColor.GOLD);
+    }
+}
