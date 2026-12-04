@@ -24,15 +24,15 @@
   "ankommen/abflug": {
     "schritte": [
       {
-        "de": "Stell dich auf die Spawn-Insel und spring.",
-        "en": "Stand on the spawn island and jump.",
+        "de": "Stell dich auf die Spawn-Insel und lauf über den Rand.",
+        "en": "Stand on the spawn island and walk off the edge.",
         "items": [
           "minecraft:elytra"
         ]
       },
       {
-        "de": "Spring in der Luft gleich noch einmal: Die Elytra klappt auf.",
-        "en": "Jump again in mid-air and the elytra opens.",
+        "de": "Einfach runterfallen: Die Elytra geht von allein auf.",
+        "en": "Just fall: the elytra opens by itself.",
         "items": [
           "minecraft:elytra"
         ]

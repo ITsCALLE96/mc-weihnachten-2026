@@ -10,7 +10,7 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 | Quest | Deutsch | English | Vanilla |
 |---|---|---|---|
 | regeln | **Hausregeln** Kein Griefing, kein Stehlen, kein X-Ray. PvP nur, wenn beide wollen.<br>💡 Auf der Spawn-Insel wird nicht gebaut. Sonst: Viel Spaß und frohe Weihnachten! | **House Rules** No griefing, no stealing, no X-ray. PvP only if both players agree.<br>💡 No building on the spawn island. Apart from that: have fun and merry Christmas! | Info |
-| abflug | **Abflug!** Spring auf der Spawn-Insel zweimal hintereinander, dann gleitest du mit der Elytra los.<br>💡 Mit F gibst du Schub. Die Elytra ist nur für diesen Flug geliehen. | **Take-off!** Double-jump on the spawn island and you glide off with an elytra.<br>💡 Press F for a boost. The elytra is only on loan for this flight. | Bonus |
+| abflug | **Abflug!** Lauf auf der Spawn-Insel einfach über den Rand: Beim Fallen geht die Elytra von allein auf.<br>💡 Mit F gibst du Schub. Die Elytra ist nur für diesen Flug geliehen. | **Take-off!** Just walk off the edge of the spawn island: the elytra opens by itself as you fall.<br>💡 Press F for a boost. The elytra is only on loan for this flight. | Bonus |
 | karte | **Nie mehr verlaufen** M öffnet die Weltkarte, B setzt einen Wegpunkt, F3 zeigt deine Koordinaten.<br>💡 Merk dir die Koordinaten deines Hauses. Höhlen zeigt die Karte absichtlich nicht. Karte und Wegpunkte gibt es nur mit dem Modpack. | **Never Get Lost** M opens the world map, B sets a waypoint, F3 shows your coordinates.<br>💡 Note down where your home is. The map hides caves on purpose. Map and waypoints need the modpack. | Info |
 | voice_chat | **Sprich mit uns** Der Voice Chat hört dich, sobald du sprichst. V öffnet das Menü, Ä schaltet dein Mikro stumm.<br>💡 Im Menü (V) kannst du Gruppen gründen. Voice Chat gibt es nur mit dem Modpack. | **Talk to Us** Voice chat picks you up as soon as you speak. V opens the menu, Ä mutes your mic.<br>💡 Create groups from the menu (V). Voice chat needs the modpack. | Info |
 | block_marker | **Block-Marker** Komma wechselt das Profil, Punkt markiert den Block, den du gerade ansiehst.<br>💡 Einstellen kannst du alles über Mod Menu. Block-Marker gibt es nur mit dem Modpack. | **Block Marker** Comma switches the profile, period marks the block you are looking at.<br>💡 Adjust everything via Mod Menu. Block Marker needs the modpack. | Info |
@@ -43,8 +43,8 @@ _Deine ersten Tage auf dem Server. Jede Quest hakt sich von selbst ab._ / _Your 
 
 **abflug**
 
-1. Stell dich auf die Spawn-Insel und spring. · _Stand on the spawn island and jump._
-2. Spring in der Luft gleich noch einmal: Die Elytra klappt auf. · _Jump again in mid-air and the elytra opens._
+1. Stell dich auf die Spawn-Insel und lauf über den Rand. · _Stand on the spawn island and walk off the edge._
+2. Einfach runterfallen: Die Elytra geht von allein auf. · _Just fall: the elytra opens by itself._
 3. Drück F für Schub und flieg los. · _Press F for a boost and fly off._
 4. Die Elytra ist nur geliehen, also lande sanft. · _The elytra is only on loan, so land gently._
 

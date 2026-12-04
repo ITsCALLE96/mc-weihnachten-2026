@@ -33,7 +33,7 @@
       "",
       {
         "translate": "questbuch.ankommen.abflug.tun",
-        "fallback": "Double-jump on the spawn island and you glide off with an elytra."
+        "fallback": "Just walk off the edge of the spawn island: the elytra opens by itself as you fall."
       },
       "\n",
       {

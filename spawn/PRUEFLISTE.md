@@ -20,7 +20,7 @@ Testserver: Adresse `localhost`. Testlauf 21.11.: echte Adresse, Whitelist, Velo
 - [ ] Kein PvP auf der Insel (zweiter Spieler, falls dabei)
 
 ## 3. Elytra und Rückweg
-- [ ] Auf der Insel zweimal springen → Gleitflug startet, Hinweis zur Boost-Taste; **F** gibt einmal Schub; Landung ohne Fallschaden
+- [ ] Von der Insel fallen (ohne Leertaste) → Gleitflug startet von allein, Hinweis zur Boost-Taste; **F** gibt einmal Schub; Landung ohne Fallschaden
 - [ ] Abseits der Insel (z.B. auf der Ebene) startet der Doppelsprung keinen Flug
 - [ ] Rückweg: runde Plattform genau unter der Inselmitte (leuchtende Mitte, Amethyst, lila Ring, vier Kristallsäulen, Laternen; Spawn senkrecht darüber) → draufstellen und **stehen bleiben**: Portal-Geräusch, Bildschirm wabert, lila Partikel, nach ~3,5 s Teleport auf den Spawn mit Ankunfts-Geräusch und kurzer Einblendung; erneut fliegen geht
 - [ ] Vorher von der Plattform runtergehen → Übergang bricht ab (Wabern hört auf, kein Teleport)

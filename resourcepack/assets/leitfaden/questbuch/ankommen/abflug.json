@@ -3,7 +3,7 @@
     {
       "text": {
         "translate": "questbuch.ankommen.abflug.schritt.1",
-        "fallback": "Stand on the spawn island and jump."
+        "fallback": "Stand on the spawn island and walk off the edge."
       },
       "items": [
         "minecraft:elytra"
@@ -12,7 +12,7 @@
     {
       "text": {
         "translate": "questbuch.ankommen.abflug.schritt.2",
-        "fallback": "Jump again in mid-air and the elytra opens."
+        "fallback": "Just fall: the elytra opens by itself."
       },
       "items": [
         "minecraft:elytra"
