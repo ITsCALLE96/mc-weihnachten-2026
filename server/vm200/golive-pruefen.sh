@@ -101,7 +101,7 @@ if rcon list >/dev/null; then
   g=$(rcon "execute in minecraft:overworld run gamerule max_snow_accumulation_height")
   [[ "$g" == *" 2"* || "$g" == *"set to: 2"* ]] && OK "max_snow_accumulation_height = 2" || FE "max_snow_accumulation_height: $g"
   g=$(rcon "execute in minecraft:overworld run gamerule players_sleeping_percentage")
-  [[ "$g" == *"25"* ]] && OK "players_sleeping_percentage = 25" || FE "players_sleeping_percentage: $g"
+  [[ "$g" == *"33"* ]] && OK "players_sleeping_percentage = 33" || FE "players_sleeping_percentage: $g"
   g=$(rcon "execute in minecraft:overworld run difficulty")
   [[ "$g" == *"Normal"* ]] && OK "Schwierigkeit Normal" || FE "Schwierigkeit: $g"
 else

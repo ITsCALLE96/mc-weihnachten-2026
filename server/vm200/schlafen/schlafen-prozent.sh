@@ -1,14 +1,14 @@
 #!/bin/bash
-# Schlafen: players_sleeping_percentage im SMP von 50 auf 25 (Pascal 02.12.: "erstmal weniger Spieler"). Auf VM200 als root.
+# Schlafen: players_sleeping_percentage im SMP von 25 auf 33 (Pascal 04.12.; 02.12. war es von 50 auf 25 gesenkt). Auf VM200 als root.
 # Setzt den Wert sofort per RCON und dauerhaft in plugins/Serverwahl/config.yml (Block spielregeln), laedt serverwahl neu, kein Neustart.
-# Probelauf: DRY=1   Zurueck auf 50: Argument zurueck
+# Probelauf: DRY=1   Zurueck auf 25: Argument zurueck
 set -u
 DRY=${DRY:-0}; MODE=${1:-neu}; PY=${PY:-python3}
 M=${M:-/home/amp/.ampdata/instances/MinecraftSMP01/Minecraft}
 S=${S:-/root/mcw-staging}
 C=$M/plugins/Serverwahl/config.yml
 rc() { ${RCON:-python3 /usr/local/sbin/mc-rcon.py $M/server.properties} "$1" </dev/null 2>/dev/null | sed 's/\xc2\xa7.//g'; }
-if [ "$MODE" = zurueck ]; then ALT=25; NEU=50; else ALT=50; NEU=25; fi
+if [ "$MODE" = zurueck ]; then ALT=33; NEU=25; else ALT=25; NEU=33; fi
 [ -f "$C" ] || { echo "ABBRUCH: $C fehlt"; exit 0; }
 B=$S/vor-schlafen-$(date +%m%d-%H%M%S)
 if [ "$DRY" != 1 ]; then mkdir -p $B && cp -p "$C" $B/config.yml || { echo "ABBRUCH: Sicherung fehlgeschlagen"; exit 0; }; fi
