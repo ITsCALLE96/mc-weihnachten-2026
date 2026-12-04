@@ -230,3 +230,9 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
 ## Countdown vor Nether und End in der Tab-Liste (Pascal 04.12.)
 
 Termine mit `event: nether|end` zeigen ab 24 h vorher in der Tab-Liste direkt unter dem Insel-Stand eine fette Zeile mit der Restzeit (`🔥 Nether-Öffnung in 23:41 h`). Keine Bossbar mehr, die stört (nur die letzten `vorlauf` Sekunden des Dimensions-Events haben eine eigene). Braucht `tab-liste.aktiv`. Optional in `termin-event`: `countdown-tab-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`; Einspielen: `server/vm200/tabcountdown/`.
+
+## Update-Hinweis beim Beitritt (04.12.)
+
+`update-hinweis:` (nur SMP-Config): `aktiv`, `version`, `zeilen` (MiniMessage). Wer schon einmal da war, bekommt die Zeilen 5 s nach dem nächsten
+Beitritt genau einmal (gemerkt je Spieler in den Spielerdaten, Schlüssel `serverwahl:update_hinweis`); ganz neue Spieler werden still abgehakt.
+Neues Update: `version` und `zeilen` ändern, `/serverwahl reload`, kein Neustart.

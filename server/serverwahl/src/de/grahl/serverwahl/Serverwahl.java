@@ -98,6 +98,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     /** Tode in der Tab-Liste (Ziel „tode“), siehe laden() */
     private boolean todeInTab;
     private DiscordWhitelist discordWhitelist;
+    private UpdateHinweis updateHinweis;
     private Mission mission;
     private SchlafMeldung schlafMeldung;
     private LetzterServer letzterServer;
@@ -372,6 +373,11 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             getServer().getPluginManager().registerEvents(discordWhitelist, this);
         }
         discordWhitelist.laden(getConfig().getConfigurationSection("discord-whitelist"));
+        if (updateHinweis == null) {
+            updateHinweis = new UpdateHinweis(this);
+            getServer().getPluginManager().registerEvents(updateHinweis, this);
+        }
+        updateHinweis.laden(getConfig().getConfigurationSection("update-hinweis"));
         // Clans in Selbstverwaltung (server/clans-api.md): Endpunkte der Whitelist-API, nur wo die API läuft (Hub).
         // Nur mit LuckPerms: Clans lädt LuckPerms-Klassen, ohne das Plugin bräche laden() sonst mit NoClassDefFoundError ab (01.11., Räum-Test)
         boolean mitLuckPerms = getServer().getPluginManager().getPlugin("LuckPerms") != null;

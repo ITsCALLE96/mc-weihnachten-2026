@@ -17,7 +17,12 @@ if (-not $Zurueck) {
   $digest = ($antwort.assets | Where-Object { $_.name -eq "weihnachten-rp.zip" }).digest
   if ($digest -ne "sha256:$soll") { Write-Host "ABBRUCH: Pruefsumme auf GitHub stimmt nicht: '$digest'"; exit 0 }
   Write-Host "ok   rp-v12 auf GitHub"
+  foreach ($p in @(@("serverwahl-1.0.0.jar", "serverwahl-neu.jar"), @("update-hinweis.yml", "update-hinweis.yml"))) {
+    $quelle = Join-Path $d $p[0]; $ziel = $p[1]
+    [Convert]::ToBase64String([IO.File]::ReadAllBytes($quelle)) | ssh root@192.168.178.200 "base64 -di | ssh root@192.168.178.78 'mkdir -p /root/mcw-staging; cat > /root/mcw-staging/$ziel'"
+    if ($LASTEXITCODE -ne 0) { Write-Host "ABBRUCH: $ziel nicht uebertragen"; exit 0 }
+  }
 }
 $modus = if ($Zurueck) { "zurueck" } else { "neu" }
-(Get-Content -Raw "$d\einspielen.sh") -replace "`r","" | ssh -o ServerAliveInterval=15 root@192.168.178.200 "sed '1s/^\xef\xbb\xbf//' | ssh root@192.168.178.78 'mkdir -p /root/mcw-staging; cat > /root/mcw-staging/moderatoren.sh; bash /root/mcw-staging/moderatoren.sh $modus'"
+(Get-Content -Raw "$d\einspielen.sh") -replace "`r","" | ssh -o ServerAliveInterval=15 root@192.168.178.200 "sed '1s/^\xef\xbb\xbf//' | ssh root@192.168.178.78 'mkdir -p /root/mcw-staging; cat > /root/mcw-staging/update-0412.sh; bash /root/mcw-staging/update-0412.sh $modus'"
 exit 0

@@ -1,0 +1,9 @@
+
+# Einmaliger Hinweis beim nächsten Beitritt (Pascal 04.12.). Neues Update: version und zeilen ändern, /serverwahl reload
+update-hinweis:
+  aktiv: true
+  version: "2026-12-04"
+  zeilen:
+    - "<gold>❄ Update auf dem Server!</gold> <white>Statistik-Seite, Schlafen (33 %), Elytra-Zone, neue Event-Anzeige, Termine: alles im Update-Beitrag im Discord. Fehler und Fragen bitte dort ins Forum."
+    - "<click:open_url:'https://discord.com/channels/899675876298469457/1578378469983912056'><hover:show_text:'Öffnet Discord'><yellow><bold>» Zum Beitrag im Discord: updates-und-learnings «</bold></yellow></hover></click>"
+    - "<gray>New update: please check the update post on our Discord."
