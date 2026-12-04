@@ -33,12 +33,12 @@ public final class RestzeitTest {
         pruefe("Tab: abgeschaltet", Restzeit.zeigen(std, 0), false);
 
         var fuss = net.kyori.adventure.text.Component.text("Fuss");
-        var a = net.kyori.adventure.text.Component.text("A");
-        var b = net.kyori.adventure.text.Component.text("B");
+        var insel = net.kyori.adventure.text.Component.text("Insel");
+        var uhr = net.kyori.adventure.text.Component.text("Uhr");
         pruefe("Tab-Fuß ohne Blöcke unverändert", klartext(TabAnzeige.fuss(fuss, null, null)), "Fuss");
-        pruefe("Tab-Fuß: Countdown und Insel getrennt", klartext(TabAnzeige.fuss(fuss, a, b)), "\nA\n\nB\nFuss");
-        pruefe("Tab-Fuß: nur Countdown", klartext(TabAnzeige.fuss(fuss, a, null)), "\nA\nFuss");
-        pruefe("Tab-Fuß ohne festen Fuß", klartext(TabAnzeige.fuss(null, null, b)), "B");
+        pruefe("Tab-Fuß: Countdown direkt unter dem Insel-Stand", klartext(TabAnzeige.fuss(fuss, insel, uhr)), "\nInsel\nUhr\nFuss");
+        pruefe("Tab-Fuß: nur Countdown", klartext(TabAnzeige.fuss(fuss, null, uhr)), "\nUhr\nFuss");
+        pruefe("Tab-Fuß ohne festen Fuß", klartext(TabAnzeige.fuss(null, insel, null)), "Insel");
 
         System.out.println(fehler == 0 ? "Restzeit: alle Fälle bestanden" : fehler + " Fälle fehlgeschlagen");
         System.exit(fehler == 0 ? 0 : 1);

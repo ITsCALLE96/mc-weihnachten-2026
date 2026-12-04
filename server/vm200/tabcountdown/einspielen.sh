@@ -1,11 +1,12 @@
 #!/bin/bash
-# Countdown vor Nether/End in der Tab-Liste statt als Bossleiste (Pascal 04.12.), auf VM200 als root.
+# Tab-Countdown vor Nether/End direkt unter dem Insel-Stand, fett, "Nether-Oeffnung in" (Pascal 04.12.), auf VM200 als root.
+# Erster Stand (Tab statt Bossleiste) wurde am 04.12. 10:15 eingespielt; dieser Lauf ersetzt nur noch Text und Reihenfolge.
 # Tauscht nur das Serverwahl-Jar in Hub und SMP und startet beide neu (Proxy bleibt an), nur wenn niemand online ist.
 # Probelauf: DRY=1   Zurueck: Argument zurueck
 set -u
 DRY=${DRY:-0}; MODE=${1:-neu}
-ALTSHA=5b8e40b87745d7e010ee26f0031ef7bfb8594e3f2d47ecab170aae3abb926298
-NEUSHA=247f7db0472d3f212b5dea2b8a64498893508461a6a9c9a33a3cb04ccf557ed5
+ALTSHA=247f7db0472d3f212b5dea2b8a64498893508461a6a9c9a33a3cb04ccf557ed5
+NEUSHA=a36fbd3c43f156835ec1073ca55ac659114dd8607b7db7bf7b33840a18e80473
 I=${I:-/home/amp/.ampdata/instances}; S=${S:-/root/mcw-staging}; WARTE=${WARTE:-5}
 M=$I/MinecraftSMP01/Minecraft
 NJ=$S/serverwahl-neu.jar
@@ -20,7 +21,7 @@ hat() { [ "$(sha "$(jar Hub)")" = "$1" ] && [ "$(sha "$(jar SMP)")" = "$1" ]; }
 n=$(online); echo "Verbindungen am Proxy: $n"
 echo "vorher: Hub $(sha "$(jar Hub)" | cut -c1-12), SMP $(sha "$(jar SMP)" | cut -c1-12)"
 if [ "$MODE" = zurueck ]; then
-  B=$(ls -d $S/vor-tabcountdown-* 2>/dev/null | head -1)
+  B=$(ls -d $S/vor-tabtext-* 2>/dev/null | head -1)
   [ -n "$B" ] || { echo "ABBRUCH: keine Sicherung gefunden"; exit 0; }
   Q_Hub=$B/Hub.jar; Q_SMP=$B/SMP.jar
 else
@@ -41,7 +42,7 @@ for i in $(seq 36); do offen 25567 || break; sleep $WARTE; done
 if offen 25567; then echo "ABBRUCH: Hub laeuft noch, nichts getauscht"; echo "start SMP: $(amp -s MinecraftSMP01)"; exit 0; fi
 sleep $((WARTE * 3))
 if [ "$MODE" != zurueck ]; then
-  B=$S/vor-tabcountdown-$(date +%m%d-%H%M%S); mkdir -p $B
+  B=$S/vor-tabtext-$(date +%m%d-%H%M%S); mkdir -p $B
   for x in Hub SMP; do cp -p "$(jar $x)" $B/$x.jar; done
   echo "Sicherung: $B"
 fi

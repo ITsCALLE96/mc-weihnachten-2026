@@ -229,4 +229,4 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
 
 ## Countdown vor Nether und End in der Tab-Liste (Pascal 04.12.)
 
-Termine mit `event: nether|end` zeigen ab 24 h vorher in der Tab-Liste über dem Insel-Stand eine Zeile mit der Restzeit (`🔥 Nether öffnet in 23:41 h`). Keine Bossbar mehr, die stört (nur die letzten `vorlauf` Sekunden des Dimensions-Events haben eine eigene). Braucht `tab-liste.aktiv`. Optional in `termin-event`: `countdown-tab-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`; Einspielen: `server/vm200/tabcountdown/`.
+Termine mit `event: nether|end` zeigen ab 24 h vorher in der Tab-Liste direkt unter dem Insel-Stand eine fette Zeile mit der Restzeit (`🔥 Nether-Öffnung in 23:41 h`). Keine Bossbar mehr, die stört (nur die letzten `vorlauf` Sekunden des Dimensions-Events haben eine eigene). Braucht `tab-liste.aktiv`. Optional in `termin-event`: `countdown-tab-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`; Einspielen: `server/vm200/tabcountdown/`.

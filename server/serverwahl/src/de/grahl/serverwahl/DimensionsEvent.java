@@ -60,8 +60,8 @@ final class DimensionsEvent {
     private String barEnd = "<light_purple>Das End öffnet …";
     // Countdown-Zeile in der Tab-Liste vor dem Termin (Pascal 04.12.), geholt über Termine; 0 Stunden = aus
     private int tabStunden = 24;
-    private String tabNether = "<red>🔥 Nether öffnet in <white><zeit>";
-    private String tabEnd = "<light_purple>✦ Das End öffnet in <white><zeit>";
+    private String tabNether = "<red><bold>🔥 Nether-Öffnung in <white><zeit>";
+    private String tabEnd = "<light_purple><bold>✦ End-Öffnung in <white><zeit>";
 
     // laufendes Event
     private String art;

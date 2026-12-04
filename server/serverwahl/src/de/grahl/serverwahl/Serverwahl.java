@@ -754,10 +754,10 @@ public final class Serverwahl extends JavaPlugin implements Listener {
 
     private void tabSetzen(Player p) {
         if (tabKopf != null) {
-            // Über dem Fuß: Countdown vor Nether/End, darunter der Stand der Weihnachtsinsel (Pascal 04.12., statt der Regeln)
+            // Über dem Fuß: Stand der Weihnachtsinsel, direkt darunter der Countdown vor Nether/End (Pascal 04.12., statt der Regeln)
             Component countdown = termine == null ? null : termine.tabZeile();
             Component insel = mission == null ? null : mission.tabZeile();
-            p.sendPlayerListHeaderAndFooter(tabKopf, TabAnzeige.fuss(tabFuss, countdown, insel));
+            p.sendPlayerListHeaderAndFooter(tabKopf, TabAnzeige.fuss(tabFuss, insel, countdown));
         }
     }
 

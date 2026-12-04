@@ -47,10 +47,10 @@ final class TabAnzeige {
         return vorlage != null && (vorlage.contains("<tps>") || vorlage.contains("<mspt>") || vorlage.contains("<server>"));
     }
 
-    /** Fuß mit Blöcken davor (je Leerzeile Abstand, null wird übersprungen); leere Hülle, damit nichts Farbe erbt */
-    static Component fuss(Component fest, Component countdown, Component insel) {
+    /** Fuß mit Insel-Stand und direkt darunter dem Countdown davor (null wird übersprungen); leere Hülle, damit nichts Farbe erbt */
+    static Component fuss(Component fest, Component insel, Component countdown) {
         Component bloecke = countdown == null ? insel : insel == null ? countdown
-                : Component.text().append(countdown).append(Component.newline()).append(Component.newline()).append(insel).build();
+                : Component.text().append(insel).append(Component.newline()).append(countdown).build();
         if (bloecke == null) {
             return fest;
         }
