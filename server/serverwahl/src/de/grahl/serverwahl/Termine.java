@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -45,6 +46,8 @@ final class Termine {
     /** Nether-/End-Event beim Öffnen (Feld „event“ am Termin, Einstellungen termin-event) */
     final DimensionsEvent event;
     private final List<Termin> termine = new ArrayList<>();
+    /** Countdown-Leisten vor Nether/End: Terminname → Leiste */
+    private final Map<String, BossBar> leisten = new java.util.HashMap<>();
     /** schon gezeigte Ankündigungen/Countdown-Sekunden („name:minuten“ bzw. „name:s<sek>“), damit nichts doppelt kommt */
     private final Set<String> gezeigt = new HashSet<>();
     /** Test: Name → vorgezogener Zeitpunkt */
@@ -57,6 +60,7 @@ final class Termine {
     }
 
     void laden(ConfigurationSection c) {
+        new ArrayList<>(leisten.keySet()).forEach(this::leisteWeg);
         termine.clear();
         if (c == null) {
             return;
@@ -124,10 +128,12 @@ final class Termine {
         for (Termin t : termine) {
             boolean istTest = test.containsKey(t.name());
             if (!istTest && fertig.contains(t.name())) {
+                leisteWeg(t.name());
                 continue;
             }
             ZonedDateTime zeit = istTest ? test.get(t.name()) : t.zeit();
             long ms = Duration.between(ZonedDateTime.now(zeit.getZone()), zeit).toMillis();
+            leiste(t, ms);
             if (ms > 0) {
                 ankuendigen(t, ms);
                 // Event: vorlauf Sekunden vorher starten (beim Test mit kürzerer Frist sofort, entsprechend kürzer)
@@ -143,6 +149,28 @@ final class Termine {
                 continue;
             }
             ausfuehren(t, istTest);
+        }
+    }
+
+    /** Pascal 04.12.: ab 24 h vor Nether/End eine Leiste mit Restzeit für alle; in der letzten Minute übernimmt das Dimensions-Event */
+    private void leiste(Termin t, long ms) {
+        int stunden = event.leisteStunden();
+        if (t.event() == null || !Restzeit.zeigen(ms, stunden, event.vorlauf())) {
+            leisteWeg(t.name());
+            return;
+        }
+        BossBar bar = leisten.computeIfAbsent(t.name(), n -> BossBar.bossBar(Component.empty(), 1f,
+                t.event().equals("end") ? BossBar.Color.PURPLE : BossBar.Color.RED, BossBar.Overlay.PROGRESS));
+        // Text und Balken senden sich nur bei Änderung; showBossBar je Durchlauf holt auch neu Beigetretene dazu
+        bar.name(event.leisteText(t.event(), ms));
+        bar.progress(Restzeit.anteil(ms, stunden));
+        Bukkit.getOnlinePlayers().forEach(p -> p.showBossBar(bar));
+    }
+
+    private void leisteWeg(String name) {
+        BossBar bar = leisten.remove(name);
+        if (bar != null) {
+            Bukkit.getOnlinePlayers().forEach(p -> p.hideBossBar(bar));
         }
     }
 

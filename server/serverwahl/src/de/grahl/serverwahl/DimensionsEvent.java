@@ -11,6 +11,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
@@ -57,6 +58,10 @@ final class DimensionsEvent {
     private String titelEnd = "<light_purple><bold>Das End ist offen – Drachenkampf!";
     private String barNether = "<red>Der Nether öffnet …";
     private String barEnd = "<light_purple>Das End öffnet …";
+    // Countdown-Leiste vor dem Termin (Pascal 04.12.), gezeigt von Termine; 0 Stunden = aus
+    private int leisteStunden = 24;
+    private String leisteNether = "<red>Der Nether öffnet in <white><zeit>";
+    private String leisteEnd = "<light_purple>Das End öffnet in <white><zeit>";
 
     // laufendes Event
     private String art;
@@ -87,6 +92,17 @@ final class DimensionsEvent {
         titelEnd = c.getString("titel-end", titelEnd);
         barNether = c.getString("bossbar-nether", barNether);
         barEnd = c.getString("bossbar-end", barEnd);
+        leisteStunden = Math.max(0, c.getInt("countdown-leiste-stunden", 24));
+        leisteNether = c.getString("countdown-nether", leisteNether);
+        leisteEnd = c.getString("countdown-end", leisteEnd);
+    }
+
+    int leisteStunden() {
+        return leisteStunden;
+    }
+
+    Component leisteText(String a, long ms) {
+        return MM.deserialize(a.equals("end") ? leisteEnd : leisteNether, Placeholder.unparsed("zeit", Restzeit.text(ms)));
     }
 
     int vorlauf() {
@@ -134,6 +150,9 @@ final class DimensionsEvent {
             p.playSound(l, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.MASTER, laut, 0.8f);
             if (nether) {
                 p.playSound(l, Sound.ENTITY_GHAST_SCREAM, SoundCategory.MASTER, laut, 0.7f);
+                p.playSound(l, Sound.ENTITY_WITHER_SPAWN, SoundCategory.MASTER, laut * 0.6f, 0.8f);
+                p.playSound(l, Sound.BLOCK_PORTAL_TRIGGER, SoundCategory.MASTER, laut * 0.5f, 0.7f);
+                p.playSound(l, Sound.ENTITY_BLAZE_AMBIENT, SoundCategory.MASTER, laut, 0.6f);
             } else {
                 p.playSound(l, Sound.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.MASTER, laut, 1f);
                 p.playSound(l, Sound.BLOCK_END_PORTAL_SPAWN, SoundCategory.MASTER, laut, 1f);

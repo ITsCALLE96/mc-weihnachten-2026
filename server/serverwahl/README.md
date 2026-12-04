@@ -226,3 +226,7 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
 - Schlafanzeige: „<Name> liegt im Bett (1/3)“, „ist aufgestanden“, „Die Nacht wurde übersprungen. Guten Morgen!“ an alle in der Oberwelt,
   nur ab zwei Spielern (ohne Zuschauer). Abschalten mit `schlaf-meldung.aktiv: false`.
 - Texte: `MissionAnzeige.java`, `SchlafMeldung.java`; Einspielen: `server/vm200/event/`.
+
+## Countdown-Leiste vor Nether und End (Pascal 04.12.)
+
+Termine mit `event: nether|end` zeigen ab 24 h vorher allen eine Bossbar mit der Restzeit; in den letzten `vorlauf` Sekunden übernimmt das Dimensions-Event. Optional in `termin-event`: `countdown-leiste-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`.
