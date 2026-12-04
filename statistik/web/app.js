@@ -255,10 +255,20 @@ function bestenliste(liste, anzahl) {
       <span class="platz">${platz + 1}</span>${kopf(sp.uuid, platz ? 24 : 40)}
       <span class="name">${esc(sp.name)}</span><span class="wert">${esc(fmt.wert(liste.einheit, e.wert))}</span></a></li>`;
   }).join('');
-  return `<article class="liste f-${farbe}"><h3><a href="#/listen/${liste.id}">${esc(liste.titel)}</a></h3><p class="unter">${esc(liste.unter)}</p><ol>${zeilen}</ol>${liste.spruch ? `<p class="spruch">${esc(liste.spruch)}</p>` : ''}</article>`;
+  const marke = abzeichenZeile(liste);
+  return `<article class="liste f-${farbe}"><h3><a href="#/listen/${liste.id}">${esc(liste.titel)}</a></h3><p class="unter">${esc(liste.unter)}</p><ol>${zeilen}</ol>${marke}${liste.spruch ? `<p class="spruch">${esc(liste.spruch)}</p>` : ''}</article>`;
 }
 
 // ---------- Ehrungen ----------
+
+function abzeichenZeile(liste) {
+  const a = liste.ausreisser;
+  const sp = a && spielerVon(a.uuid);
+  return sp ? `<p class="marke"><b>★ ${esc(a.titel)}: ${esc(sp.name)}</b>${esc(a.text)}</p>` : '';
+}
+
+// Abzeichen (Ausreißer, Schnapszahl) sind immer gold mit Stern
+const ABZEICHEN = new Set(['ausreisser', 'schnaps']);
 
 // Für die Startseite: von jeder Art eine, höchstens vier
 function auswahlEhrungen() {
@@ -271,17 +281,19 @@ function urkunden(liste) {
   return `<ul class="urkunden">${liste.map((e, i) => {
     const sp = spielerVon(e.uuid);
     if (!sp) return '';
-    return `<li class="f-${farbeNr(i + 1)}"><a href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
+    return `<li class="${ABZEICHEN.has(e.id) ? 'abzeichen f-gold' : `f-${farbeNr(i + 1)}`}"><a href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
       <span><small>${esc(e.titel)}</small><b>${esc(sp.name)}</b></span></a><p>${esc(e.text)}</p></li>`;
   }).join('')}</ul>`;
 }
 
 const EHRUNG_ARTEN = [
+  ['ausreisser', 'Ausreißer', 'Weit weg von allen anderen: mindestens doppelt so viel wie Platz 2.'],
   ['held', 'Held der Woche', 'Größter Zuwachs in den letzten sieben Tagen.'],
   ['fotofinish', 'Fotofinish', 'Der knappste Abstand zwischen Platz 1 und 2.'],
   ['allrounder', 'Allrounder', 'Am häufigsten unter den ersten drei.'],
   ['silber', 'Dauer-Silber', 'Am häufigsten Zweiter.'],
   ['einzelstueck', 'Einzelstücke', 'Dinge, die nur eine einzige Person vorweisen kann.'],
+  ['schnaps', 'Schnapszahlen', 'Genau getroffen. Nicht anfassen.'],
 ];
 
 function ansichtEhrungen() {
@@ -379,19 +391,19 @@ function zeigeAlleListen() {
   el.querySelector('[data-alle]')?.addEventListener('click', () => { listenZustand.alle = true; zeigeAlleListen(); });
 }
 
-function zeigeRangseite({ titel, unter, spruch, zaehlt, inhalt }) {
+function zeigeRangseite({ titel, unter, spruch, zaehlt, marke = '', inhalt }) {
   setzeTitel(titel);
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
     <a class="zurueck hell" href="#/listen">← Alle Listen</a>
     <div class="titel-zeile"><h1 class="titel">${esc(titel)}</h1><p>${esc(unter)}</p></div>
-    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${zaehlt ? `<p class="zaehlt"><b>So wird gezählt:</b> ${esc(zaehlt)}</p>` : ''}${inhalt}</div></section>`;
+    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${zaehlt ? `<p class="zaehlt"><b>So wird gezählt:</b> ${esc(zaehlt)}</p>` : ''}${marke}${inhalt}</div></section>`;
 }
 
 function ansichtTitelliste(id) {
   const l = daten.bestenlisten.find((x) => x.id === id);
   if (!l) { ansichtListen(); return; }
   const liste = l.eintraege.map((e, i) => ({ sp: spielerVon(e.uuid), wert: e.wert, platz: i + 1 })).filter((r) => r.sp);
-  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, inhalt: balken(liste, l.einheit, ich?.uuid) });
+  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, marke: abzeichenZeile(l), inhalt: balken(liste, l.einheit, ich?.uuid) });
 }
 
 function ansichtWertliste(k) {

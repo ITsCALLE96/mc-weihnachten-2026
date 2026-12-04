@@ -5,6 +5,7 @@ import { fmt, nachEinheit } from './format.mjs';
 import { isoBerlin } from './zeit.mjs';
 import { baueSitzungen, tageAusSitzungen } from './sitzungen.mjs';
 import { baueEhrungen } from './ehrungen.mjs';
+import { findeAusreisser } from './ausreisser.mjs';
 
 export const KATEGORIEN = {
   custom: 'Allgemein', mined: 'Abgebaut', used: 'Benutzt', crafted: 'Hergestellt', broken: 'Verbraucht',
@@ -157,8 +158,14 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
       .map((s) => ({ uuid: s.uuid, wert: s.w[n] }));
   }
 
+  const { ausreisser, schnaps } = findeAusreisser(spieler.length, rang);
+  const abzeichenVon = (id) => {
+    const x = ausreisser.find((e) => e.liste === id);
+    return x ? { ausreisser: { uuid: x.uuid, titel: x.titel, text: x.text } } : {};
+  };
+
   const bestenlisten = BESTENLISTEN
-    .map((d) => ({ id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, gruppe: d.gruppe, zaehlt: d.zaehlt, ...(d.spruch ? { spruch: d.spruch } : {}), eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
+    .map((d) => ({ ...abzeichenVon(d.id), id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, gruppe: d.gruppe, zaehlt: d.zaehlt, ...(d.spruch ? { spruch: d.spruch } : {}), eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
     .filter((b) => b.eintraege.length > 0);
 
   // Sprüche
@@ -172,6 +179,8 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
       const d = listeZu[n];
       const einheit = d?.einheit ?? 'anzahl';
       const id = d?.id ?? n;
+      // das Abzeichen sagt dazu schon etwas
+      if (ausreisser.some((e) => e.uuid === s.uuid && e.liste === id)) continue;
       const schwellen = SPRUECHE[n] ?? [];
       let hoechste = null;
       for (const [grenze, text] of schwellen) if (s.w[n] >= grenze) hoechste = text;
@@ -220,7 +229,8 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
     if (e !== 'anzahl') einheiten[k] = e;
   }
 
-  const ehrungen = baueEhrungen({ spieler, rang, namen: namenAus, vorher });
+  // Ausreißer vorn (Startseite zeigt je Art die erste), Schnapszahlen hinten
+  const ehrungen = [...ausreisser, ...baueEhrungen({ spieler, rang, namen: namenAus, vorher }), ...schnaps];
 
   return {
     server: {
