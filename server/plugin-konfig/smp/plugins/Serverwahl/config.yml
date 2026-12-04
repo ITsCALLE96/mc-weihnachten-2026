@@ -212,7 +212,7 @@ termine:
   # Dezember (echter Start)
   liste:
     - name: nether
-      zeitpunkt: "2026-12-11T18:00"
+      zeitpunkt: "2026-12-05T18:00"
       ankuendigen: [1440, 60, 30, 10, 5, 1]
       countdown: 10
       text: "<red>Der Nether öffnet!"
@@ -226,7 +226,7 @@ termine:
       text: "Phase 3"
       befehle: ["function leitfaden:phase/setzen_3"]
     - name: end
-      zeitpunkt: "2026-12-18T18:00"
+      zeitpunkt: "2026-12-12T18:00"
       ankuendigen: [1440, 60, 30, 10, 5, 1]
       countdown: 10
       text: "<light_purple>Das End öffnet – gemeinsamer Drachenkampf!"

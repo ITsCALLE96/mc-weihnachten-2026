@@ -48,6 +48,19 @@ export const WERT = {
   spruenge: (w) => w['custom:jump'] ?? 0,
   kuchen: (w) => w['custom:eat_cake_slice'] ?? 0,
   schrott: (w) => w['mined:ancient_debris'] ?? 0,
+  creeper: (w) => w['killed_by:creeper'] ?? 0,
+  // aus den Todesursachen im Server-Log (lib/auswertung.mjs)
+  lava: (w) => w['server:tod_lava'] ?? 0,
+  sturz: (w) => w['server:tod_sturz'] ?? 0,
+  dorftratsch: (w) => Math.max(0, (w['custom:talked_to_villager'] ?? 0) - (w['custom:traded_with_villager'] ?? 0)),
+  werkbank: (w) => w['custom:interact_with_crafting_table'] ?? 0,
+  ofen: (w) => (w['custom:interact_with_furnace'] ?? 0) + (w['custom:interact_with_blast_furnace'] ?? 0) + (w['custom:interact_with_smoker'] ?? 0),
+  zerbrochen: (w) => summe(w, 'broken:'),
+  weggeworfen: (w) => summe(w, 'dropped:'),
+  schleichen: (w) => w['custom:sneak_time'] ?? 0,
+  boot: (w) => w['custom:boat_one_cm'] ?? 0,
+  wach: (w) => w['custom:time_since_rest'] ?? 0,
+  verlassen: (w) => w['custom:leave_game'] ?? 0,
   // aus lib/zusatz.mjs: Vanilla-Fortschritte ohne Rezepte, Spenden für die Weihnachtsinsel
   fortschritte: (w) => w['server:fortschritte'] ?? 0,
   spenden: (w) => w['server:spenden'] ?? 0,
@@ -62,29 +75,41 @@ export const WERT = {
 // Einheiten zum Anzeigen: zeit = Ticks (20/s), strecke = cm, schaden = Zehntel halbe Herzen, anzahl = Stück
 // Reihenfolge = Reihenfolge auf der Seite (die ersten neun wie bei CraftAttack)
 export const BESTENLISTEN = [
-  { id: 'dauerzocker', titel: 'Dauerzocker', unter: 'Meiste Spielzeit', wert: 'spielzeit', einheit: 'zeit' },
-  { id: 'diamantenbank', titel: 'Diamantenbank', unter: 'Wer hat, der hat', wert: 'diamanten', einheit: 'anzahl' },
-  { id: 'friedhof', titel: 'Friedhof', unter: 'Hier liegen sie. Immer wieder.', wert: 'tode', einheit: 'anzahl' },
-  { id: 'abrissbirne', titel: 'Abrissbirne', unter: 'Meiste Blöcke abgebaut', wert: 'abgebaut', einheit: 'anzahl' },
-  { id: 'monsterjaeger', titel: 'Monsterjäger', unter: 'Meiste Mobs erledigt', wert: 'mobs', einheit: 'anzahl' },
-  { id: 'weltenbummler', titel: 'Weltenbummler', unter: 'Weiteste Strecke', wert: 'strecke', einheit: 'strecke' },
-  { id: 'weihnachtself', titel: 'Weihnachtself', unter: 'Meiste Spenden für die Weihnachtsinsel', wert: 'spenden', einheit: 'anzahl' },
-  { id: 'abenteurer', titel: 'Abenteurer', unter: 'Meiste Fortschritte geschafft', wert: 'fortschritte', einheit: 'anzahl' },
-  { id: 'unsterblich', titel: 'Unsterblich', unter: 'Meiste Totems verbraucht', wert: 'totems', einheit: 'anzahl' },
-  { id: 'kampfmaschine', titel: 'Kampfmaschine', unter: 'Meister Schaden ausgeteilt', wert: 'schaden', einheit: 'schaden' },
-  { id: 'vielfrass', titel: 'Vielfraß', unter: 'Meiste Mahlzeiten verdrückt', wert: 'mahlzeiten', einheit: 'anzahl' },
-  { id: 'baumeister', titel: 'Baumeister', unter: 'Meiste Blöcke gesetzt', wert: 'gebaut', einheit: 'anzahl' },
-  { id: 'gloeckner', titel: 'Glöckner', unter: 'Dorfglocke im Dauereinsatz', wert: 'glocke', einheit: 'anzahl' },
-  { id: 'angelkoenig', titel: 'Angelkönig', unter: 'Meiste Fische an Land gezogen', wert: 'fische', einheit: 'anzahl' },
-  { id: 'haendler', titel: 'Händler', unter: 'Meiste Geschäfte mit Dorfbewohnern', wert: 'handel', einheit: 'anzahl' },
-  { id: 'elytra', titel: 'Elytra-Ass', unter: 'Weiteste Strecke geflogen', wert: 'elytra', einheit: 'strecke' },
-  { id: 'sturzflieger', titel: 'Sturzflieger', unter: 'Am tiefsten gefallen', wert: 'gefallen', einheit: 'strecke' },
-  { id: 'wasserratte', titel: 'Wasserratte', unter: 'Weiteste Strecke im Wasser', wert: 'wasser', einheit: 'strecke' },
-  { id: 'langschlaefer', titel: 'Langschläfer', unter: 'Am häufigsten ins Bett', wert: 'schlaf', einheit: 'anzahl' },
-  { id: 'bauernhof', titel: 'Bauernhof', unter: 'Meiste Tiere gezüchtet', wert: 'zucht', einheit: 'anzahl' },
-  { id: 'truhenwuehler', titel: 'Truhenwühler', unter: 'Meiste Truhen geöffnet', wert: 'truhen', einheit: 'anzahl' },
-  { id: 'flummi', titel: 'Flummi', unter: 'Meiste Sprünge', wert: 'spruenge', einheit: 'anzahl' },
-  { id: 'schatzsucher', titel: 'Schatzsucher', unter: 'Meiste Antiken Schrott gefunden', wert: 'schrott', einheit: 'anzahl' },
+  { id: 'dauerzocker', titel: 'Dauerzocker', unter: 'Meiste Spielzeit', wert: 'spielzeit', einheit: 'zeit', gruppe: 'haupt' },
+  { id: 'diamantenbank', titel: 'Diamantenjäger', unter: 'Wer hat, der hat', wert: 'diamanten', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'friedhof', titel: 'Pechvogel', unter: 'Hier liegen sie. Immer wieder.', wert: 'tode', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'abrissbirne', titel: 'Abrissbirne', unter: 'Meiste Blöcke abgebaut', wert: 'abgebaut', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'monsterjaeger', titel: 'Monsterjäger', unter: 'Meiste Mobs erledigt', wert: 'mobs', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'weltenbummler', titel: 'Weltenbummler', unter: 'Weiteste Strecke', wert: 'strecke', einheit: 'strecke', gruppe: 'haupt' },
+  { id: 'weihnachtself', titel: 'Weihnachtself', unter: 'Meiste Spenden für die Weihnachtsinsel', wert: 'spenden', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'abenteurer', titel: 'Abenteurer', unter: 'Meiste Fortschritte geschafft', wert: 'fortschritte', einheit: 'anzahl', gruppe: 'haupt' },
+  { id: 'unsterblich', titel: 'Unsterblich', unter: 'Meiste Totems verbraucht', wert: 'totems', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'kampfmaschine', titel: 'Kampfmaschine', unter: 'Meister Schaden ausgeteilt', wert: 'schaden', einheit: 'schaden', gruppe: 'mehr' },
+  { id: 'vielfrass', titel: 'Vielfraß', unter: 'Meiste Mahlzeiten verdrückt', wert: 'mahlzeiten', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'baumeister', titel: 'Baumeister', unter: 'Meiste Blöcke gesetzt', wert: 'gebaut', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'gloeckner', titel: 'Glöckner', unter: 'Dorfglocke im Dauereinsatz', wert: 'glocke', einheit: 'anzahl', gruppe: 'spass' },
+  { id: 'angelkoenig', titel: 'Angelkönig', unter: 'Meiste Fische an Land gezogen', wert: 'fische', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'haendler', titel: 'Händler', unter: 'Meiste Geschäfte mit Dorfbewohnern', wert: 'handel', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'elytra', titel: 'Elytra-Ass', unter: 'Weiteste Strecke geflogen', wert: 'elytra', einheit: 'strecke', gruppe: 'mehr' },
+  { id: 'sturzflieger', titel: 'Sturzflieger', unter: 'Am tiefsten gefallen', wert: 'gefallen', einheit: 'strecke', gruppe: 'spass' },
+  { id: 'wasserratte', titel: 'Wasserratte', unter: 'Weiteste Strecke im Wasser', wert: 'wasser', einheit: 'strecke', gruppe: 'spass' },
+  { id: 'langschlaefer', titel: 'Langschläfer', unter: 'Am häufigsten ins Bett', wert: 'schlaf', einheit: 'anzahl', gruppe: 'spass' },
+  { id: 'bauernhof', titel: 'Bauernhof', unter: 'Meiste Tiere gezüchtet', wert: 'zucht', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'truhenwuehler', titel: 'Truhenwühler', unter: 'Meiste Truhen geöffnet', wert: 'truhen', einheit: 'anzahl', gruppe: 'spass' },
+  { id: 'flummi', titel: 'Flummi', unter: 'Meiste Sprünge', wert: 'spruenge', einheit: 'anzahl', gruppe: 'spass' },
+  { id: 'schatzsucher', titel: 'Schatzsucher', unter: 'Meiste Antiken Schrott gefunden', wert: 'schrott', einheit: 'anzahl', gruppe: 'mehr' },
+  { id: 'creeper', titel: 'Creeper-Magnet', unter: 'Von Creepern erwischt', wert: 'creeper', einheit: 'anzahl', gruppe: 'spass', spruch: 'Die wollten nur kuscheln. Sehr laut.' },
+  { id: 'lava', titel: 'Lava-Sommelier', unter: 'Tode in Lava', wert: 'lava', einheit: 'anzahl', gruppe: 'spass', spruch: 'Hat wieder probiert. Immer noch heiß.' },
+  { id: 'schwerkraft', titel: 'Schwerkraft-Tester', unter: 'Tode durch Sturz', wert: 'sturz', einheit: 'anzahl', gruppe: 'spass', spruch: 'Die Physik funktioniert. Danke fürs Prüfen.' },
+  { id: 'dorftratsch', titel: 'Dorftratsch', unter: 'Angesprochen, aber nicht gehandelt', wert: 'dorftratsch', einheit: 'anzahl', gruppe: 'spass', spruch: 'Nur mal gucken, sagt die Kundschaft seit Stunden.' },
+  { id: 'werkbank', titel: 'Werkbank-Stammgast', unter: 'Werkbank benutzt', wert: 'werkbank', einheit: 'anzahl', gruppe: 'spass', spruch: 'Die Werkbank kennt schon den Vornamen.' },
+  { id: 'heizer', titel: 'Heizer vom Dienst', unter: 'Öfen benutzt', wert: 'ofen', einheit: 'anzahl', gruppe: 'spass', spruch: 'Irgendwo schmilzt immer was.' },
+  { id: 'material', titel: 'Materialprüfer', unter: 'Zerbrochene Werkzeuge', wert: 'zerbrochen', einheit: 'anzahl', gruppe: 'spass', spruch: 'Hält nicht ewig. Jetzt wissen wir, wie lange.' },
+  { id: 'streusalz', titel: 'Streusalz', unter: 'Fallen gelassene Gegenstände', wert: 'weggeworfen', einheit: 'anzahl', gruppe: 'spass', spruch: 'Der Boden ist auch eine Kiste.' },
+  { id: 'leisetreter', titel: 'Leisetreter', unter: 'Zeit im Schleichen', wert: 'schleichen', einheit: 'zeit', gruppe: 'spass', spruch: 'Keiner hat was gehört. Verdächtig.' },
+  { id: 'kapitaen', titel: 'Kapitän', unter: 'Weiteste Strecke im Boot', wert: 'boot', einheit: 'strecke', gruppe: 'spass', spruch: 'Land in Sicht? Unerwünscht.' },
+  { id: 'wachkoma', titel: 'Wachkoma', unter: 'Zeit seit dem letzten Schlaf', wert: 'wach', einheit: 'zeit', gruppe: 'spass', spruch: 'Die Phantome haben schon reserviert.' },
+  { id: 'wackelkontakt', titel: 'Wackelkontakt', unter: 'Server verlassen', wert: 'verlassen', einheit: 'anzahl', gruppe: 'spass', spruch: 'Nur kurz weg. Zum wiederholten Mal.' },
 ];
 
 // Sprüche nach Schwellen (Wert in Roh-Einheit). Es gilt die höchste erreichte Schwelle.
@@ -198,6 +223,12 @@ export const PLATZ_EINS = '{titel} des Servers – Platz 1 mit {n}.';
 // fmt: { zeit(roh), strecke(roh), anzahl(n) }
 const bester = (spieler, wert) => spieler.reduce((b, s) => (s.w[wert] > (b?.w[wert] ?? 0) ? s : b), null);
 export const FAKTEN = [
+  // ein Sprung ist etwa 1,25 m hoch
+  ({ gesamt, fmt }) => gesamt.spruenge >= 1000
+    ? `Zusammen ${fmt.anzahl(gesamt.spruenge)}-mal gesprungen. Aufeinandergestapelt rund ${fmt.anzahl(Math.round(gesamt.spruenge * 1.25 / 1000))} km hoch.` : null,
+  ({ gesamt, fmt }) => gesamt.truhen > 0 ? `${fmt.anzahl(gesamt.truhen)} Truhen geöffnet. Gefunden wurde trotzdem nichts.` : null,
+  ({ gesamt, fmt }) => gesamt.tode > 0 && gesamt.mobs > gesamt.tode * 2
+    ? `${fmt.anzahl(gesamt.tode)} Tode bei ${fmt.anzahl(gesamt.mobs)} besiegten Mobs. Die Monster führen nicht.` : null,
   ({ gesamt, fmt }) => gesamt.strecke >= 585 * KM
     ? `Zusammen seid ihr ${fmt.strecke(gesamt.strecke)} unterwegs gewesen – weiter als von Berlin nach München.`
     : gesamt.strecke > 0 ? `Zusammen seid ihr ${fmt.strecke(gesamt.strecke)} unterwegs gewesen.` : null,

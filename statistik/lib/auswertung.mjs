@@ -4,6 +4,7 @@ import { WERT, BESTENLISTEN, SPRUECHE, PLATZ_EINS, FAKTEN } from './titel.mjs';
 import { fmt, nachEinheit } from './format.mjs';
 import { isoBerlin } from './zeit.mjs';
 import { baueSitzungen, tageAusSitzungen } from './sitzungen.mjs';
+import { baueEhrungen } from './ehrungen.mjs';
 
 export const KATEGORIEN = {
   custom: 'Allgemein', mined: 'Abgebaut', used: 'Benutzt', crafted: 'Hergestellt', broken: 'Verbraucht',
@@ -12,7 +13,24 @@ export const KATEGORIEN = {
 };
 
 // Eigene Werte (lib/zusatz.mjs)
-const SERVER_NAMEN = { fortschritte: 'Fortschritte geschafft', spenden: 'Spenden für die Weihnachtsinsel' };
+const SERVER_NAMEN = { fortschritte: 'Fortschritte geschafft', spenden: 'Spenden für die Weihnachtsinsel', tod_lava: 'Tode in Lava', tod_sturz: 'Tode durch Sturz' };
+
+// Todesursachen, die die Vanilla-Statistik nicht trennt (Schlüssel der Todesmeldung)
+const TODESARTEN = [['server:tod_lava', /^death\.attack\.lava(\.|$)/], ['server:tod_sturz', /^death\.(attack\.fall(\.|$)|fell\.)/]];
+
+function mitTodesarten(statistiken, ereignisse) {
+  const aus = new Map(statistiken);
+  const kopiert = new Set();
+  for (const e of ereignisse) {
+    if (e.typ !== 'tod' || !e.uuid || !e.schluessel) continue;
+    const art = TODESARTEN.find(([, muster]) => muster.test(e.schluessel));
+    if (!art) continue;
+    if (!kopiert.has(e.uuid)) { aus.set(e.uuid, { ...aus.get(e.uuid) }); kopiert.add(e.uuid); }
+    const w = aus.get(e.uuid);
+    w[art[0]] = (w[art[0]] ?? 0) + 1;
+  }
+  return aus;
+}
 
 const SPIELER_EREIGNISSE = new Set(['join', 'quit', 'tod', 'fortschritt']);
 const TAGE_30 = 30 * 24 * 3600 * 1000;
@@ -67,7 +85,7 @@ export function ereignisseAusRoh(roh, { namenZuUuid, uebersetzer }) {
       case 'stopp': text = 'Server gestoppt'; break;
       default: continue;
     }
-    aus.push({ zeit: e.zeit, typ: e.typ, uuid, text });
+    aus.push({ zeit: e.zeit, typ: e.typ, uuid, text, ...(e.schluessel ? { schluessel: e.schluessel } : {}) });
   }
   return aus;
 }
@@ -90,7 +108,8 @@ export function versteckteNamenRegex(namen, sichtbar) {
 
 // --- Hauptfunktion ---------------------------------------------------------------------
 
-export function werteAus({ statistiken, namen, ereignisse, sichtbar, sprache, optionen = {}, jetzt, laeuft = true }) {
+export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sichtbar, sprache, optionen = {}, jetzt, laeuft = true, vorher = null }) {
+  const statistiken = mitTodesarten(roheStatistiken, ereignisse);
   const hilfe = erzeugeHilfe(sprache);
   const versteckt = versteckteNamenRegex(namen, sichtbar);
 
@@ -139,7 +158,7 @@ export function werteAus({ statistiken, namen, ereignisse, sichtbar, sprache, op
   }
 
   const bestenlisten = BESTENLISTEN
-    .map((d) => ({ id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
+    .map((d) => ({ id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, gruppe: d.gruppe, ...(d.spruch ? { spruch: d.spruch } : {}), eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
     .filter((b) => b.eintraege.length > 0);
 
   // Sprüche
@@ -201,9 +220,11 @@ export function werteAus({ statistiken, namen, ereignisse, sichtbar, sprache, op
     if (e !== 'anzahl') einheiten[k] = e;
   }
 
+  const ehrungen = baueEhrungen({ spieler, rang, namen: namenAus, vorher });
+
   return {
     server: {
-      name: optionen.name ?? 'Weihnachtsserver',
+      name: optionen.name ?? 'C96 SMP',
       season: optionen.season ?? 'weihnachten-2026',
       seasonName: optionen.seasons?.find((s) => s.aktuell)?.name ?? optionen.seasonName ?? 'Weihnachten 2026',
       seasons: optionen.seasons ?? [{ id: optionen.season ?? 'weihnachten-2026', name: optionen.seasonName ?? 'Weihnachten 2026', aktuell: true }],
@@ -216,6 +237,7 @@ export function werteAus({ statistiken, namen, ereignisse, sichtbar, sprache, op
     spieler: spieler.map(({ uuid, name, online: o, erstesMal, zuletzt, werte }) => ({ uuid, name, online: o, erstesMal, zuletzt, werte })),
     bestenlisten,
     sprueche,
+    ehrungen,
     fakten,
     tage,
     sitzungen: sitzungenAus,

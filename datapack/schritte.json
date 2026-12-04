@@ -6111,15 +6111,15 @@
         ]
       },
       {
-        "de": "Freitag, 11.12., 18 Uhr: Der Nether öffnet.",
-        "en": "Friday 11 December, 6 pm (German time): the Nether opens.",
+        "de": "Samstag, 5.12., 18 Uhr: Der Nether öffnet.",
+        "en": "Saturday 5 December, 6 pm (German time): the Nether opens.",
         "items": [
           "minecraft:netherrack"
         ]
       },
       {
-        "de": "Freitag, 18.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf.",
-        "en": "Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight.",
+        "de": "Voraussichtlich Samstag, 12.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf.",
+        "en": "Probably Saturday 12 December, 6 pm (German time): the End opens with a shared dragon fight.",
         "items": [
           "minecraft:end_stone"
         ]

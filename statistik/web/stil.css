@@ -265,6 +265,55 @@ p { margin: 0; }
 .liste li:first-child .name { font-size: 1.125rem; font-weight: 750; }
 .liste li:first-child .wert, .liste li:first-child .platz { font-size: 1rem; }
 
+.liste h3 a { text-decoration: none; }
+.liste h3 a:hover { text-decoration: underline; }
+.liste .spruch { margin-top: 12px; font-size: 0.9375rem; font-weight: 600; font-style: italic; }
+
+/* ---------- Ehrungen ---------- */
+
+.urkunden { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.urkunden li { color: var(--tinte); box-shadow: var(--kante); padding: 16px 18px 20px; }
+.urkunden a { display: flex; gap: 14px; align-items: center; text-decoration: none; }
+.urkunden img { width: 56px; height: 56px; image-rendering: pixelated; flex: none; }
+.urkunden small { display: block; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; color: var(--tinte-weich); }
+.urkunden b { display: block; font-size: 1.125rem; overflow-wrap: anywhere; }
+.urkunden p { margin-top: 12px; font-weight: 600; line-height: 1.4; }
+
+/* ---------- Ranglisten mit Balken ---------- */
+
+.titelchips { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.titelchips a { display: block; padding: 8px 10px 9px; color: var(--tinte); text-decoration: none; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; box-shadow: var(--kante-klein); }
+.balken { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.balken a { display: grid; grid-template-columns: 2.1em 24px minmax(0, 11em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 5px 6px; text-decoration: none; font-variant-numeric: tabular-nums; }
+.balken a:hover, .balken li.ich a { background: var(--nacht-3); }
+.balken img { width: 24px; height: 24px; image-rendering: pixelated; }
+.balken .platz, .balken .wert { font-family: var(--pixel); font-size: 0.8125rem; white-space: nowrap; }
+.balken .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.balken .strich { height: 14px; background: var(--nacht-2); }
+.balken .strich span { display: block; height: 100%; min-width: 3px; }
+@media (max-width: 560px) { .balken a { grid-template-columns: 1.8em 24px minmax(0, 1fr) auto; } .balken .strich { display: none; } }
+.rangspruch { margin: 0 0 22px; }
+.zurueck.hell { color: var(--schnee-gedimmt); }
+.zeilenknopf { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--nacht-linie); }
+.zeilenknopf:hover { color: var(--gold); }
+.aufgeklappt td { background: var(--nacht-2); padding: 8px; }
+.aufgeklappt .balken .strich { background: var(--nacht); }
+
+/* ---------- Vergleich ---------- */
+
+.vergleich { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 18px; font-family: var(--pixel); font-size: 0.8125rem; text-transform: uppercase; }
+.vergleich select { font: 600 1rem var(--text); padding: 8px 10px; background: var(--schnee); color: var(--tinte); border: 2px solid var(--tinte); max-width: 100%; }
+.bilanz { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+.navi { flex-wrap: wrap; justify-content: flex-end; }
+.navi form { margin: 0; }
+.navi button { font-family: var(--pixel); font-size: 0.875rem; text-transform: uppercase; background: none; border: 0; cursor: pointer; padding: 8px 12px; color: var(--schnee-gedimmt); }
+.navi button:hover { color: var(--schnee); background: var(--nacht-2); }
+@media (max-width: 720px) {
+  .leiste { position: static; flex-wrap: wrap; }
+  .navi { justify-content: flex-start; }
+}
+
 /* ---------- Spielzeit pro Tag ---------- */
 
 .tage { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(18px, 1fr); gap: 4px; align-items: end; height: 220px; overflow-x: auto; padding-bottom: 4px; }

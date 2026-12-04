@@ -53,7 +53,9 @@ Eine Season = eine Welt; Pascal startet und beendet sie von Hand (`testlauf` ab 
 
 - Werte immer **roh** (Ticks, cm, Zehntel-Schaden); die Seite formatiert. Einheiten: `zeit` = Ticks (20/s), `strecke` = cm, `schaden` = Zehntelpunkte (÷10 = halbe Herzen, ÷20 = Herzen), sonst Anzahl
 - `gesamt`: Summen über sichtbare Spieler, Feldnamen = Namen aus `WERT` in `lib/titel.mjs`
-- `bestenlisten`: Definitionen aus `lib/titel.mjs`, Top 10, nur Werte > 0, Listen ohne Einträge weglassen
+- `bestenlisten`: Definitionen aus `lib/titel.mjs`, Top 10, nur Werte > 0, Listen ohne Einträge weglassen. `gruppe` = `haupt` (die 8 aus dem Hub) | `mehr` | `spass`, neue Spaß-Titel zusätzlich mit `spruch`
+- `ehrungen` (`lib/ehrungen.mjs`): `[{ id, titel, uuid, text }]`, `id` = `held` (Zuwachs seit dem Schnappschuss von vor 7 Tagen, nur Ansicht „Diese Season“) | `fotofinish` | `silber` | `allrounder` | `einzelstueck` (ab 3 Spielern, höchstens 3 je Person)
+- `server:tod_lava`, `server:tod_sturz`: aus den Todesmeldungen im Log gezählt, also nur so weit zurück, wie Logs vorhanden sind
 - `sprueche`: je Spieler höchste erreichte Schwelle aus `SPRUECHE`, plus `PLATZ_EINS` für jeden ersten Platz; sortiert: Platz 1 zuerst, dann nach Rang; höchstens 8
 - `fakten`: alle `FAKTEN`, die nicht `null` liefern
 - `tage`: Spielminuten pro Tag (Europe/Berlin) aus den Sitzungen, alle Tage der Season (bei `allzeit` aller Seasons)

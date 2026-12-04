@@ -81,11 +81,22 @@ export function schreibeTar(eintraege) {
 
 // Letzter Schnappschuss einer Season → { datum, statistiken, namen, fortschritte, spenden } (Maps je uuid)
 // Spenden nur, wenn der Schnappschuss <datum>/mission-stand.yml enthält
+const schnappschuesse = (ordner) => (existsSync(ordner) ? readdirSync(ordner).filter((f) => /^\d{4}-\d{2}-\d{2}\.tar\.gz$/.test(f)).sort() : []);
+
 export function letzterSchnappschuss(seasonOrdner) {
+  const datei = schnappschuesse(join(seasonOrdner, 'schnappschuesse')).at(-1);
+  return datei ? leseSchnappschuss(seasonOrdner, datei) : null;
+}
+
+// Jüngster Schnappschuss, der höchstens auf `datum` datiert ist; gibt es noch keinen so alten, der älteste
+export function schnappschussBis(seasonOrdner, datum) {
+  const alle = schnappschuesse(join(seasonOrdner, 'schnappschuesse'));
+  const datei = alle.filter((f) => f.slice(0, 10) <= datum).at(-1) ?? alle[0];
+  return datei ? leseSchnappschuss(seasonOrdner, datei) : null;
+}
+
+function leseSchnappschuss(seasonOrdner, datei) {
   const ordner = join(seasonOrdner, 'schnappschuesse');
-  if (!existsSync(ordner)) return null;
-  const datei = readdirSync(ordner).filter((f) => /^\d{4}-\d{2}-\d{2}\.tar\.gz$/.test(f)).sort().at(-1);
-  if (!datei) return null;
   const dateien = leseTar(gunzipSync(readFileSync(join(ordner, datei))));
   const statistiken = new Map();
   const fortschritte = new Map();

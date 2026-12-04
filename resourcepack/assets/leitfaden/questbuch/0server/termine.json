@@ -12,7 +12,7 @@
     {
       "text": {
         "translate": "questbuch.info.termine.schritt.2",
-        "fallback": "Friday 11 December, 6 pm (German time): the Nether opens."
+        "fallback": "Saturday 5 December, 6 pm (German time): the Nether opens."
       },
       "items": [
         "minecraft:netherrack"
@@ -21,7 +21,7 @@
     {
       "text": {
         "translate": "questbuch.info.termine.schritt.3",
-        "fallback": "Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight."
+        "fallback": "Probably Saturday 12 December, 6 pm (German time): the End opens with a shared dragon fight."
       },
       "items": [
         "minecraft:end_stone"

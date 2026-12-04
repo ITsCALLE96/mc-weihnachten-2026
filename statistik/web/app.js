@@ -1,5 +1,6 @@
-// Statistikseite – eine Seite, Ansichten per Hash: #/, #/spieler, #/spieler/<name>, #/tagebuch[/<datum>]
-// Daten: GET /api/daten (Vertrag: ../DATENFORMAT.md), live: EventSource /api/live
+// Statistikseite – eine Seite, Ansichten per Hash:
+// #/, #/ehrungen, #/listen[/<titel-id>], #/listen/wert/<schluessel>, #/spieler, #/spieler/<name>[/vs/<name>], #/tagebuch[/<datum>]
+// Daten: GET /api/daten (Vertrag: ../DATENFORMAT.md), jede Minute neu geladen. GET /api/ich gibt es nur hinter der Anmeldung.
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -10,7 +11,9 @@ let ansicht = 'season';
 try { if (localStorage.getItem('mc-statistik-ansicht') === 'allzeit') ansicht = 'allzeit'; } catch { /* ohne Speicher */ }
 let online = new Set();
 let ereignisse = [];
-const profilZustand = { kategorie: 'alle', suche: '', alle: false };
+const profilZustand = { kategorie: 'alle', suche: '', alle: false, offen: null, wer: 'alle' };
+const listenZustand = { kategorie: 'alle', suche: '', alle: false };
+let ich = null; // { uuid } der angemeldeten Person
 const main = document.getElementById('inhalt');
 
 // ---------- Formatierung ----------
@@ -175,7 +178,22 @@ function ansichtUebersicht() {
 
     <section class="band band-dunkel">
       <div class="band-innen">
-        <div class="titel-zeile"><h2 class="titel">Live</h2><p>Was gerade auf dem Server passiert – ohne Neuladen.</p></div>
+        <div class="titel-zeile"><h2 class="titel">Die großen Acht</h2><p>Dieselben wie an den Figuren im Hub. Titel anklicken für die ganze Liste.</p></div>
+        <div class="listen">${gruppe('haupt').map((l) => bestenliste(l, 5)).join('')}</div>
+      </div>
+    </section>
+
+    ${daten.ehrungen.length ? `
+    <section class="band band-tiefer">
+      <div class="band-innen">
+        <div class="titel-zeile"><h2 class="titel">Ehrungen</h2><p><a href="#/ehrungen">Alle ${daten.ehrungen.length} ansehen</a></p></div>
+        ${urkunden(auswahlEhrungen())}
+      </div>
+    </section>` : ''}
+
+    <section class="band band-dunkel">
+      <div class="band-innen">
+        <div class="titel-zeile"><h2 class="titel">Live</h2><p>Was gerade auf dem Server passiert.</p></div>
         <div class="live">
           <div class="kasten"><h3><span class="punkt" data-online-punkt></span>Gerade online</h3><div data-online></div></div>
           <div class="kasten"><h3>Letzte Ereignisse</h3><ol class="ereignisse" data-ereignisse></ol></div>
@@ -194,12 +212,21 @@ function ansichtUebersicht() {
       </div>
     </section>` : ''}
 
+    ${gruppe('mehr').length ? `
     <section class="band band-dunkel">
       <div class="band-innen">
-        <div class="titel-zeile"><h2 class="titel">Bestenlisten</h2><p>Top 10 · Name anklicken für die ganze Spielerseite.</p></div>
-        <div class="listen">${daten.bestenlisten.map(bestenliste).join('')}</div>
+        <div class="titel-zeile"><h2 class="titel">Außerdem</h2><p><a href="#/listen">Alle Listen ansehen</a></p></div>
+        <div class="listen">${gruppe('mehr').slice(0, 3).map((l) => bestenliste(l, 3)).join('')}</div>
       </div>
-    </section>
+    </section>` : ''}
+
+    ${gruppe('spass').length ? `
+    <section class="band band-tiefer">
+      <div class="band-innen">
+        <div class="titel-zeile"><h2 class="titel">Kurioses</h2><p>Titel, um die niemand gebeten hat.</p></div>
+        <div class="listen">${gruppe('spass').slice(-6).map((l) => bestenliste(l, 3)).join('')}</div>
+      </div>
+    </section>` : ''}
 
     ${daten.tage.length ? `
     <section class="band band-tiefer">
@@ -216,16 +243,161 @@ function ansichtUebersicht() {
   startSchnee(main.querySelector('.schnee'));
 }
 
-function bestenliste(liste, i) {
-  const farbe = FARBEN[i % FARBEN.length];
-  const zeilen = liste.eintraege.map((e, platz) => {
+const gruppe = (name) => daten.bestenlisten.filter((l) => l.gruppe === name);
+const farbeNr = (i) => FARBEN[i % FARBEN.length];
+
+function bestenliste(liste, anzahl) {
+  const farbe = farbeNr(daten.bestenlisten.indexOf(liste));
+  const zeilen = liste.eintraege.slice(0, anzahl).map((e, platz) => {
     const sp = spielerVon(e.uuid);
     if (!sp) return '';
     return `<li><a href="${profilLink(sp.name)}">
       <span class="platz">${platz + 1}</span>${kopf(sp.uuid, platz ? 24 : 40)}
       <span class="name">${esc(sp.name)}</span><span class="wert">${esc(fmt.wert(liste.einheit, e.wert))}</span></a></li>`;
   }).join('');
-  return `<article class="liste f-${farbe}"><h3>${esc(liste.titel)}</h3><p class="unter">${esc(liste.unter)}</p><ol>${zeilen}</ol></article>`;
+  return `<article class="liste f-${farbe}"><h3><a href="#/listen/${liste.id}">${esc(liste.titel)}</a></h3><p class="unter">${esc(liste.unter)}</p><ol>${zeilen}</ol>${liste.spruch ? `<p class="spruch">${esc(liste.spruch)}</p>` : ''}</article>`;
+}
+
+// ---------- Ehrungen ----------
+
+// Für die Startseite: von jeder Art eine, höchstens vier
+function auswahlEhrungen() {
+  const arten = new Map();
+  for (const e of daten.ehrungen) if (!arten.has(e.id)) arten.set(e.id, e);
+  return [...arten.values()].slice(0, 4);
+}
+
+function urkunden(liste) {
+  return `<ul class="urkunden">${liste.map((e, i) => {
+    const sp = spielerVon(e.uuid);
+    if (!sp) return '';
+    return `<li class="f-${farbeNr(i + 1)}"><a href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
+      <span><small>${esc(e.titel)}</small><b>${esc(sp.name)}</b></span></a><p>${esc(e.text)}</p></li>`;
+  }).join('')}</ul>`;
+}
+
+const EHRUNG_ARTEN = [
+  ['held', 'Held der Woche', 'Größter Zuwachs in den letzten sieben Tagen.'],
+  ['fotofinish', 'Fotofinish', 'Der knappste Abstand zwischen Platz 1 und 2.'],
+  ['allrounder', 'Allrounder', 'Am häufigsten unter den ersten drei.'],
+  ['silber', 'Dauer-Silber', 'Am häufigsten Zweiter.'],
+  ['einzelstueck', 'Einzelstücke', 'Dinge, die nur eine einzige Person vorweisen kann.'],
+];
+
+function ansichtEhrungen() {
+  const bloecke = EHRUNG_ARTEN.map(([id, titel, unter]) => ({ titel, unter, liste: daten.ehrungen.filter((e) => e.id === id) }))
+    .filter((b) => b.liste.length)
+    .map((b, i) => `<section class="band ${i % 2 ? 'band-tiefer' : 'band-dunkel'}"><div class="band-innen">
+      <div class="titel-zeile"><h2 class="titel">${b.titel}</h2><p>${b.unter}</p></div>${urkunden(b.liste)}</div></section>`).join('');
+  main.innerHTML = bloecke || '<section class="band band-dunkel"><div class="band-innen"><h1 class="titel">Ehrungen</h1><p class="lead">Noch gibt es nichts zu ehren.</p></div></section>';
+}
+
+// ---------- Alle Listen ----------
+
+const wertName = (k) => daten.namen[k] ?? k.split(':')[1].replaceAll('_', ' ');
+const katName = (k) => daten.kategorien[k.split(':')[0]] ?? '';
+
+// Alle Spieler mit einem Wert > 0, absteigend; gleiche Werte teilen sich den Platz
+function rangliste(wertVon) {
+  const liste = daten.spieler.map((sp) => ({ sp, wert: wertVon(sp) })).filter((r) => r.wert > 0)
+    .sort((a, b) => b.wert - a.wert || a.sp.name.localeCompare(b.sp.name, 'de'));
+  return liste.map((r) => ({ ...r, platz: 1 + liste.filter((x) => x.wert > r.wert).length }));
+}
+
+function balken(liste, einheit, hervor) {
+  const max = Math.max(1, ...liste.map((r) => r.wert));
+  return `<ol class="balken">${liste.map((r) => `<li${r.sp.uuid === hervor ? ' class="ich"' : ''}><a href="${profilLink(r.sp.name)}">
+    <span class="platz">${r.platz}</span>${kopf(r.sp.uuid, 24)}<span class="name">${esc(r.sp.name)}</span>
+    <span class="strich"><span class="f-${farbeVon(r.sp.uuid)}" style="width:${(r.wert / max) * 100}%"></span></span>
+    <span class="wert">${esc(fmt.wert(einheit, r.wert))}</span></a></li>`).join('')}</ol>`;
+}
+
+function chips(schluessel, zustand) {
+  const vorhanden = new Set(schluessel.map((k) => k.split(':')[0]));
+  const kats = Object.entries(daten.kategorien).filter(([k]) => vorhanden.has(k));
+  if (!kats.some(([k]) => k === zustand.kategorie)) zustand.kategorie = 'alle';
+  return [['alle', 'Alle'], ...kats].map(([k, n]) =>
+    `<button class="chip" type="button" data-kategorie="${esc(k)}" aria-pressed="${zustand.kategorie === k}">${esc(n)}</button>`).join('')
+    + `<input class="suche" type="search" placeholder="Suchen, z. B. Diamant" aria-label="Werte durchsuchen" value="${esc(zustand.suche)}" data-suche>`;
+}
+
+// Chips und Suchfeld verdrahten
+function verdrahte(el, zustand, neu) {
+  el.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-kategorie]');
+    if (!b) return;
+    zustand.kategorie = b.dataset.kategorie;
+    zustand.alle = false;
+    for (const c of el.querySelectorAll('[data-kategorie]')) c.setAttribute('aria-pressed', c === b);
+    neu();
+  });
+  el.querySelector('[data-suche]').addEventListener('input', (ev) => {
+    zustand.suche = ev.target.value;
+    zustand.alle = false;
+    neu();
+  });
+}
+
+function passt(k, zustand) {
+  const suche = zustand.suche.trim().toLowerCase();
+  return (zustand.kategorie === 'alle' || k.startsWith(`${zustand.kategorie}:`))
+    && (!suche || wertName(k).toLowerCase().includes(suche) || katName(k).toLowerCase().includes(suche));
+}
+
+const alleSchluessel = () => [...new Set(daten.spieler.flatMap((s) => Object.keys(s.werte).filter((k) => s.werte[k] > 0)))];
+
+function ansichtListen() {
+  main.innerHTML = `
+    <section class="band band-dunkel">
+      <div class="band-innen">
+        <div class="titel-zeile"><h1 class="titel">Alle Listen</h1><p>Jeder Wert, den Minecraft mitzählt, als eigene Rangliste.</p></div>
+        ${umschalter()}
+        <ul class="titelchips">${daten.bestenlisten.map((l, i) => `<li><a class="f-${farbeNr(i)}" href="#/listen/${l.id}">${esc(l.titel)}</a></li>`).join('')}</ul>
+        <div class="werte-werkzeuge" data-werkzeuge>${chips(alleSchluessel(), listenZustand)}</div>
+        <div data-werte></div>
+      </div>
+    </section>`;
+  verdrahte(main.querySelector('[data-werkzeuge]'), listenZustand, zeigeAlleListen);
+  zeigeAlleListen();
+}
+
+function zeigeAlleListen() {
+  const el = main.querySelector('[data-werte]');
+  const reihen = alleSchluessel().filter((k) => passt(k, listenZustand))
+    .map((k) => ({ k, liste: rangliste((s) => s.werte[k] ?? 0) }))
+    .sort((a, b) => b.liste.length - a.liste.length || wertName(a.k).localeCompare(wertName(b.k), 'de'));
+  if (!reihen.length) { el.innerHTML = '<p class="leer">Dazu gibt es keine Werte.</p>'; return; }
+  const sichtbar = listenZustand.alle ? reihen : reihen.slice(0, ZEILEN_ANFANG);
+  el.innerHTML = `
+    <div class="tabelle-huelle"><table>
+      <thead><tr><th scope="col">Wert</th><th scope="col">Vorne</th><th scope="col" class="zahl">Zahl</th></tr></thead>
+      <tbody>${sichtbar.map(({ k, liste }) => `<tr>
+        <td><a href="#/listen/wert/${encodeURIComponent(k)}">${esc(wertName(k))}</a><span class="kat">${esc(katName(k))}</span></td>
+        <td>${esc(liste[0].sp.name)}</td><td class="zahl">${esc(fmt.wert(daten.einheiten[k], liste[0].wert))}</td></tr>`).join('')}</tbody>
+    </table></div>
+    ${reihen.length > sichtbar.length ? `<p class="mehr"><button class="knopf hell" type="button" data-alle>Alle ${reihen.length} zeigen</button></p>` : ''}`;
+  el.querySelector('[data-alle]')?.addEventListener('click', () => { listenZustand.alle = true; zeigeAlleListen(); });
+}
+
+function zeigeRangseite({ titel, unter, spruch, inhalt }) {
+  setzeTitel(titel);
+  main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
+    <a class="zurueck hell" href="#/listen">← Alle Listen</a>
+    <div class="titel-zeile"><h1 class="titel">${esc(titel)}</h1><p>${esc(unter)}</p></div>
+    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${inhalt}</div></section>`;
+}
+
+function ansichtTitelliste(id) {
+  const l = daten.bestenlisten.find((x) => x.id === id);
+  if (!l) { ansichtListen(); return; }
+  const liste = l.eintraege.map((e, i) => ({ sp: spielerVon(e.uuid), wert: e.wert, platz: i + 1 })).filter((r) => r.sp);
+  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, inhalt: balken(liste, l.einheit, ich?.uuid) });
+}
+
+function ansichtWertliste(k) {
+  const liste = k.includes(':') ? rangliste((s) => s.werte[k] ?? 0) : [];
+  if (!liste.length) { ansichtListen(); return; }
+  zeigeRangseite({ titel: wertName(k), unter: `${katName(k)} · ${zeitraumText()}`, inhalt: balken(liste, daten.einheiten[k], ich?.uuid) });
 }
 
 function tagesSaeulen(tage, uuid) {
@@ -253,9 +425,9 @@ function zeigeStatus() {
   const koepfe = [...online].slice(0, 8).map((u) => spielerVon(u)).filter(Boolean)
     .map((sp) => kopf(sp.uuid, 24, sp.name)).join('');
   el.innerHTML = `<span class="punkt${online.size ? ' an' : ''}"></span>
-    <span>${online.size ? `${online.size} ${online.size === 1 ? 'Spieler' : 'Spieler'} online` : 'Gerade niemand online'}</span>
+    <span>${online.size ? `${online.size} Spieler online` : 'Gerade niemand online'}</span>
     ${koepfe ? `<span class="status-koepfe">${koepfe}</span>` : ''}
-    <span>Stand: ${esc(fmt.vor(daten.server.stand))}</span>`;
+    <span>Stand ${esc(uhrzeit.format(new Date(daten.server.stand)))} Uhr</span>`;
 }
 
 function zeigeOnline() {
@@ -317,8 +489,9 @@ function ansichtSpieler() {
 
 // ---------- Profil ----------
 
-function ansichtProfil(name) {
-  const sp = daten.spieler.find((s) => s.name.toLowerCase() === name.toLowerCase());
+function ansichtProfil(name, gegenName) {
+  const finde = (n) => daten.spieler.find((s) => s.name.toLowerCase() === String(n ?? '').toLowerCase());
+  const sp = finde(name);
   if (!sp) {
     main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
       <h1 class="titel">Nicht gefunden</h1>
@@ -326,15 +499,24 @@ function ansichtProfil(name) {
       <p class="mehr"><a class="knopf hell" href="#/spieler">Alle Spieler</a></p></div></section>`;
     return;
   }
-  setzeTitel(sp.name);
+  let gegen = finde(gegenName);
+  if (gegen === sp) gegen = undefined;
+  setzeTitel(gegen ? `${sp.name} gegen ${gegen.name}` : sp.name);
   const farbe = farbeVon(sp.uuid);
   const sprueche = daten.sprueche[sp.uuid] ?? [];
+  const eigene = daten.ehrungen.filter((e) => e.uuid === sp.uuid);
   const titelVon = Object.fromEntries(daten.bestenlisten.map((l) => [l.id, l.titel]));
   const istOnline = online.has(sp.uuid);
+  const andere = daten.spieler.filter((s) => s !== sp);
   const zahlen = PROFILZAHLEN.map((z) => {
     const w = z.wert(sp.werte);
     const r = rang(daten.spieler, z.wert, sp.uuid);
-    return `<div class="zahlblock f-${z.farbe}"><b>${esc(z.zeige(w))}</b><span>${esc(z.name)}${r ? `<br><em>Platz ${r} von ${daten.spieler.length}</em>` : ''}</span></div>`;
+    let zusatz = r ? `<br><em>Platz ${r} von ${daten.spieler.length}</em>` : '';
+    if (gegen) {
+      const g = z.wert(gegen.werte);
+      zusatz = `<br><em>${esc(gegen.name)}: ${esc(z.zeige(g))}${w > g ? ' · vorne' : ''}</em>`;
+    }
+    return `<div class="zahlblock f-${z.farbe}"><b>${esc(z.zeige(w))}</b><span>${esc(z.name)}${zusatz}</span></div>`;
   }).join('');
 
   main.innerHTML = `
@@ -349,30 +531,37 @@ function ansichtProfil(name) {
               <span><span class="punkt${istOnline ? ' an' : ''}"></span>${istOnline ? 'Gerade online' : `Zuletzt online ${esc(fmt.vor(sp.zuletzt))}`}</span>
               ${sp.erstesMal ? `<span>Dabei seit ${esc(datumLang.format(new Date(sp.erstesMal)))}</span>` : ''}
             </p>
+            ${andere.length ? `<label class="vergleich">Vergleichen mit
+              <select data-vergleich><option value="">allen</option>${andere.map((s) => `<option value="${esc(s.name)}"${s === gegen ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>` : ''}
             ${umschalter('hell')}
           </div>
         </div>
       </div>
     </section>
 
-    ${sprueche.length ? `
+    ${!gegen && sprueche.length ? `
     <section class="band band-dunkel">
       <div class="band-innen">
         <div class="titel-zeile"><h2 class="titel">Was man so hört</h2></div>
         <ul class="sprueche">${sprueche.map((s, i) => `
-          <li class="f-${FARBEN[(i + 1) % FARBEN.length]}"><small>${esc(titelVon[s.liste] ?? '')}${s.rang ? ` · Platz ${s.rang}` : ''}</small>${esc(s.text)}</li>`).join('')}
+          <li class="f-${farbeNr(i + 1)}"><small>${esc(titelVon[s.liste] ?? '')}${s.rang ? ` · Platz ${s.rang}` : ''}</small>${esc(s.text)}</li>`).join('')}
         </ul>
       </div>
     </section>` : ''}
 
+    ${!gegen && eigene.length ? `
+    <section class="band band-tiefer">
+      <div class="band-innen"><div class="titel-zeile"><h2 class="titel">Ehrungen</h2></div>${urkunden(eigene)}</div>
+    </section>` : ''}
+
     <section class="band band-tiefer">
       <div class="band-innen">
-        <div class="titel-zeile"><h2 class="titel">Auf einen Blick</h2></div>
+        <div class="titel-zeile"><h2 class="titel">${gegen ? `Gegen ${esc(gegen.name)}` : 'Auf einen Blick'}</h2></div>
         <div class="profilzahlen">${zahlen}</div>
       </div>
     </section>
 
-    ${daten.tage.length ? `
+    ${!gegen && daten.tage.length ? `
     <section class="band band-dunkel">
       <div class="band-innen">
         <div class="titel-zeile"><h2 class="titel">Spielzeit pro Tag</h2></div>
@@ -380,66 +569,79 @@ function ansichtProfil(name) {
       </div>
     </section>` : ''}
 
-    <section class="band band-tiefer">
+    <section class="band band-dunkel">
       <div class="band-innen">
-        <div class="titel-zeile"><h2 class="titel">Alle Werte</h2><p>Alles, was Minecraft mitzählt – mit Platz unter allen Spielern.</p></div>
+        <div class="titel-zeile"><h2 class="titel">Alle Werte</h2><p>${gegen ? 'Wert für Wert nebeneinander.' : 'Zeile anklicken: alle Spieler im Vergleich.'}</p></div>
+        ${gegen ? '<p class="bilanz" data-bilanz></p>' : ''}
         <div class="werte-werkzeuge" data-werkzeuge></div>
         <div data-werte></div>
       </div>
     </section>`;
-  zeigeWerkzeuge(sp);
-  zeigeWerte(sp);
+
+  main.querySelector('[data-vergleich]')?.addEventListener('change', (ev) => {
+    profilZustand.wer = 'alle';
+    location.hash = ev.target.value ? `${profilLink(sp.name)}/vs/${encodeURIComponent(ev.target.value)}` : profilLink(sp.name);
+  });
+  const schluessel = [...new Set([...Object.keys(sp.werte), ...Object.keys(gegen?.werte ?? {})])].filter((k) => (sp.werte[k] ?? 0) > 0 || (gegen?.werte[k] ?? 0) > 0);
+  const werkzeuge = main.querySelector('[data-werkzeuge]');
+  werkzeuge.innerHTML = chips(schluessel, profilZustand);
+  const neu = () => (gegen ? zeigeVergleich(sp, gegen, schluessel) : zeigeWerte(sp, schluessel));
+  verdrahte(werkzeuge, profilZustand, neu);
+  neu();
 }
 
-function zeigeWerkzeuge(sp) {
-  const el = main.querySelector('[data-werkzeuge]');
-  const vorhanden = new Set(Object.keys(sp.werte).map((k) => k.split(':')[0]));
-  const kats = Object.entries(daten.kategorien).filter(([k]) => vorhanden.has(k));
-  if (!kats.some(([k]) => k === profilZustand.kategorie)) profilZustand.kategorie = 'alle';
-  el.innerHTML = [['alle', 'Alle'], ...kats].map(([k, n]) =>
-    `<button class="chip" type="button" data-kategorie="${esc(k)}" aria-pressed="${profilZustand.kategorie === k}">${esc(n)}</button>`).join('')
-    + `<input class="suche" type="search" placeholder="Suchen, z. B. Diamant" aria-label="Werte durchsuchen" value="${esc(profilZustand.suche)}" data-suche>`;
-  el.addEventListener('click', (ev) => {
-    const b = ev.target.closest('[data-kategorie]');
-    if (!b) return;
-    profilZustand.kategorie = b.dataset.kategorie;
-    profilZustand.alle = false;
-    for (const c of el.querySelectorAll('[data-kategorie]')) c.setAttribute('aria-pressed', c === b);
-    zeigeWerte(sp);
-  });
-  el.querySelector('[data-suche]').addEventListener('input', (ev) => {
-    profilZustand.suche = ev.target.value;
-    profilZustand.alle = false;
-    zeigeWerte(sp);
-  });
-}
-
-function zeigeWerte(sp) {
-  const el = main.querySelector('[data-werte]');
-  const suche = profilZustand.suche.trim().toLowerCase();
-  const reihen = Object.entries(sp.werte)
-    .filter(([k, v]) => v > 0 && (profilZustand.kategorie === 'alle' || k.startsWith(`${profilZustand.kategorie}:`)))
-    .map(([k, v]) => ({ k, v, name: daten.namen[k] ?? k.split(':')[1].replaceAll('_', ' '), kat: daten.kategorien[k.split(':')[0]] ?? '' }))
-    .filter((r) => !suche || r.name.toLowerCase().includes(suche) || r.kat.toLowerCase().includes(suche))
-    .sort((a, b) => a.kat.localeCompare(b.kat, 'de') || b.v - a.v);
-  if (!reihen.length) {
-    el.innerHTML = '<p class="leer">Dazu gibt es keine Werte.</p>';
-    return;
-  }
+function tabelle(el, reihen, kopfzeile, zeileHtml, nochmal) {
+  if (!reihen.length) { el.innerHTML = '<p class="leer">Dazu gibt es keine Werte.</p>'; return; }
   const sichtbar = profilZustand.alle ? reihen : reihen.slice(0, ZEILEN_ANFANG);
-  const anzahlMit = (k) => daten.spieler.filter((s) => (s.werte[k] ?? 0) > 0).length;
   el.innerHTML = `
-    <div class="tabelle-huelle"><table>
-      <thead><tr><th scope="col">Wert</th><th scope="col" class="zahl">Zahl</th><th scope="col" class="zahl">Platz</th></tr></thead>
-      <tbody>${sichtbar.map((r) => {
-        const p = rang(daten.spieler, (w) => w[r.k] ?? 0, sp.uuid);
-        return `<tr><td>${esc(r.name)}<span class="kat">${esc(r.kat)}</span></td>
-          <td class="zahl">${esc(fmt.wert(daten.einheiten[r.k], r.v))}</td>
-          <td class="zahl${p === 1 ? ' rang-1' : ''}">${p} von ${anzahlMit(r.k)}</td></tr>`;
-      }).join('')}</tbody>
-    </table></div>
+    <div class="tabelle-huelle"><table><thead><tr>${kopfzeile}</tr></thead><tbody>${sichtbar.map(zeileHtml).join('')}</tbody></table></div>
     ${reihen.length > sichtbar.length ? `<p class="mehr"><button class="knopf hell" type="button" data-alle>Alle ${reihen.length} zeigen</button></p>` : ''}`;
-  el.querySelector('[data-alle]')?.addEventListener('click', () => { profilZustand.alle = true; zeigeWerte(sp); });
+  el.querySelector('[data-alle]')?.addEventListener('click', () => { profilZustand.alle = true; nochmal(); });
+}
+
+const sortiert = (schluessel) => schluessel.filter((k) => passt(k, profilZustand))
+  .sort((a, b) => katName(a).localeCompare(katName(b), 'de') || wertName(a).localeCompare(wertName(b), 'de'));
+
+function zeigeWerte(sp, schluessel) {
+  const el = main.querySelector('[data-werte]');
+  tabelle(el, sortiert(schluessel),
+    '<th scope="col">Wert</th><th scope="col" class="zahl">Zahl</th><th scope="col" class="zahl">Platz</th>',
+    (k) => {
+      const liste = rangliste((s) => s.werte[k] ?? 0);
+      const p = liste.find((r) => r.sp === sp)?.platz;
+      const offen = profilZustand.offen === k;
+      return `<tr><td><button class="zeilenknopf" type="button" data-offen="${esc(k)}" aria-expanded="${offen}">${esc(wertName(k))}</button><span class="kat">${esc(katName(k))}</span></td>
+        <td class="zahl">${esc(fmt.wert(daten.einheiten[k], sp.werte[k]))}</td>
+        <td class="zahl${p === 1 ? ' rang-1' : ''}">${p} von ${liste.length}</td></tr>
+        ${offen ? `<tr class="aufgeklappt"><td colspan="3">${balken(liste, daten.einheiten[k], sp.uuid)}</td></tr>` : ''}`;
+    },
+    () => zeigeWerte(sp, schluessel));
+  for (const b of el.querySelectorAll('[data-offen]')) {
+    b.addEventListener('click', () => {
+      profilZustand.offen = profilZustand.offen === b.dataset.offen ? null : b.dataset.offen;
+      zeigeWerte(sp, schluessel);
+      el.querySelector(`[data-offen="${CSS.escape(b.dataset.offen)}"]`)?.focus({ preventScroll: true });
+    });
+  }
+}
+
+function zeigeVergleich(a, b, schluessel) {
+  const el = main.querySelector('[data-werte]');
+  const wert = (s, k) => s.werte[k] ?? 0;
+  const vorneA = schluessel.filter((k) => wert(a, k) > wert(b, k));
+  const vorneB = schluessel.filter((k) => wert(b, k) > wert(a, k));
+  const bilanz = main.querySelector('[data-bilanz]');
+  const knopf = (id, text) => `<button class="chip" type="button" data-wer="${id}" aria-pressed="${profilZustand.wer === id}">${esc(text)}</button>`;
+  bilanz.innerHTML = knopf('alle', 'Alle Werte') + knopf('a', `${a.name} vorne: ${vorneA.length}`) + knopf('b', `${b.name} vorne: ${vorneB.length}`);
+  for (const k of bilanz.querySelectorAll('[data-wer]')) {
+    k.addEventListener('click', () => { profilZustand.wer = k.dataset.wer; profilZustand.alle = false; zeigeVergleich(a, b, schluessel); });
+  }
+  const basis = profilZustand.wer === 'a' ? vorneA : profilZustand.wer === 'b' ? vorneB : schluessel;
+  const zelle = (s, gegen, k) => `<td class="zahl${wert(s, k) > wert(gegen, k) ? ' rang-1' : ''}">${esc(fmt.wert(daten.einheiten[k], wert(s, k)))}</td>`;
+  tabelle(el, sortiert(basis),
+    `<th scope="col">Wert</th><th scope="col" class="zahl">${esc(a.name)}</th><th scope="col" class="zahl">${esc(b.name)}</th>`,
+    (k) => `<tr><td><a href="#/listen/wert/${encodeURIComponent(k)}">${esc(wertName(k))}</a><span class="kat">${esc(katName(k))}</span></td>${zelle(a, b, k)}${zelle(b, a, k)}</tr>`,
+    () => zeigeVergleich(a, b, schluessel));
 }
 
 // ---------- Tagebuch ----------
@@ -558,57 +760,50 @@ function startSchnee(canvas) {
 
 function zeichne({ fokus = false } = {}) {
   if (!daten) return;
-  const teile = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const [bereich, a, b, c] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
   setzeTitel('');
-  if (teile[0] === 'spieler' && teile[1]) { markiereNavi('spieler'); ansichtProfil(teile[1]); }
-  else if (teile[0] === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
-  else if (teile[0] === 'tagebuch') { markiereNavi('tagebuch'); setzeTitel('Tagebuch'); ansichtTagebuch(teile[1]); }
+  if (bereich === 'spieler' && a) { markiereNavi('spieler'); ansichtProfil(a, b === 'vs' ? c : undefined); }
+  else if (bereich === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
+  else if (bereich === 'ehrungen') { markiereNavi('ehrungen'); setzeTitel('Ehrungen'); ansichtEhrungen(); }
+  else if (bereich === 'listen') {
+    markiereNavi('listen'); setzeTitel('Alle Listen');
+    if (a === 'wert' && b) ansichtWertliste(b);
+    else if (a) ansichtTitelliste(a);
+    else ansichtListen();
+  } else if (bereich === 'tagebuch') { markiereNavi('tagebuch'); setzeTitel('Tagebuch'); ansichtTagebuch(a); }
   else { markiereNavi('uebersicht'); ansichtUebersicht(); }
   if (fokus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
 
+// Anmeldung abgelaufen oder von der Whitelist genommen → zur Anmeldeseite
 async function laden() {
   const antwort = await fetch(`/api/daten?ansicht=${ansicht}`, { cache: 'no-store' });
+  if (antwort.status === 401) { location.reload(); throw new Error('nicht angemeldet'); }
   if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
   daten = await antwort.json();
   online = new Set(daten.server.online);
   ereignisse = daten.ereignisse;
 }
 
-let neuLadenGeplant = null;
-function neuLaden() {
-  clearTimeout(neuLadenGeplant);
-  neuLadenGeplant = setTimeout(async () => {
-    try {
-      const y = window.scrollY;
-      await laden();
-      const aktiv = document.activeElement?.matches?.('[data-suche]');
-      if (aktiv) return; // nicht unter den Fingern wegrendern
-      zeichne();
-      window.scrollTo(0, y);
-    } catch { /* nächster Versuch beim nächsten Signal */ }
-  }, 300);
+async function ladeIch() {
+  try {
+    const antwort = await fetch('/api/ich', { cache: 'no-store' });
+    if (!antwort.ok) return;
+    ich = await antwort.json();
+  } catch { return; /* lokale Vorschau ohne Anmeldung */ }
+  const eigen = daten.spieler.find((s) => s.uuid === ich.uuid);
+  document.querySelector('.navi').insertAdjacentHTML('beforeend',
+    `${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
 }
 
-function liveVerbinden() {
-  if (!('EventSource' in window)) return;
-  const quelle = new EventSource('/api/live');
-  quelle.addEventListener('ereignis', (ev) => {
-    const e = JSON.parse(ev.data);
-    ereignisse = [e, ...ereignisse].slice(0, 50);
-    const el = main.querySelector('[data-ereignisse]');
-    if (el) {
-      el.querySelector('.leer')?.remove();
-      el.insertAdjacentHTML('afterbegin', ereignisZeile(e, true));
-      while (el.children.length > 12) el.lastElementChild.remove();
-    }
-  });
-  quelle.addEventListener('online', (ev) => {
-    online = new Set(JSON.parse(ev.data).online);
-    zeigeOnline();
-    zeigeStatus();
-  });
-  quelle.addEventListener('daten', neuLaden);
+// Neu zeichnen nur bei neuem Stand, und nicht unter den Fingern wegrendern
+async function nachladen() {
+  const vorher = daten.server.stand;
+  try { await laden(); } catch { return; }
+  if (daten.server.stand === vorher || document.activeElement?.matches?.('input, select')) return;
+  const y = window.scrollY;
+  zeichne();
+  window.scrollTo(0, y);
 }
 
 main.addEventListener('click', (ev) => {
@@ -616,13 +811,13 @@ main.addEventListener('click', (ev) => {
   const umschalt = ev.target.closest('[data-ansicht]');
   if (umschalt) wechsleAnsicht(umschalt.dataset.ansicht);
 });
-addEventListener('hashchange', () => zeichne({ fokus: true }));
+addEventListener('hashchange', () => { profilZustand.offen = null; profilZustand.alle = false; zeichne({ fokus: true }); });
 
 try {
   await laden();
   zeichne();
-  liveVerbinden();
-  setInterval(zeigeStatus, 30000);
+  ladeIch();
+  setInterval(nachladen, 60000);
 } catch (fehler) {
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
     <p class="fehler">Die Statistik konnte gerade nicht geladen werden (${esc(fehler.message)}). Bitte in ein paar Minuten neu laden.</p></div></section>`;

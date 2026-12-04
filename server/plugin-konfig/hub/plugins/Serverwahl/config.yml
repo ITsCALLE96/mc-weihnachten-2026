@@ -177,14 +177,14 @@ termine:
     # start-ankuendigung (18:00) und start-rueckfall (18:10) entfallen (Pascal 27.11.: Eröffnung von Hand ohne feste Uhrzeit, function hub:eroeffnung)
     # Nether/End: im Hub nur Countdown und dezente Stimmung (geöffnet wird auf dem SMP), gleiche Zeitpunkte wie dort
     - name: nether
-      zeitpunkt: "2026-12-11T18:00"
+      zeitpunkt: "2026-12-05T18:00"
       ankuendigen: [60, 10, 1]
       countdown: 10
       text: "<red>Der Nether öffnet auf dem SMP!"
       befehle: []
       event: nether
     - name: end
-      zeitpunkt: "2026-12-18T18:00"
+      zeitpunkt: "2026-12-12T18:00"
       ankuendigen: [60, 10, 1]
       countdown: 10
       text: "<light_purple>Das End öffnet auf dem SMP – Drachenkampf!"

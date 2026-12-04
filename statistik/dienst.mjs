@@ -2,15 +2,15 @@
 // HTTP-Dienst der Statistikseite (nur 127.0.0.1). Vertrag: DATENFORMAT.md
 // node statistik/dienst.mjs --instanz <ordner> --archiv <archivwurzel> --sichtbarkeit <datei> --sprache <datei> [--season <kennung>] [--testmodus]
 import http from 'node:http';
-import { readFileSync, mkdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tmpdir } from 'node:os';
 import { Instanz } from './lib/quellen.mjs';
 import { Sichtbarkeit, normUuid } from './lib/sichtbarkeit.mjs';
 import { LiveHub } from './lib/live.mjs';
-import { kopfPngAusSkin, pixelGesicht, holeSkinVonMojang } from './lib/kopf.mjs';
+import { holeSkinVonMojang } from './lib/kopf.mjs';
+import { erzeugeKopfSpeicher } from './lib/kopfspeicher.mjs';
 export { holeSkinVonMojang };
 
 const hier = dirname(fileURLToPath(import.meta.url));
@@ -23,8 +23,6 @@ export const TYPEN = {
   '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json', '.map': 'application/json',
 };
 
-const TAG_MS = 24 * 3600 * 1000;
-
 export async function starteDienst(opt) {
   const sichtbarkeit = opt.sichtbarkeitObjekt ?? new Sichtbarkeit(opt.sichtbarkeit);
   const sprache = opt.spracheObjekt ?? (opt.sprache ? JSON.parse(readFileSync(opt.sprache, 'utf8')) : { de: {}, en: {} });
@@ -34,8 +32,6 @@ export async function starteDienst(opt) {
     optionen: { name: opt.name, seasonName: opt.seasonName, testmodus: !!opt.testmodus },
   });
   const web = resolve(opt.web ?? join(hier, 'web'));
-  const cache = resolve(opt.cache ?? join(tmpdir(), 'mc-statistik-kopf'));
-  const holeSkin = opt.holeSkin ?? holeSkinVonMojang;
   const hub = new LiveHub(instanz, opt.live ?? {});
   await sichtbarkeit.lade();
   await hub.start();
@@ -51,31 +47,7 @@ export async function starteDienst(opt) {
   const herz = setInterval(() => { for (const res of clients) res.write(': herz\n\n'); }, 20_000);
   herz.unref();
 
-  // --- Kopfbilder ---
-  const imFlug = new Map();
-  const fehler = new Map(); // uuid → Zeit des letzten Fehlschlags
-  async function kopf(uuid) {
-    if (opt.testmodus) return { png: pixelGesicht(uuid), alter: 3600 };
-    mkdirSync(cache, { recursive: true });
-    const datei = join(cache, `${uuid}.png`);
-    try {
-      if (Date.now() - statSync(datei).mtimeMs < TAG_MS) return { png: readFileSync(datei), alter: 3600 };
-    } catch { /* kein Cache */ }
-    if (Date.now() - (fehler.get(uuid) ?? 0) < 10 * 60_000) return { png: pixelGesicht(uuid), alter: 300 };
-    if (!imFlug.has(uuid)) {
-      imFlug.set(uuid, (async () => {
-        try {
-          const png = kopfPngAusSkin(await holeSkin(uuid));
-          writeFileSync(datei, png);
-          return { png, alter: 3600 };
-        } catch {
-          fehler.set(uuid, Date.now());
-          try { return { png: readFileSync(datei), alter: 300 }; } catch { return { png: pixelGesicht(uuid), alter: 300 }; }
-        } finally { imFlug.delete(uuid); }
-      })());
-    }
-    return imFlug.get(uuid);
-  }
+  const kopf = erzeugeKopfSpeicher({ cache: opt.cache, testmodus: opt.testmodus, holeSkin: opt.holeSkin });
 
   const json = (res, status, wert) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });

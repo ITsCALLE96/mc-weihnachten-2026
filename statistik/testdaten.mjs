@@ -95,6 +95,7 @@ function statistiken(p, stunden, tode, todeUrsachen, rnd) {
     bell_ring: e.glocke ?? 0, sleep_in_bed: Math.max(0, Math.round(h / 3.2 * (0.7 + rnd() * 0.6))),
     open_chest: r(50 * (f.mine + f.bau) / 2 * h), interact_with_crafting_table: r(28 * h), eat_cake_slice: e.kuchen ?? 0,
     drop: r(30 * h), enchant_item: r(1.2 * f.mine * h), player_kills: p.typ === 'kaempfer' ? Math.round(rnd() * 3) : 0,
+    talked_to_villager: r(6 * f.farm * h), interact_with_furnace: r(9 * h), time_since_rest: Math.round(h * 7000),
   };
   const mined = {
     stone: r(520 * f.mine * h), deepslate: r(380 * f.mine * h), dirt: r(140 * h * (f.bau + 0.5)), cobblestone: r(260 * f.mine * h),

@@ -6,11 +6,11 @@ import { parseLog, logDatumAusDateiname } from './log.mjs';
 import { erzeugeUebersetzer } from './uebersetzung.mjs';
 import { leseStatistiken, leseUsercache, weltOrdner, statistikSignatur } from './spieler.mjs';
 import { ereignisseAusRoh, werteAus, erzeugeHilfe } from './auswertung.mjs';
-import { berlinDatum } from './zeit.mjs';
+import { berlinDatum, addiereTage } from './zeit.mjs';
 import { normUuid } from './sichtbarkeit.mjs';
 import { leseFortschritte, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
 import { leseLive, mitLive } from './livewerte.mjs';
-import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, seasonSignatur, summiereStatistiken } from './seasons.mjs';
+import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, seasonSignatur, summiereStatistiken } from './seasons.mjs';
 
 const SECHS_STUNDEN = 6 * 3600 * 1000;
 
@@ -70,6 +70,21 @@ export class Instanz {
     const aktuell = this.season();
     const ids = [...new Set([...this.vergangeneSeasons(), aktuell])];
     return ids.map((id) => ({ id, name: id === aktuell && this.optionen.seasonName ? this.optionen.seasonName : seasonName(id, this.archiv), aktuell: id === aktuell }));
+  }
+
+  // Stand von vor sieben Tagen (für „Held der Woche“), gemerkt je Zieltag
+  vorWoche(jetzt) {
+    if (!this.archiv) return null;
+    const datum = addiereTage(berlinDatum(jetzt), -7);
+    const ordner = join(this.archiv, this.season());
+    const sig = `${ordner}|${datum}|${seasonSignatur(ordner)}`;
+    if (this.wocheCache?.sig !== sig) {
+      let wert = null;
+      try { wert = schnappschussBis(ordner, datum); } catch { /* kaputter Schnappschuss: keine Wochenwertung */ }
+      if (wert) wert.statistiken = ergaenzeWerte(wert.statistiken, { fortschritte: wert.fortschritte, spenden: wert.spenden });
+      this.wocheCache = { sig, wert };
+    }
+    return this.wocheCache.wert;
   }
 
   latestPfad() { return join(this.instanz, 'logs', 'latest.log'); }
@@ -169,6 +184,7 @@ export class Instanz {
       optionen: { ...this.optionen, season: this.season(), seasons, ansicht },
       jetzt,
       laeuft,
+      vorher: ansicht === 'season' ? this.vorWoche(jetzt) : null,
     });
     this.cache.set(ansicht, { zeit: jetzt0, wert });
     return wert;

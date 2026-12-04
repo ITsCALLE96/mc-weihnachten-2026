@@ -1351,8 +1351,8 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 **termine**
 
 1. Ab 1. Dezember: Winterkalender am Spawn, jeden Tag ein neues Türchen. · _From 1 December: the advent calendar at spawn, one new door every day._
-2. Freitag, 11.12., 18 Uhr: Der Nether öffnet. · _Friday 11 December, 6 pm (German time): the Nether opens._
-3. Freitag, 18.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf. · _Friday 18 December, 6 pm (German time): the End opens with a shared dragon fight._
+2. Samstag, 5.12., 18 Uhr: Der Nether öffnet. · _Saturday 5 December, 6 pm (German time): the Nether opens._
+3. Voraussichtlich Samstag, 12.12., 18 Uhr: Das End öffnet, gemeinsamer Drachenkampf. · _Probably Saturday 12 December, 6 pm (German time): the End opens with a shared dragon fight._
 4. 24. bis 26.12.: Dorfbewohner verkaufen alles zum halben Preis. · _24 to 26 December: villagers sell everything at half price._
 5. Silvester: Feuerwerk um Mitternacht. · _New Year’s Eve: fireworks at midnight._
 
