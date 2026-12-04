@@ -58,3 +58,10 @@ test('Weboberfläche: „So wird gezählt“, kein Punkt hinter einer Zeitangabe
   assert.ok(app.includes('So wird gezählt'));
   assert.doesNotMatch(app, /fmt\.(minuten|zeit)\([^`{}]*\)\)?\}\./);
 });
+
+test('Die großen Acht tragen alle einen frechen Untertitel statt „Meiste …“', () => {
+  const haupt = BESTENLISTEN.filter((d) => d.gruppe === 'haupt');
+  assert.equal(haupt.length, 8);
+  for (const d of haupt) assert.doesNotMatch(d.unter, /^Meiste/, d.id);
+  assert.equal(liste('dauerzocker').unter, 'Draußen soll es übrigens auch schön sein.');
+});
