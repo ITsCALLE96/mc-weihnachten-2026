@@ -78,12 +78,25 @@ final class MissionAnzeige {
         return zeilen;
     }
 
-    /** Zeile unten in der Tab-Liste; null vor dem Start */
-    static Component tab(int stufe, int stufen, int prozent) {
+    /** Block in der Tab-Liste (Pascal 04.12., statt der Regeln): Stand, was noch fehlt, Befehl; null vor dem Start */
+    static Component tab(int stufe, int stufen, int prozent, List<Wunsch> wuensche) {
         if (stufe < 1) {
             return null;
         }
-        return Component.text(stufe > stufen ? "❄ Weihnachtsinsel: fertig, danke an alle!"
-                : "❄ Weihnachtsinsel: Stufe " + stufe + "/" + stufen + ", " + prozent + " % · Details mit /event", NamedTextColor.GOLD);
+        if (stufe > stufen) {
+            return Component.text("❄ Weihnachtsinsel: fertig, danke an alle!", NamedTextColor.GOLD);
+        }
+        TextComponent.Builder b = Component.text()
+                .append(Component.text("❄ Weihnachtsinsel: Stufe " + stufe + "/" + stufen + ", " + prozent + " %", NamedTextColor.GOLD));
+        List<Wunsch> offen = wuensche.stream().filter(w -> w.fehlt() > 0).toList();
+        if (!offen.isEmpty()) {
+            b.append(Component.newline()).append(Component.text("Es fehlen noch:", NamedTextColor.GRAY));
+            for (Wunsch w : offen) {
+                b.append(Component.newline()).append(Component.text(w.fehlt() + "x ", NamedTextColor.WHITE))
+                        .append(w.name().colorIfAbsent(NamedTextColor.WHITE));
+            }
+        }
+        return b.append(Component.newline())
+                .append(Component.text(offen.isEmpty() ? "Details mit /event" : "Spenden mit /event", NamedTextColor.YELLOW)).build();
     }
 }

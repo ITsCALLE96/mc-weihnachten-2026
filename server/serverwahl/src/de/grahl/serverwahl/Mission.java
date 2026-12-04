@@ -493,13 +493,14 @@ final class Mission implements Listener {
                 .map(w -> new MissionAnzeige.Wunsch(itemName(w), gesamt(n, w), ziel(w))).toList();
     }
 
-    /** Zeile für die Tab-Liste; null, wenn die Mission aus ist (Hub) oder noch nicht läuft */
+    /** Block für die Tab-Liste; null, wenn die Mission aus ist (Hub) oder noch nicht läuft */
     Component tabZeile() {
         if (!aktiv) {
             return null;
         }
         int n = stufe();
-        return MissionAnzeige.tab(n, stufen.size(), n >= 1 && n <= stufen.size() ? prozent(n) : 100);
+        boolean laeuft = n >= 1 && n <= stufen.size();
+        return MissionAnzeige.tab(n, stufen.size(), laeuft ? prozent(n) : 100, laeuft ? wunschStand(n) : List.of());
     }
 
     /** Wunsch-Schlüssel, zu dem der Gegenstand passt (Material-ID oder Item-Tag mit #), sonst null */

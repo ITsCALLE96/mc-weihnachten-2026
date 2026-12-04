@@ -754,10 +754,10 @@ public final class Serverwahl extends JavaPlugin implements Listener {
 
     private void tabSetzen(Player p) {
         if (tabKopf != null) {
-            // Stand der Weihnachtsinsel als letzte Zeile (Pascal 03.12.); leere Hülle, damit sie keine Farbe vom Fuß erbt
+            // Stand der Weihnachtsinsel über dem Fuß (Pascal 04.12., statt der Regeln); leere Hülle, damit nichts Farbe erbt
             Component insel = mission == null ? null : mission.tabZeile();
             p.sendPlayerListHeaderAndFooter(tabKopf, insel == null ? tabFuss : tabFuss == null ? insel
-                    : Component.text().append(tabFuss).append(Component.newline()).append(insel).build());
+                    : Component.text().append(Component.newline()).append(insel).append(Component.newline()).append(tabFuss).build());
         }
     }
 

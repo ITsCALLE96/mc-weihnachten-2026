@@ -62,9 +62,13 @@ public final class MissionAnzeigeTest {
         pruefe("Übersicht Spendenzeile", plain(u.get(3)), "» Hier klicken zum Spenden «");
         pruefe("Übersicht klickbar", klick(u.get(3)), ClickEvent.runCommand("/event spenden").toString());
 
-        pruefe("Tab laufend", plain(MissionAnzeige.tab(3, 4, 30)), "❄ Weihnachtsinsel: Stufe 3/4, 30 % · Details mit /event");
-        pruefe("Tab fertig", plain(MissionAnzeige.tab(5, 4, 100)), "❄ Weihnachtsinsel: fertig, danke an alle!");
-        pruefe("Tab vor Start", plain(MissionAnzeige.tab(0, 4, 0)), "null");
+        pruefe("Tab laufend", plain(MissionAnzeige.tab(3, 4, 30, stand)), String.join("\n",
+                "❄ Weihnachtsinsel: Stufe 3/4, 30 %", "Es fehlen noch:", "224x Goldbarren", "576x Rote Wolle", "576x Weiße Wolle",
+                "51x Kerzen (jede Farbe)", "Spenden mit /event"));
+        pruefe("Tab nichts offen", plain(MissionAnzeige.tab(3, 4, 100, List.of(w("Kupferbarren", 576, 576)))),
+                String.join("\n", "❄ Weihnachtsinsel: Stufe 3/4, 100 %", "Details mit /event"));
+        pruefe("Tab fertig", plain(MissionAnzeige.tab(5, 4, 100, List.of())), "❄ Weihnachtsinsel: fertig, danke an alle!");
+        pruefe("Tab vor Start", plain(MissionAnzeige.tab(0, 4, 0, List.of())), "null");
 
         System.out.println(fehler == 0 ? "MissionAnzeige: alle Fälle bestanden" : fehler + " Fälle fehlgeschlagen");
         System.exit(fehler == 0 ? 0 : 1);
