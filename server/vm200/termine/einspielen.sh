@@ -1,7 +1,7 @@
 #!/bin/bash
 # Neue Termine (Nether Sa 05.12. 18 Uhr, End Sa 12.12. 18 Uhr), 24-h-Countdown und Nether-Geraeusche (Pascal 04.12.), auf VM200 als root.
 # Aendert in Hub und SMP: Plugin-Jar, zwei Zeitpunkte in der Serverwahl-Config, Resourcepack rp-v11 (Termine-Karte); im SMP eine
-# Datapack-Funktion (Weihnachtswoche stuft die Phase nicht zurueck); Bedrock-Uebersetzung. Neustart Hub + SMP, nur wenn niemand online ist.
+# Datapack-Funktion (Weihnachtswoche stuft die Phase nicht zurueck); Bedrock-Uebersetzung. Neustart Hub + SMP + Proxy (Pascal 04.12.: Bedrock-Texte), nur wenn niemand online ist.
 # Probelauf: DRY=1   Zurueck: Argument zurueck
 set -u
 DRY=${DRY:-0}; MODE=${1:-neu}
@@ -58,7 +58,7 @@ else
   L=$(ls -d $S/vor-termine-* 2>/dev/null | head -1); [ -n "$L" ] || { echo "ABBRUCH: keine Sicherung gefunden"; exit 0; }
 fi
 if [ "$DRY" = 1 ]; then
-  echo "wuerde: Hub+SMP stoppen; Jar, Termine, Pack, setzen_3, Bedrock-Texte; starten"
+  echo "wuerde: SMP, Hub und Proxy stoppen; Jar, Termine, Pack, setzen_3, Bedrock-Texte; starten"
   for x in Hub SMP; do echo "$x: Jar $(sha "$(jar $x)" | cut -c1-12), Termine alt $(alt $x) neu $(neu $x), Pack $(grep -h '^Minecraft\.ResourcePackSHA1=' "$(kvp $x)" | cut -d= -f2 | cut -c1-12)"; done
   exit 0
 fi
@@ -70,6 +70,9 @@ for i in $(seq 36); do offen 25568 || break; sleep $WARTE; done
 if offen 25568; then echo "ABBRUCH: SMP laeuft noch, nichts geaendert"; exit 0; fi
 echo "stop Hub: $(amp -q MinecraftHub01)"
 for i in $(seq 36); do offen 25567 || break; sleep $WARTE; done
+# Proxy zuletzt aus und zuerst wieder an (wie mc-neustart.sh); er liest die Bedrock-Uebersetzung nur beim Start
+echo "stop Proxy: $(amp -q MinecraftProxy01)"
+for i in $(seq 36); do offen 25577 || break; sleep $WARTE; done
 sleep $((WARTE * 3))
 if [ "$MODE" != zurueck ]; then
   B=$S/vor-termine-$(date +%m%d-%H%M%S); mkdir -p $B
@@ -88,6 +91,9 @@ else
   [ -f $L/bedrock-de_de.json ] && cp -p $L/bedrock-de_de.json $G
   echo "zurueck auf $L"
 fi
+echo "start Proxy: $(amp -s MinecraftProxy01)"
+for i in $(seq 48); do offen 25577 && break; sleep $WARTE; done
+if offen 25577; then echo "Port 25577 ok (Proxy)"; else echo "FEHLER Port 25577: Proxy in AMP starten"; fi
 echo "start Hub: $(amp -s MinecraftHub01)"
 for i in $(seq 48); do offen 25567 && break; sleep $WARTE; done
 if offen 25567; then echo "Port 25567 ok"; else echo "FEHLER Port 25567"; fi
@@ -98,6 +104,9 @@ r=""; for i in $(seq 24); do r=$(rc tps) && [ -n "$r" ] && break; sleep $WARTE; 
 echo "Ladefehler Plugin: $(grep -acE 'Error occurred while enabling Serverwahl|Could not load .*serverwahl' $M/logs/latest.log)"
 for x in Hub SMP; do echo "$x: Jar $(sha "$(jar $x)" | cut -c1-12), Pack $(grep -h '^resource-pack-sha1=' $I/Minecraft${x}01/Minecraft/server.properties 2>/dev/null | cut -d= -f2 | cut -c1-12)"; grep -a 'Termine (' $I/Minecraft${x}01/Minecraft/logs/latest.log 2>/dev/null | tail -1 | sed 's/.*\(Termine (\)/\1/'; done
 rc 'serverwahl termin liste'; echo
+bedrock() { if [ -n "${UDPCMD:-}" ]; then $UDPCMD; else ss -Hlun '( sport = :19132 )' | grep -q .; fi; }
+for i in $(seq 24); do bedrock && break; sleep $WARTE; done
+if bedrock; then echo "Bedrock-Port 19132 ok"; else echo "FEHLER: Bedrock-Port 19132 lauscht nicht"; fi
 nachher=$(rc 'serverwahl mission status' | sed 's/, aktive Spieler jetzt [0-9]*//')
 if [ "$vorher" = "$nachher" ]; then echo "ok   Spendenstand unveraendert"; else echo "ACHTUNG: Spendenstand anders als vorher"; fi
 echo "FERTIG"

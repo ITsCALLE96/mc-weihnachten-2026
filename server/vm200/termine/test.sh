@@ -25,7 +25,7 @@ neu() {
   G=$T/i/MinecraftProxy01/Minecraft/plugins/Geyser-Velocity/locales/overrides; mkdir -p $G; printf geyalt > $G/de_de.json
   rm -rf $T/orig; cp -r $T/i $T/orig
 }
-lauf() { I=$T/i S=$T/s AMPCMD=$T/amp PORTCMD=$T/port ONLINECMD=$T/online RCON=$T/rcon PACKCMD=$T/packdl WARTE=0 bash $T/skript.sh "$@" 2>&1; }
+lauf() { I=$T/i S=$T/s AMPCMD=$T/amp PORTCMD=$T/port ONLINECMD=$T/online RCON=$T/rcon PACKCMD=$T/packdl UDPCMD=true WARTE=0 bash $T/skript.sh "$@" 2>&1; }
 gleich() { diff -r $T/orig $T/i >/dev/null && echo gleich || echo anders; }
 ist() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1: erwartet [$3], ist [$2]"; F=1; fi; }
 z() { echo "$(grep -cE 'zeitpunkt: "2026-12-(05|12)T18:00"' $(c Hub)) $(grep -cE 'zeitpunkt: "2026-12-(05|12)T18:00"' $(c SMP))"; }
@@ -38,7 +38,7 @@ ist "Config sonst unveraendert" "$(diff $T/orig/MinecraftSMP01/Minecraft/plugins
 ist "Phase-3-Termin bleibt" "$(grep -c '2026-12-15T18:00' $(c SMP))" "1"
 ist "Pack in beiden" "$(cat $T/i/Minecraft{Hub,SMP}01/MinecraftModule.kvp | grep -c 'rp-v11\|id-neu')" "4"
 ist "setzen_3 und Bedrock neu" "$(cat $T/i/MinecraftSMP01/Minecraft/world/datapacks/leitfaden/data/leitfaden/function/phase/setzen_3.mcfunction $T/i/MinecraftProxy01/Minecraft/plugins/Geyser-Velocity/locales/overrides/de_de.json)" "fnneugeyneu"
-ist "Neustart beider" "$(tr '\n' ' ' < $T/amp.log)" "-q MinecraftSMP01 -q MinecraftHub01 -s MinecraftHub01 -s MinecraftSMP01 "
+ist "Neustart aller drei, Proxy zuerst an" "$(tr '\n' ' ' < $T/amp.log)" "-q MinecraftSMP01 -q MinecraftHub01 -q MinecraftProxy01 -s MinecraftProxy01 -s MinecraftHub01 -s MinecraftSMP01 "
 ist "endet FERTIG" "$(echo "$a" | tail -1)" "FERTIG"
 : > $T/amp.log; a=$(lauf); ist "zweiter Lauf ohne Neustart" "$(wc -l < $T/amp.log)" "0"
 a=$(lauf zurueck); ist "zurueck: alles wie vorher" "$(gleich)" "gleich"
