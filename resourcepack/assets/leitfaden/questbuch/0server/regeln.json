@@ -57,7 +57,7 @@
     {
       "text": {
         "translate": "questbuch.info.regeln.schritt.7",
-        "fallback": "Problems? Ask ITsCALLE96 or a moderator on Discord."
+        "fallback": "Problems? Ask ITsCALLE96 on Discord."
       },
       "items": [
         "minecraft:bell"

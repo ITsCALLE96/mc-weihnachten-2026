@@ -1330,7 +1330,7 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 4. PvP nur, wenn beide wollen. · _PvP only if both players agree._
 5. Abstand zu fremden Bauten halten, auf der Spawn-Insel wird nicht gebaut. · _Keep your distance from other builds; no building on the spawn island._
 6. Keine Lag-Maschinen bzw. riesigen Farmen ohne Absprache. · _No lag machines or huge farms without asking first._
-7. Bei Problemen: ITsCALLE96 oder Moderatoren im Discord ansprechen. · _Problems? Ask ITsCALLE96 or a moderator on Discord._
+7. Bei Problemen: ITsCALLE96 im Discord ansprechen. · _Problems? Ask ITsCALLE96 on Discord._
 
 **teleport**
 
@@ -1366,7 +1366,7 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 
 **hilfe**
 
-1. Frag zuerst im Discord. Ansprechpartner sind ITsCALLE96 und die Moderatoren. · _Ask on Discord first. Your contacts are ITsCALLE96 and the moderators._
+1. Frag zuerst im Discord. Ansprechpartner ist ITsCALLE96. · _Ask on Discord first. Your contact is ITsCALLE96._
 2. Fehler melden: Was hast du gemacht, wo warst du (F3 zeigt die Koordinaten), gern mit Screenshot. · _Reporting a bug: what you did, where you were (F3 shows coordinates), ideally with a screenshot._
 3. Serveradresse: mc.grahl.cloud (Java 26.3; Bedrock mit Port 19132). Beitreten geht nur mit Anmeldung im Discord. · _Server address: mc.grahl.cloud (Java 26.3; Bedrock port 19132). Joining requires signing up on Discord._
 

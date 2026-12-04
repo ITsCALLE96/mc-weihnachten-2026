@@ -3,7 +3,7 @@
     {
       "text": {
         "translate": "questbuch.info.hilfe.schritt.1",
-        "fallback": "Ask on Discord first. Your contacts are ITsCALLE96 and the moderators."
+        "fallback": "Ask on Discord first. Your contact is ITsCALLE96."
       },
       "items": [
         "minecraft:bell"

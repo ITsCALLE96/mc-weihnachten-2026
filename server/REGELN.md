@@ -13,9 +13,9 @@ Von Pascal am 30.10. abgenommen (Ansprechpartner mit Ingame-Namen ITsCALLE96). W
 4. PvP nur, wenn beide wollen.
 5. Abstand zu fremden Bauten halten, auf der Spawn-Insel wird nicht gebaut.
 6. Keine Lag-Maschinen bzw. riesigen Farmen ohne Absprache.
-7. Bei Problemen: ITsCALLE96 oder Moderatoren im Discord ansprechen.
+7. Bei Problemen: ITsCALLE96 im Discord ansprechen.
 
 ## Kurzfassung (TAB-Liste)
 
 > Regeln: respektvoll bleiben · kein Griefing/Stehlen · keine Cheats/X-Ray · PvP nur, wenn beide wollen
-> Abstand zu fremden Bauten · nicht auf der Spawn-Insel bauen · keine Lag-Maschinen · Probleme? ITsCALLE96 oder Moderatoren im Discord
+> Abstand zu fremden Bauten · nicht auf der Spawn-Insel bauen · keine Lag-Maschinen · Probleme? ITsCALLE96 im Discord ansprechen

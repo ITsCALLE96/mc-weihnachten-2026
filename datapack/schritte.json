@@ -6015,8 +6015,8 @@
         ]
       },
       {
-        "de": "Bei Problemen: ITsCALLE96 oder Moderatoren im Discord ansprechen.",
-        "en": "Problems? Ask ITsCALLE96 or a moderator on Discord.",
+        "de": "Bei Problemen: ITsCALLE96 im Discord ansprechen.",
+        "en": "Problems? Ask ITsCALLE96 on Discord.",
         "items": [
           "minecraft:bell"
         ]
@@ -6182,8 +6182,8 @@
   "info/hilfe": {
     "schritte": [
       {
-        "de": "Frag zuerst im Discord. Ansprechpartner sind ITsCALLE96 und die Moderatoren.",
-        "en": "Ask on Discord first. Your contacts are ITsCALLE96 and the moderators.",
+        "de": "Frag zuerst im Discord. Ansprechpartner ist ITsCALLE96.",
+        "en": "Ask on Discord first. Your contact is ITsCALLE96.",
         "items": [
           "minecraft:bell"
         ]
