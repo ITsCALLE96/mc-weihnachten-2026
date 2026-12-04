@@ -47,6 +47,17 @@ final class TabAnzeige {
         return vorlage != null && (vorlage.contains("<tps>") || vorlage.contains("<mspt>") || vorlage.contains("<server>"));
     }
 
+    /** Fuß mit Blöcken davor (je Leerzeile Abstand, null wird übersprungen); leere Hülle, damit nichts Farbe erbt */
+    static Component fuss(Component fest, Component countdown, Component insel) {
+        Component bloecke = countdown == null ? insel : insel == null ? countdown
+                : Component.text().append(countdown).append(Component.newline()).append(Component.newline()).append(insel).build();
+        if (bloecke == null) {
+            return fest;
+        }
+        return fest == null ? bloecke
+                : Component.text().append(Component.newline()).append(bloecke).append(Component.newline()).append(fest).build();
+    }
+
     static Component rendern(String vorlage, double tps, double mspt, String server) {
         return MM.deserialize(vorlage, platzhalter(tps, mspt, server));
     }

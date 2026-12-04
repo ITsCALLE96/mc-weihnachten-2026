@@ -58,10 +58,10 @@ final class DimensionsEvent {
     private String titelEnd = "<light_purple><bold>Das End ist offen – Drachenkampf!";
     private String barNether = "<red>Der Nether öffnet …";
     private String barEnd = "<light_purple>Das End öffnet …";
-    // Countdown-Leiste vor dem Termin (Pascal 04.12.), gezeigt von Termine; 0 Stunden = aus
-    private int leisteStunden = 24;
-    private String leisteNether = "<red>Der Nether öffnet in <white><zeit>";
-    private String leisteEnd = "<light_purple>Das End öffnet in <white><zeit>";
+    // Countdown-Zeile in der Tab-Liste vor dem Termin (Pascal 04.12.), geholt über Termine; 0 Stunden = aus
+    private int tabStunden = 24;
+    private String tabNether = "<red>🔥 Nether öffnet in <white><zeit>";
+    private String tabEnd = "<light_purple>✦ Das End öffnet in <white><zeit>";
 
     // laufendes Event
     private String art;
@@ -92,17 +92,17 @@ final class DimensionsEvent {
         titelEnd = c.getString("titel-end", titelEnd);
         barNether = c.getString("bossbar-nether", barNether);
         barEnd = c.getString("bossbar-end", barEnd);
-        leisteStunden = Math.max(0, c.getInt("countdown-leiste-stunden", 24));
-        leisteNether = c.getString("countdown-nether", leisteNether);
-        leisteEnd = c.getString("countdown-end", leisteEnd);
+        tabStunden = Math.max(0, c.getInt("countdown-tab-stunden", 24));
+        tabNether = c.getString("countdown-nether", tabNether);
+        tabEnd = c.getString("countdown-end", tabEnd);
     }
 
-    int leisteStunden() {
-        return leisteStunden;
+    int tabStunden() {
+        return tabStunden;
     }
 
-    Component leisteText(String a, long ms) {
-        return MM.deserialize(a.equals("end") ? leisteEnd : leisteNether, Placeholder.unparsed("zeit", Restzeit.text(ms)));
+    Component tabText(String a, long ms) {
+        return MM.deserialize(a.equals("end") ? tabEnd : tabNether, Placeholder.unparsed("zeit", Restzeit.text(ms)));
     }
 
     int vorlauf() {

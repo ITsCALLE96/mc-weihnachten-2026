@@ -227,6 +227,6 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
   nur ab zwei Spielern (ohne Zuschauer). Abschalten mit `schlaf-meldung.aktiv: false`.
 - Texte: `MissionAnzeige.java`, `SchlafMeldung.java`; Einspielen: `server/vm200/event/`.
 
-## Countdown-Leiste vor Nether und End (Pascal 04.12.)
+## Countdown vor Nether und End in der Tab-Liste (Pascal 04.12.)
 
-Termine mit `event: nether|end` zeigen ab 24 h vorher allen eine Bossbar mit der Restzeit; in den letzten `vorlauf` Sekunden übernimmt das Dimensions-Event. Optional in `termin-event`: `countdown-leiste-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`.
+Termine mit `event: nether|end` zeigen ab 24 h vorher in der Tab-Liste über dem Insel-Stand eine Zeile mit der Restzeit (`🔥 Nether öffnet in 23:41 h`). Keine Bossbar mehr, die stört (nur die letzten `vorlauf` Sekunden des Dimensions-Events haben eine eigene). Braucht `tab-liste.aktiv`. Optional in `termin-event`: `countdown-tab-stunden` (24, 0 = aus), `countdown-nether`, `countdown-end` (Platzhalter `<zeit>`). Test: `RestzeitTest`; Einspielen: `server/vm200/tabcountdown/`.
