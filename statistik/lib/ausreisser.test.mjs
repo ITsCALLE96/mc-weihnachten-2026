@@ -66,3 +66,11 @@ test('Ausgeblendete bekommen kein Abzeichen und zählen nicht als Platz 2', () =
   assert.equal(von(d, 'schnaps').length, 0);
   assert.ok(!JSON.stringify(d).includes('Boris'));
 });
+
+test('der Abzeichen-Kasten nutzt keine Klasse der Kopfzeile (sonst erbt er die Logo-Stile)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lies = (f) => readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8');
+  const klasse = lies('app.js').match(/<p class="([a-z-]+)"><b>★/)[1];
+  assert.ok(!new RegExp(`class="${klasse}"`).test(lies('index.html')), klasse);
+  assert.ok(lies('stil.css').includes(`.${klasse} {`), klasse);
+});

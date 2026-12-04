@@ -264,7 +264,7 @@ function bestenliste(liste, anzahl) {
 function abzeichenZeile(liste) {
   const a = liste.ausreisser;
   const sp = a && spielerVon(a.uuid);
-  return sp ? `<p class="marke"><b>★ ${esc(a.titel)}: ${esc(sp.name)}</b>${esc(a.text)}</p>` : '';
+  return sp ? `<p class="liste-abzeichen"><b>★ ${esc(a.titel)}: ${esc(sp.name)}</b>${esc(a.text)}</p>` : '';
 }
 
 // Abzeichen (Ausreißer, Schnapszahl) sind immer gold mit Stern
