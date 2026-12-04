@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "freigeschaltet": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "icon": {
+      "id": "minecraft:light_gray_stained_glass_pane",
+      "components": {
+        "minecraft:item_model": "minecraft:air"
+      }
+    },
+    "title": {
+      "translate": "questbuch.abstand.titel",
+      "fallback": " "
+    },
+    "description": {
+      "translate": "questbuch.abstand.beschreibung",
+      "fallback": " "
+    },
+    "background": "minecraft:block/snow",
+    "hidden": true,
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

@@ -12,7 +12,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 
 /**
  * Chat- und Tab-Texte zum Stand der Weihnachtsinsel (Spielerwunsch, Texte freigegeben von Pascal 03.12.): Meldung an alle bei jeder Spende,
- * was noch fehlt, /event mit der ganzen Liste und eine Zeile in der Tab-Liste. Nur Texte, ohne Bukkit (Test: MissionAnzeigeTest).
+ * /event mit Erklärung und ganzer Liste, Stand und fehlende Spenden in der Tab-Liste. Nur Texte, ohne Bukkit (Test: MissionAnzeigeTest).
  */
 final class MissionAnzeige {
 
@@ -45,20 +45,15 @@ final class MissionAnzeige {
         return b.append(Component.text(eine ? " gespendet. Danke!" : ". Danke!", NamedTextColor.WHITE)).build();
     }
 
-    /** „Stufe 3 bei 33 %. Es fehlen noch: …“, anklickbar; null, wenn nichts mehr fehlt */
-    static Component fehlt(int stufe, int prozent, List<Wunsch> wuensche) {
-        TextComponent.Builder b = Component.text().append(praefix())
-                .append(Component.text("Stufe " + stufe + " bei " + prozent + " %. Es fehlen noch: ", NamedTextColor.GRAY));
-        boolean erster = true;
-        for (Wunsch w : wuensche) {
-            if (w.fehlt() == 0) {
-                continue;
-            }
-            b.append(Component.text((erster ? "" : ", ") + w.fehlt() + "x ", NamedTextColor.WHITE))
-                    .append(w.name().colorIfAbsent(NamedTextColor.WHITE));
-            erster = false;
-        }
-        return erster ? null : klickbar(b.build());
+    /** Kurze Erklärung oben in /event (Pascal 04.12.): was das Event ist, wie es geht, was es gibt */
+    static List<Component> erklaerung() {
+        return List.of(
+                Component.text("❄ Die Weihnachtsinsel: unser Server-Event", NamedTextColor.GOLD, TextDecoration.BOLD),
+                Component.text("Mit euren Spenden wächst in 4 Stufen eine Weihnachtsinsel am Spawn.", NamedTextColor.WHITE),
+                Component.text("So geht's: /event spenden. Angenommen wird nur, was gerade gebraucht wird, den Rest bekommst du zurück.",
+                        NamedTextColor.WHITE),
+                Component.text("Belohnung: nach jeder Stufe Tränke für alle (/event abholen), am Ende eine Feier und der Weihnachtsmann.",
+                        NamedTextColor.GREEN));
     }
 
     /** Ausgabe von /event: Kopf, je Wunsch eine Zeile, Zeile zum Spenden */

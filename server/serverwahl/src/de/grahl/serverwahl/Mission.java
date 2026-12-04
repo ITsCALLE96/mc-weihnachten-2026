@@ -460,7 +460,7 @@ final class Mission implements Listener {
         if (!angenommen.isEmpty()) {
             stand.set("letzte-spende." + n, System.currentTimeMillis());
             speichern();
-            melden(p, n, angenommen);
+            melden(p, angenommen);
             plugin.getLogger().info("Mission: " + p.getName() + " spendet " + angenommen);
             spenderBefehle(p);
             pruefen();
@@ -471,17 +471,11 @@ final class Mission implements Listener {
         }
     }
 
-    /** an alle: wer was gespendet hat und was noch fehlt (Pascal 03.12.); füllt die Spende die Stufe, folgt stattdessen die Stufenmeldung */
-    private void melden(Player p, int n, Map<String, Integer> angenommen) {
+    /** an alle: wer was gespendet hat (Pascal 04.12.: was noch fehlt, steht nur noch in der Tab-Liste und in /event) */
+    private void melden(Player p, Map<String, Integer> angenommen) {
         Map<Component, Integer> sachen = new LinkedHashMap<>();
         angenommen.forEach((w, anzahl) -> sachen.put(itemName(w), anzahl));
         Bukkit.broadcast(MissionAnzeige.spende(anzeige.apply(p), sachen));
-        if (fortschritt(n) < 1) {
-            Component fehlt = MissionAnzeige.fehlt(n, prozent(n), wunschStand(n));
-            if (fehlt != null) {
-                Bukkit.broadcast(fehlt);
-            }
-        }
     }
 
     private int prozent(int n) {
@@ -737,6 +731,7 @@ final class Mission implements Listener {
             return null;
         }
         int n = stufe();
+        MissionAnzeige.erklaerung().forEach(p::sendMessage);
         if (n < 1 || n > stufen.size()) {
             return n < 1 ? "Start am " + start : "Fertig!";
         }

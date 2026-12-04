@@ -1315,7 +1315,7 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 |---|---|---|---|
 | regeln | **Regelwerk** Die Server-Regeln. Klick für alle 7 Punkte. | **Rules** The server rules. Click to read all 7. | Info |
 | teleport | **Home und Spawn** /sethome, /home und /spawn. Klick für die Abklingzeiten. | **Home and Spawn** /sethome, /home and /spawn. Click for the cooldowns. | Info |
-| befehle | **Weitere Befehle** /hub, /bestenliste, /mission, /nick und Clans. | **More Commands** /hub, /bestenliste, /mission, /nick and clans. | Info |
+| befehle | **Weitere Befehle** /hub, /event, /bestenliste, /nick und Clans. | **More Commands** /hub, /event, /bestenliste, /nick and clans. | Info |
 | termine | **Termine** Wann Kalender, Nether und End öffnen. | **Dates** When the calendar, Nether and End open. | Info |
 | modpack | **Modpack und Tasten** Das freiwillige Modpack und wichtige Tasten. | **Modpack and Keys** The optional modpack and important keys. | Info |
 | hilfe | **Hilfe** An wen du dich wendest, wenn etwas nicht klappt. | **Help** Who to ask when something does not work. | Info |
@@ -1344,7 +1344,7 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 
 1. /hub (oder /lobby) bringt dich in den Hub. Beim nächsten Login landest du wieder dort, wo du zuletzt warst. · _/hub (or /lobby) takes you to the hub. On your next login you return to where you were last._
 2. /bestenliste (oder /top) zeigt die Bestenlisten, mit Kategorie dahinter die Top 10 und deinen Platz. · _/bestenliste (or /top) shows the leaderboards; add a category for the top 10 and your rank._
-3. /mission zeigt den Stand der Weihnachtsinsel, /mission abholen holt offene Belohnungen. · _/mission shows the Christmas island progress, /mission abholen collects open rewards._
+3. /event erklärt die Weihnachtsinsel und zeigt den Stand. /event spenden öffnet das Spendenfenster, /event abholen holt offene Tränke. · _/event explains the Christmas island and shows its progress. /event spenden opens the donation window, /event abholen collects pending potions._
 4. /nick <Name> setzt deinen Nickname, /nick reset nimmt ihn zurück. · _/nick <name> sets your nickname, /nick reset removes it._
 5. Clans gründest du und lädst ein über das Clan-Panel im Discord-Kanal #mc-teams. · _Create clans and invite people with the clan panel in the Discord channel #mc-teams._
 
@@ -1369,3 +1369,10 @@ _Regeln, Befehle, Termine und Hilfe zum Nachlesen. Klick auf eine Karte._ / _Rul
 1. Frag zuerst im Discord. Ansprechpartner sind ITsCALLE96 und die Moderatoren. · _Ask on Discord first. Your contacts are ITsCALLE96 and the moderators._
 2. Fehler melden: Was hast du gemacht, wo warst du (F3 zeigt die Koordinaten), gern mit Screenshot. · _Reporting a bug: what you did, where you were (F3 shows coordinates), ideally with a screenshot._
 3. Serveradresse: mc.grahl.cloud (Java 26.3; Bedrock mit Port 19132). Beitreten geht nur mit Anmeldung im Discord. · _Server address: mc.grahl.cloud (Java 26.3; Bedrock port 19132). Joining requires signing up on Discord._
+
+##   /   (ab Phase 1)
+
+_ _ / _ _
+
+| Quest | Deutsch | English | Vanilla |
+|---|---|---|---|

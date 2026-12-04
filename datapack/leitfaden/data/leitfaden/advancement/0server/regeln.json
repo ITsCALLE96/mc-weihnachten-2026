@@ -1,5 +1,5 @@
 {
-  "parent": "leitfaden:info/befehle",
+  "parent": "leitfaden:0server/start",
   "criteria": {
     "info": {
       "trigger": "minecraft:impossible"
@@ -7,17 +7,17 @@
   },
   "display": {
     "icon": {
-      "id": "minecraft:clock"
+      "id": "minecraft:writable_book"
     },
     "title": {
-      "translate": "questbuch.info.termine.titel",
-      "fallback": "Dates"
+      "translate": "questbuch.info.regeln.titel",
+      "fallback": "Rules"
     },
     "description": [
       "",
       {
-        "translate": "questbuch.info.termine.tun",
-        "fallback": "When the calendar, Nether and End open."
+        "translate": "questbuch.info.regeln.tun",
+        "fallback": "The server rules. Click to read all 7."
       }
     ],
     "frame": "task",

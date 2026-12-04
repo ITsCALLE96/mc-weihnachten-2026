@@ -13,6 +13,9 @@ const NS = 'leitfaden';
 const LANG_NS = 'weihnachten';
 
 const tr = (key, en, extra = {}) => ({ translate: key, fallback: en, ...extra });
+// Advancement-Pfad eines Kapitels. „pfad“ weicht nur für die Reiter-Reihenfolge ab (Pascal 04.12.): der Server schickt die
+// Fortschritte nach ID sortiert, der Client legt die Reiter in dieser Reihenfolge an. Textschlüssel bleiben bei der id.
+const ordner = (k) => k.pfad ?? k.id;
 const vanillaListe = (q) => (q.vanilla === undefined ? [] : [q.vanilla].flat());
 
 // Bonus-Erkennung in Kurzform → Advancement-Kriterien
@@ -110,7 +113,7 @@ export function baueQuestbuch(daten, vanilla) {
     // "aktiv": false blendet ein Kapitel aus: kein Reiter, keine Funktionen, keine Texte (Daten bleiben für später)
     if (k.aktiv === false) continue;
     const basis = `questbuch.${k.id}`;
-    advancements.set(`${k.id}/start`, {
+    advancements.set(`${ordner(k)}/start`, {
       criteria: { freigeschaltet: { trigger: 'minecraft:impossible' } },
       display: {
         icon: icon(k.icon),
@@ -118,16 +121,16 @@ export function baueQuestbuch(daten, vanilla) {
         description: tr(setze(`${basis}.beschreibung`, k.de.beschreibung, k.en.beschreibung), k.en.beschreibung),
         background: k.hintergrund,
         hidden: true,
-        show_toast: true,
+        show_toast: k.quests.length > 0,
         announce_to_chat: false,
       },
     });
 
-    const neu = [`# Kapitel ${k.de.titel} freischalten (generiert)`, `advancement grant @s only ${NS}:${k.id}/start`];
+    const neu = [`# Kapitel ${k.de.titel} freischalten (generiert)`, `advancement grant @s only ${NS}:${ordner(k)}/start`];
     const kern = [];
     for (const q of k.quests) {
       const qb = `${basis}.${q.id}`;
-      const adv = { parent: `${NS}:${k.id}/${q.parent}` };
+      const adv = { parent: `${NS}:${ordner(k)}/${q.parent}` };
       let titel, frame = 'task', ico = q.icon;
       if (q.vanilla) {
         const [erstes, ...weitere] = vanillaListe(q);
@@ -143,24 +146,24 @@ export function baueQuestbuch(daten, vanilla) {
         frame = v.display.frame ?? 'task';
         ico ??= v.display.icon.id;
         const sel = vanillaListe(q).map((id) => `minecraft:${id}=true`).join(',');
-        abgleich.push(`execute if entity @s[advancements={${sel}}] run advancement grant @s only ${NS}:${k.id}/${q.id}`);
+        abgleich.push(`execute if entity @s[advancements={${sel}}] run advancement grant @s only ${NS}:${ordner(k)}/${q.id}`);
       } else {
         Object.assign(adv, baueErkennung(q.erkennung));
         titel = tr(setze(`${qb}.titel`, q.de.titel, q.en.titel), q.en.titel);
-        if (q.erkennung === 'info') neu.push(`advancement grant @s only ${NS}:${k.id}/${q.id}`);
+        if (q.erkennung === 'info') neu.push(`advancement grant @s only ${NS}:${ordner(k)}/${q.id}`);
       }
       adv.display = { icon: icon(ico), title: titel, description: beschreibung(qb, q, q.kern && k.andenken), frame, show_toast: false, announce_to_chat: false };
       if (q.kern && k.andenken) {
         adv.rewards = { function: `${NS}:andenken/${k.id}` };
         kern.push(q.id);
       }
-      advancements.set(`${k.id}/${q.id}`, adv);
+      advancements.set(`${ordner(k)}/${q.id}`, adv);
     }
 
     if (k.andenken) {
       const a = k.andenken;
-      advancements.set(`${k.id}/andenken`, {
-        parent: `${NS}:${k.id}/${a.parent}`,
+      advancements.set(`${ordner(k)}/andenken`, {
+        parent: `${NS}:${ordner(k)}/${a.parent}`,
         criteria: { andenken: { trigger: 'minecraft:impossible' } },
         display: {
           icon: icon(a.icon),
@@ -172,10 +175,10 @@ export function baueQuestbuch(daten, vanilla) {
         },
         rewards: { function: `${NS}:items/${a.item}` },
       });
-      const sel = kern.map((id) => `${NS}:${k.id}/${id}=true`).join(',');
+      const sel = kern.map((id) => `${NS}:${ordner(k)}/${id}=true`).join(',');
       funktionen.set(`andenken/${k.id}`, [
         `# Andenken ${k.de.titel}: alle ★-Quests geschafft? (generiert, Belohnung über das Advancement)`,
-        `execute if entity @s[advancements={${sel}}] run advancement grant @s only ${NS}:${k.id}/andenken`,
+        `execute if entity @s[advancements={${sel}}] run advancement grant @s only ${NS}:${ordner(k)}/andenken`,
       ]);
       abgleich.push(`function ${NS}:andenken/${k.id}`);
     }
@@ -186,7 +189,7 @@ export function baueQuestbuch(daten, vanilla) {
       neu.push(`tellraw @s ${JSON.stringify({ ...tr('questbuch.meldung.neu', t.en.replace('%s', k.en.titel), { color: 'aqua' }), with: [tr(`${basis}.titel`, k.en.titel, { bold: true })] })}`);
     }
     funktionen.set(`questbuch/neu/${k.id}`, neu);
-    aktualisieren.push(`execute if score #phase lf_phase matches ${k.phase}.. unless entity @s[advancements={${NS}:${k.id}/start=true}] run function ${NS}:questbuch/neu/${k.id}`);
+    aktualisieren.push(`execute if score #phase lf_phase matches ${k.phase}.. unless entity @s[advancements={${NS}:${ordner(k)}/start=true}] run function ${NS}:questbuch/neu/${k.id}`);
   }
   aktualisieren.push(...abgleich, '', 'scoreboard players operation @s lf_stand = #phase lf_phase');
   funktionen.set('questbuch/aktualisieren', aktualisieren);
@@ -196,7 +199,7 @@ export function baueQuestbuch(daten, vanilla) {
 // Quest-Details im Vanilla-Reiter: Vanilla-Fortschritt → Quest, deren Detail-Datei die Mod dort zeigt.
 // Erste Nennung einer Quest („vanilla“[0]) gewinnt, weitere Nennungen füllen nur Lücken.
 export function vanillaZuordnung(daten) {
-  const quests = daten.kapitel.filter((k) => k.aktiv !== false).flatMap((k) => k.quests.map((q) => [`${k.id}/${q.id}`, vanillaListe(q)]));
+  const quests = daten.kapitel.filter((k) => k.aktiv !== false).flatMap((k) => k.quests.map((q) => [`${ordner(k)}/${q.id}`, vanillaListe(q)]));
   const z = new Map();
   for (const [ziel, [erstes]] of quests) if (erstes && !z.has(erstes)) z.set(erstes, ziel);
   for (const [ziel, liste] of quests) for (const v of liste) if (!z.has(v)) z.set(v, ziel);
@@ -282,7 +285,8 @@ export function baueDetails(schritte, daten, spiel) {
         return aus;
       });
     }
-    dateien.set(q, datei);
+    const [kapitel, quest] = q.split('/');
+    dateien.set(`${ordner(daten.kapitel.find((k) => k.id === kapitel))}/${quest}`, datei);
   }
   if (fehler.length) throw new Error(fehler.join('\n'));
   return { dateien, lang };

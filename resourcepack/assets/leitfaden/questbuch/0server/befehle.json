@@ -21,7 +21,7 @@
     {
       "text": {
         "translate": "questbuch.info.befehle.schritt.3",
-        "fallback": "/mission shows the Christmas island progress, /mission abholen collects open rewards."
+        "fallback": "/event explains the Christmas island and shows its progress. /event spenden opens the donation window, /event abholen collects pending potions."
       },
       "items": [
         "minecraft:snowball"

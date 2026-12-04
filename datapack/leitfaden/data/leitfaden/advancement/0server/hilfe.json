@@ -1,5 +1,5 @@
 {
-  "parent": "leitfaden:info/termine",
+  "parent": "leitfaden:0server/modpack",
   "criteria": {
     "info": {
       "trigger": "minecraft:impossible"
@@ -7,17 +7,17 @@
   },
   "display": {
     "icon": {
-      "id": "minecraft:spyglass"
+      "id": "minecraft:bell"
     },
     "title": {
-      "translate": "questbuch.info.modpack.titel",
-      "fallback": "Modpack and Keys"
+      "translate": "questbuch.info.hilfe.titel",
+      "fallback": "Help"
     },
     "description": [
       "",
       {
-        "translate": "questbuch.info.modpack.tun",
-        "fallback": "The optional modpack and important keys."
+        "translate": "questbuch.info.hilfe.tun",
+        "fallback": "Who to ask when something does not work."
       }
     ],
     "frame": "task",

@@ -1,5 +1,5 @@
 {
-  "parent": "leitfaden:info/teleport",
+  "parent": "leitfaden:0server/teleport",
   "criteria": {
     "info": {
       "trigger": "minecraft:impossible"
@@ -17,7 +17,7 @@
       "",
       {
         "translate": "questbuch.info.befehle.tun",
-        "fallback": "/hub, /bestenliste, /mission, /nick and clans."
+        "fallback": "/hub, /event, /bestenliste, /nick and clans."
       }
     ],
     "frame": "task",

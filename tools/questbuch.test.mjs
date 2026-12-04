@@ -250,3 +250,27 @@ test('Detail-Dateien: unbekanntes Zeichen, zu großer Plan und falsches Item wer
   s['nether/portal'].varianten[0].items = ['minecraft:gibtsnicht'];
   assert.throws(() => baueDetails(s, KLEIN, SPIEL), (e) => /Zeichen \?/.test(e.message) && /größer als 9/.test(e.message) && /gibtsnicht/.test(e.message));
 });
+
+test('pfad ändert nur den Advancement-Pfad (Reiter-Reihenfolge), Textschlüssel bleiben; leeres Kapitel ist ein stiller Abstandshalter', () => {
+  const d = { texte: daten.texte, kapitel: [
+    ...daten.kapitel,
+    { id: 'info', pfad: '0server', phase: 1, icon: 'minecraft:command_block', hintergrund: 'minecraft:block/snow',
+      de: { titel: 'Info', beschreibung: 'B' }, en: { titel: 'Info', beschreibung: 'B' },
+      quests: [{ id: 'regeln', parent: 'start', icon: 'minecraft:book', erkennung: 'info', de: { titel: 'R', tun: 'T' }, en: { titel: 'R', tun: 'T' } },
+        { id: 'mehr', parent: 'regeln', icon: 'minecraft:book', erkennung: 'info', de: { titel: 'M', tun: 'T' }, en: { titel: 'M', tun: 'T' } }] },
+    { id: 'abstand', pfad: '1abstand', phase: 1, icon: 'minecraft:glass_pane', hintergrund: 'minecraft:block/snow',
+      de: { titel: ' ', beschreibung: ' ' }, en: { titel: ' ', beschreibung: ' ' }, quests: [] },
+  ] };
+  const { advancements, funktionen, lang } = baueQuestbuch(d, vanilla);
+  assert.ok(advancements.has('0server/start') && advancements.has('0server/regeln') && !advancements.has('info/start'));
+  assert.equal(advancements.get('0server/regeln').parent, 'leitfaden:0server/start');
+  assert.equal(advancements.get('0server/mehr').parent, 'leitfaden:0server/regeln');
+  assert.equal(lang.de['questbuch.info.titel'], 'Info');
+  const neu = funktionen.get('questbuch/neu/info').join('\n');
+  assert.match(neu, /advancement grant @s only leitfaden:0server\/start\n/);
+  assert.match(neu, /leitfaden:0server\/mehr/);
+  assert.match(funktionen.get('questbuch/aktualisieren').join('\n'), /advancements=\{leitfaden:0server\/start=true\}/);
+  assert.equal(advancements.get('1abstand/start').display.show_toast, false);
+  const sortiert = [...advancements.keys()].filter((k) => k.endsWith('/start')).sort();
+  assert.deepEqual(sortiert.slice(0, 2), ['0server/start', '1abstand/start']);
+});

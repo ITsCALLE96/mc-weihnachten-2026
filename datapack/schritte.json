@@ -6079,8 +6079,8 @@
         ]
       },
       {
-        "de": "/mission zeigt den Stand der Weihnachtsinsel, /mission abholen holt offene Belohnungen.",
-        "en": "/mission shows the Christmas island progress, /mission abholen collects open rewards.",
+        "de": "/event erklärt die Weihnachtsinsel und zeigt den Stand. /event spenden öffnet das Spendenfenster, /event abholen holt offene Tränke.",
+        "en": "/event explains the Christmas island and shows its progress. /event spenden opens the donation window, /event abholen collects pending potions.",
         "items": [
           "minecraft:snowball"
         ]

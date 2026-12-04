@@ -1,5 +1,5 @@
 {
-  "parent": "leitfaden:info/regeln",
+  "parent": "leitfaden:0server/regeln",
   "criteria": {
     "info": {
       "trigger": "minecraft:impossible"
