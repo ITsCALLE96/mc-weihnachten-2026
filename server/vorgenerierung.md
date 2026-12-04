@@ -31,10 +31,10 @@ Werkzeug: **Chunky 1.5.3** (Modrinth `chunky`, GPL-3.0, Prüfsumme in `plugins.m
 ## End: ja, im Radius 2.000
 
 Meine Entscheidung (Leitung hat sie mir überlassen):
-- Das End öffnet erst am 18.12. (gemeinsamer Drachenkampf) Dann fliegen viele Spieler auf einmal zu den äußeren Inseln (Elytra, Endstädte). Das ist genau die Last, die Vorgenerierung verhindern soll
+- Das End öffnet erst am 12.12. (gemeinsamer Drachenkampf) Dann fliegen viele Spieler auf einmal zu den äußeren Inseln (Elytra, Endstädte). Das ist genau die Last, die Vorgenerierung verhindern soll
 - End-Chunks sind fast leer und schnell erzeugt. Radius 2.000 (ab ~1.000 beginnen die äußeren Inseln) kostet wenig Zeit und Platz
 - Die Dimensionssperre hält Spieler fern. Chunky erzeugt trotzdem, weil es ohne Spieler arbeitet. Die Hauptinsel mit dem Drachen wird dabei nur als Gelände erzeugt.
-  **Prüfen:** Nach der Vorgenerierung muss der Drachenkampf beim ersten Betreten am 18.12. normal starten (Testwelt: einmal mit OP ins End, Drache da, Welt danach verwerfen)
+  **Prüfen:** Nach der Vorgenerierung muss der Drachenkampf beim ersten Betreten am 12.12. normal starten (Testwelt: einmal mit OP ins End, Drache da, Welt danach verwerfen)
 
 ## Dauer und Platz
 

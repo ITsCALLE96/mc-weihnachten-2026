@@ -80,8 +80,8 @@ Zeitraffer über `nacht-uebergang-sekunden` (Test 28.10.: der harte Sprung brach
 
 `termine:` ersetzt die AMP-Aufgaben für Phasen: je Termin `name`, `zeitpunkt` (echte Uhr, `zeitzone`), `ankuendigen` (Minuten vorher, Chat),
 `countdown` (letzte Sekunden als Titel), `text` (MiniMessage), `befehle` (Konsole), `nachholen` (Standard an: war der Server zum Zeitpunkt aus,
-läuft der Termin beim nächsten Start). Jeder Termin läuft einmal, Merker `plugins/Serverwahl/termine.txt`. SMP: Nether 11.12., Phase 3 15.12.
-(Vorschlag), End 18.12.; Hub: Start-Ankündigung 27.11. und Rückfall-Eröffnung 10 min später. `/serverwahl termin liste | test <name> [sek] |
+läuft der Termin beim nächsten Start). Jeder Termin läuft einmal, Merker `plugins/Serverwahl/termine.txt`. SMP: Nether 05.12., End 12.12.,
+Phase 3 15.12. (Vorschlag); Hub: Start-Ankündigung 27.11. und Rückfall-Eröffnung 10 min später. `/serverwahl termin liste | test <name> [sek] |
 zuruecksetzen <name>` (Test führt die Befehle wirklich aus).
 `termine.aktive-liste` (30.10.) wählt, welche Liste gilt (Standard `liste`). Generalprobe November: `liste-november` mit eigenen Namen (`nether-probe` 06.11., `phase3-probe` 10.11.,
 `end-probe` 13.11., je 18:00), damit `termine.txt` die Dezember-Termine nicht als erledigt führt. Zurückstellen = Zeile auf `liste` bzw. entfernen, kein Code.

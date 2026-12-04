@@ -92,7 +92,7 @@ CA12 und die feste Insel-Lage sind überholt. Der Seed steht nur in der Welt, in
      (`latest.log` gzippen als `<JJJJ-MM-TT>-99.log.gz`); erst dann `echo weihnachten-2026 > /home/amp/mc-archiv/SEASON`, Weltwechsel,
      Statistikdienst neu starten, Seite zeigt „Weihnachten 2026“ leer
   6. Neue SMP-Welt (Abschnitt „Welt“), Whitelist bzw. Discord-Einträge prüfen
-- [ ] **Phasen ohne AMP:** serverwahl `termine:` (SMP: Nether Fr 11.12., Phase 3 Vorschlag 15.12., End Fr 18.12., je 18:00 vorläufig; Hub: Start-Ankündigung 27.11. 18:00,
+- [ ] **Phasen ohne AMP:** serverwahl `termine:` (SMP: Nether Sa 05.12., End Sa 12.12. (Pascal 04.12.), Phase 3 Vorschlag 15.12., je 18:00; Hub: Start-Ankündigung 27.11. 18:00,
   Rückfall-Eröffnung 18:10). `/serverwahl termin liste` auf beiden zeigt alle Termine, keiner „erledigt“ (Testwelt-Merker `plugins/Serverwahl/termine.txt` vor dem Start löschen)
 - [ ] Statistik auf VM200 läuft (seit 30.10. Season `testlauf`): `/opt/mc-weihnachten/schnappschuss.sh`, Archiv `/home/amp/mc-archiv`, Cron 03:50 `/etc/cron.d/mc-statistik`
 - [ ] **Datenschutz (Freigabe Pascal 30.10., aktiv):** Statistik-Cron mit `IP_MASKIEREN=1`, Cron 04:40 `vm200/mc-logs-aufraeumen.sh --ausfuehren` (IP-haltige Logs nach 30 Tagen weg); Log `/var/log/mc-logs-aufraeumen.log` stichprobenartig prüfen
