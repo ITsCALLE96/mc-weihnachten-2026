@@ -26,16 +26,16 @@ portale-sperren: true
 text-nether-zu: "<red>Der Nether ist noch geschlossen!"
 text-end-zu: "<red>Das End ist noch geschlossen!"
 # Einmal-Elytra auf der Spark-Insel (Pascal 27.10./28.10.): von der Insel springen = automatisch Gleitflug ohne Item, [F] einmal Schub, nach der Landung weg.
-# Zone = WorldGuard-Oval der Spawn-Session (Mitte −1/47, Radius 28), erst ab der Standfläche y 150 (Spawn & Welt; gleicher Bereich wie die Sättigung im Datapack insel)
+# Zone: Kreis um die Insel (Mitte −1/47, Radius 32 seit 04.12., Pascal; WorldGuard-Oval bleibt 28), erst ab der Standfläche y 150 (Spawn & Welt; gleicher Bereich wie die Sättigung im Datapack insel)
 spawn-elytra:
   aktiv: true
   # Weihnachtsinsel am Nordweg und Brücke (Spawn & Welt 28.10.): sonst ~90 Blöcke Sturz. Kreis um die Insel, Kasten über der Brücke (x/z, je ab y)
   weitere-zonen:
-    - {mitte: "-1 -34", radius: 26, y-ab: 150}
+    - {mitte: "-1 -34", radius: 32, y-ab: 150}
     - {von: "-4 -11", bis: "2 29", y-ab: 150}
   welt: world
   mitte: "-1 47"
-  radius: 28
+  radius: 32
   y-ab: 150
   # Schub mit [F] wie Feuerwerksrakete Stufe 3 (Pascal 27.10.): Ticks, die er wirkt (Stufe 1 ≈ 20, 2 ≈ 30, 3 ≈ 45)
   schub-ticks: 45
