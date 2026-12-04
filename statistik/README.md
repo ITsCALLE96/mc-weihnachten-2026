@@ -30,6 +30,7 @@ Ohne `--testmodus` werden Skins einmal pro Tag von Mojang geholt und im `--cache
 - Von Hand gewhitelistete Spieler: `/opt/mc-web/daten/zusatz-zugang.json` → `{ "discord": ["<discord-id>", { "discord": "<id>", "uuid": "<uuid>" }] }`.
 - Einrichten: `betrieb/einrichten-export.sh` (VM200), `betrieb/einrichten-web.sh` (LXC).
 - Vorschau samt Anmeldung am PC (ohne echtes Discord): `node statistik/vorschau-zugang.mjs` → http://localhost:8092
+- **Ausreißer-Abzeichen (seit 04.12.):** Wer in einer Liste mindestens doppelt so viel wie Platz 2 hat (plus Mindestabstand), bekommt ein eigenes Abzeichen mit Spruch; dazu Schnapszahlen. Sprüche und Schwellen: `lib/ausreisser.mjs`. Die Werte rechnet der Export auf VM200, die Anzeige liegt im LXC: Änderungen brauchen beide.
 
 ## Bestenliste für Discord und Hub (seit 31.10., Generalprobe)
 
