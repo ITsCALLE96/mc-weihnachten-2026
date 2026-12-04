@@ -1,0 +1,256 @@
+#!/usr/bin/env node
+// Statistik-Website hinter Discord-Anmeldung. Läuft im eigenen LXC, ohne npm-Abhängigkeiten.
+//   Seite:   127.0.0.1:8080, davor Tailscale Funnel (HTTPS)
+//   Empfang: <LAN-Adresse>:8081, nur im Heimnetz, nimmt das Paket von export.mjs mit Schlüssel an
+// Ohne Anmeldung gibt es nur die Anmeldeseite samt Stil und Schrift. Zugang hat, wessen Discord-ID in der
+// Whitelist des Pakets oder in der Zusatzliste steht (bei jeder Anfrage geprüft). Discord-IDs werden nie ausgeliefert.
+import http from 'node:http';
+import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { extname, join, resolve, sep, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { TYPEN } from './dienst.mjs';
+import { normUuid } from './lib/sichtbarkeit.mjs';
+
+const hier = dirname(fileURLToPath(import.meta.url));
+const API = 'https://discord.com/api';
+const SITZUNG = '__Host-sitzung';
+const STATE = '__Host-state';
+const SITZUNG_MS = 7 * 24 * 3600 * 1000;
+const PAKET_MAX_ALTER_MS = 48 * 3600 * 1000;
+const PAKET_MAX_BYTES = 20 * 1024 * 1024;
+const ANMELDUNGEN_JE_MINUTE = 30;
+
+const KOPFZEILEN = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'no-referrer',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'X-Robots-Tag': 'noindex, nofollow',
+  'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+};
+
+const gleich = (a, b) => {
+  const h = (x) => createHash('sha256').update(String(x)).digest();
+  return timingSafeEqual(h(a), h(b));
+};
+
+const keksVon = (req, name) => {
+  for (const teil of String(req.headers.cookie ?? '').split(';')) {
+    const [k, ...v] = teil.trim().split('=');
+    if (k === name) return v.join('=');
+  }
+  return null;
+};
+const keks = (name, wert, sekunden) => `${name}=${wert}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${sekunden}`;
+
+function seite(titel, text, knopf) {
+  return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark"><title>${titel} · C96 SMP</title>
+<link rel="icon" href="/symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/stil.css"></head>
+<body><main><section class="himmel"><div class="himmel-text"><h1 class="riese">Stats<span class="unter">C96 SMP · ${titel}</span></h1>
+<p class="lead">${text}</p>${knopf ? '<p class="mehr"><a class="knopf hell" href="/anmelden">Mit Discord anmelden</a></p>' : ''}</div></section></main></body></html>`;
+}
+
+function pruefePaket(p) {
+  if (p?.version !== 1 || !Array.isArray(p.season?.spieler) || !p.season.server || !Array.isArray(p.zugang)
+    || typeof p.koepfe !== 'object' || !Number.isFinite(Date.parse(p.erstellt))) throw new Error('Paket ungültig');
+  return p;
+}
+
+export async function starteZugang(opt) {
+  const jetzt = opt.jetzt ?? (() => Date.now());
+  const discord = opt.discord ?? ((url, init) => fetch(url, { ...init, signal: AbortSignal.timeout(10_000) }));
+  const web = resolve(opt.web ?? join(hier, 'web'));
+  const basis = new URL(opt.basisUrl).origin;
+  const zurueckUrl = `${basis}/anmelden/zurueck`;
+  for (const [name, wert, min] of [['clientId', opt.clientId, 1], ['clientSecret', opt.clientSecret, 1], ['sitzungsSchluessel', opt.sitzungsSchluessel, 32], ['uploadSchluessel', opt.uploadSchluessel, 16]]) {
+    if (!wert || String(wert).length < min) throw new Error(`${name} fehlt oder ist zu kurz`);
+  }
+
+  let paket = null;
+  if (existsSync(opt.paketDatei)) {
+    try { paket = pruefePaket(JSON.parse(readFileSync(opt.paketDatei, 'utf8'))); } catch (e) { console.warn(`Gespeichertes Paket unbrauchbar: ${e.message}`); }
+  }
+  const frisch = () => paket !== null && jetzt() - Date.parse(paket.erstellt) < PAKET_MAX_ALTER_MS;
+
+  // Zusatzliste für von Hand gewhitelistete Spieler: { "discord": ["id", { "discord": "id", "uuid": "…" }] }
+  function zusatz() {
+    try {
+      return JSON.parse(readFileSync(opt.zusatzDatei, 'utf8')).discord.map((e) => (typeof e === 'string' ? { discord: e, uuid: null } : e));
+    } catch { return []; }
+  }
+  const mitglied = (id) => (frisch() ? [...paket.zugang, ...zusatz()].find((e) => e.discord === id) ?? null : null);
+
+  const unterschrift = (last) => createHmac('sha256', opt.sitzungsSchluessel).update(last).digest('base64url');
+  const neueSitzung = (id) => {
+    const last = Buffer.from(JSON.stringify({ d: id, bis: jetzt() + SITZUNG_MS })).toString('base64url');
+    return `${last}.${unterschrift(last)}`;
+  };
+  function angemeldet(req) {
+    const [last, sig] = String(keksVon(req, SITZUNG) ?? '').split('.');
+    if (!last || !sig || !gleich(sig, unterschrift(last))) return null;
+    const { d, bis } = JSON.parse(Buffer.from(last, 'base64url').toString('utf8'));
+    return bis > jetzt() ? mitglied(d) : null;
+  }
+
+  let fenster = 0;
+  let zahl = 0;
+  const gebremst = () => {
+    const minute = Math.floor(jetzt() / 60_000);
+    if (minute !== fenster) { fenster = minute; zahl = 0; }
+    return ++zahl > ANMELDUNGEN_JE_MINUTE;
+  };
+
+  const antworte = (res, status, typ, inhalt, kopf = {}) => {
+    res.writeHead(status, { ...KOPFZEILEN, 'Content-Type': typ, 'Cache-Control': 'no-store', ...kopf });
+    res.end(inhalt);
+  };
+  const html = (res, status, titel, text, knopf = true, kopf) => antworte(res, status, 'text/html; charset=utf-8', seite(titel, text, knopf), kopf);
+  const klartext = (res, status, text) => antworte(res, status, 'text/plain; charset=utf-8', text);
+  const json = (res, wert) => antworte(res, 200, 'application/json; charset=utf-8', JSON.stringify(wert));
+
+  async function datei(pfad, res) {
+    let rel;
+    try { rel = decodeURIComponent(pfad === '/' ? '/index.html' : pfad); } catch { return klartext(res, 404, 'Nicht gefunden'); }
+    const ziel = resolve(web, `.${rel}`);
+    if (rel.includes('\0') || !ziel.startsWith(web + sep)) return klartext(res, 404, 'Nicht gefunden');
+    try {
+      antworte(res, 200, TYPEN[extname(ziel).toLowerCase()] ?? 'application/octet-stream', await readFile(ziel), { 'Cache-Control': 'private, no-cache' });
+    } catch { klartext(res, 404, 'Nicht gefunden'); }
+  }
+
+  async function zurueck(req, res, url) {
+    const state = url.searchParams.get('state');
+    const code = url.searchParams.get('code');
+    const gemerkt = keksVon(req, STATE);
+    if (url.searchParams.get('error')) return html(res, 400, 'Abgebrochen', 'Die Anmeldung wurde abgebrochen.');
+    if (!code || !state || !gemerkt || !gleich(state, gemerkt)) return html(res, 400, 'Nochmal', 'Die Anmeldung ist abgelaufen. Bitte neu starten.');
+    if (gebremst()) return html(res, 429, 'Kurz warten', 'Gerade melden sich sehr viele an. Bitte in einer Minute noch einmal.');
+    let id;
+    try {
+      const geheim = { client_id: opt.clientId, client_secret: opt.clientSecret };
+      const t = await discord(`${API}/oauth2/token`, { method: 'POST', body: new URLSearchParams({ ...geheim, grant_type: 'authorization_code', code, redirect_uri: zurueckUrl }) });
+      if (!t.ok) throw new Error(`Token: HTTP ${t.status}`);
+      const { access_token: token } = await t.json();
+      const ich = await discord(`${API}/users/@me`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!ich.ok) throw new Error(`Nutzer: HTTP ${ich.status}`);
+      id = String((await ich.json()).id);
+      // wir brauchen das Token nicht weiter
+      await discord(`${API}/oauth2/token/revoke`, { method: 'POST', body: new URLSearchParams({ ...geheim, token }) }).catch(() => {});
+    } catch (e) {
+      console.error(`Anmeldung bei Discord fehlgeschlagen: ${e.message}`);
+      return html(res, 502, 'Hakt gerade', 'Discord hat nicht geantwortet. Bitte gleich noch einmal.');
+    }
+    if (!frisch()) return html(res, 503, 'Pause', 'Die Statistik hat gerade keinen aktuellen Stand. Bitte später wiederkommen.', false);
+    if (!mitglied(id)) return html(res, 403, 'Kein Zutritt', 'Du stehst nicht auf der Gästeliste. Rein kommt nur, wer auf der Whitelist des Servers steht.', false);
+    res.writeHead(303, { ...KOPFZEILEN, Location: '/', 'Set-Cookie': [keks(SITZUNG, neueSitzung(id), SITZUNG_MS / 1000), keks(STATE, '', 0)] });
+    res.end();
+  }
+
+  async function seitenAnfrage(req, res) {
+    const url = new URL(req.url, basis);
+    const pfad = url.pathname;
+    if (req.method === 'POST' && pfad === '/abmelden') {
+      res.writeHead(303, { ...KOPFZEILEN, Location: '/', 'Set-Cookie': keks(SITZUNG, '', 0) });
+      return res.end();
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') return klartext(res, 405, 'Nicht erlaubt');
+    if (pfad === '/api/gesund') return klartext(res, 200, 'ok');
+    if (pfad === '/robots.txt') return klartext(res, 200, 'User-agent: *\nDisallow: /\n');
+    if (pfad === '/stil.css' || pfad === '/symbol.svg' || /^\/schrift\/[\w-]+\.ttf$/.test(pfad)) return datei(pfad, res);
+    if (pfad === '/anmelden') {
+      const state = randomBytes(18).toString('base64url');
+      const q = new URLSearchParams({ response_type: 'code', client_id: opt.clientId, scope: 'identify', redirect_uri: zurueckUrl, state });
+      res.writeHead(303, { ...KOPFZEILEN, Location: `https://discord.com/oauth2/authorize?${q}`, 'Set-Cookie': keks(STATE, state, 600) });
+      return res.end();
+    }
+    if (pfad === '/anmelden/zurueck') return zurueck(req, res, url);
+
+    const wer = angemeldet(req);
+    if (!wer) {
+      if (pfad === '/') return html(res, 200, 'Nur für Mitspieler', 'Hier stehen die Statistiken unseres Servers. Rein kommt, wer auf der Whitelist steht.');
+      return klartext(res, 401, 'Nicht angemeldet');
+    }
+    if (pfad === '/api/daten') return json(res, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season);
+    if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null });
+    const k = /^\/api\/kopf\/([0-9a-fA-F-]{32,36})\.png$/.exec(pfad);
+    if (k) {
+      const b64 = paket.koepfe[normUuid(k[1])];
+      if (!b64) return klartext(res, 404, 'Nicht gefunden');
+      return antworte(res, 200, 'image/png', Buffer.from(b64, 'base64'), { 'Cache-Control': 'private, max-age=3600' });
+    }
+    if (pfad.startsWith('/api/')) return klartext(res, 404, 'Nicht gefunden');
+    return datei(pfad, res);
+  }
+
+  function empfang(req, res) {
+    const fertig = (status, text = '') => klartext(res, status, text);
+    if (req.method !== 'PUT' || req.url !== '/paket') return fertig(404, 'Nicht gefunden');
+    const von = String(req.socket.remoteAddress).replace(/^::ffff:/, '');
+    if (opt.erlaubteIp && von !== opt.erlaubteIp) return fertig(403, 'Adresse nicht erlaubt');
+    if (!gleich(req.headers.authorization ?? '', `Bearer ${opt.uploadSchluessel}`)) return fertig(401, 'Schlüssel fehlt oder falsch');
+    const teile = [];
+    let laenge = 0;
+    req.on('data', (t) => {
+      laenge += t.length;
+      if (laenge > PAKET_MAX_BYTES) req.destroy();
+      else teile.push(t);
+    });
+    req.on('end', () => {
+      try {
+        const roh = Buffer.concat(teile);
+        const neu = pruefePaket(JSON.parse(roh.toString('utf8')));
+        writeFileSync(`${opt.paketDatei}.tmp`, roh, { mode: 0o600 });
+        renameSync(`${opt.paketDatei}.tmp`, opt.paketDatei);
+        paket = neu;
+        res.writeHead(204);
+        res.end();
+      } catch (e) {
+        fertig(400, e.message);
+      }
+    });
+  }
+
+  const sicher = (behandle) => async (req, res) => {
+    try { await behandle(req, res); } catch (e) {
+      console.error(e);
+      if (!res.headersSent) res.writeHead(500);
+      res.end('Interner Fehler');
+    }
+  };
+  const lausche = (server, port, host) => new Promise((ok, fehl) => { server.once('error', fehl); server.listen(port, host, ok); });
+  const oeffentlich = http.createServer(sicher(seitenAnfrage));
+  const intern = http.createServer(sicher(empfang));
+  await lausche(oeffentlich, opt.port ?? 8080, opt.host ?? '127.0.0.1');
+  await lausche(intern, opt.uploadPort ?? 8081, opt.uploadHost ?? '127.0.0.1');
+
+  return {
+    port: oeffentlich.address().port,
+    uploadPort: intern.address().port,
+    async schliesse() {
+      for (const s of [oeffentlich, intern]) {
+        s.closeAllConnections?.();
+        await new Promise((ok) => s.close(ok));
+      }
+    },
+  };
+}
+
+// --- CLI: Einstellungen aus der Umgebung, Geheimnisse aus Dateien ---
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const env = process.env;
+  const daten = env.DATEN ?? '/daten';
+  const geheim = (name) => readFileSync(join(env.GEHEIM ?? '/geheim', name), 'utf8').trim();
+  const sitzungsDatei = join(daten, 'sitzungs-schluessel');
+  if (!existsSync(sitzungsDatei)) writeFileSync(sitzungsDatei, randomBytes(32).toString('hex'), { mode: 0o600 });
+  const z = await starteZugang({
+    basisUrl: env.BASIS_URL, clientId: env.DISCORD_CLIENT_ID, clientSecret: geheim('discord-client-secret'),
+    sitzungsSchluessel: readFileSync(sitzungsDatei, 'utf8').trim(), uploadSchluessel: geheim('upload-schluessel'),
+    paketDatei: join(daten, 'paket.json'), zusatzDatei: join(daten, 'zusatz-zugang.json'),
+    host: env.HOST ?? '127.0.0.1', port: Number(env.PORT ?? 8080),
+    uploadHost: env.UPLOAD_HOST ?? '127.0.0.1', uploadPort: Number(env.UPLOAD_PORT ?? 8081), erlaubteIp: env.ERLAUBTE_IP || undefined,
+  });
+  console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
+}

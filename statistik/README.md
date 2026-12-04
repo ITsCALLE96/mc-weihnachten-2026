@@ -23,9 +23,17 @@ node --test "statistik/**/*.test.mjs"
 Weitere Optionen des Dienstes: `--archiv <archivwurzel>` (mit `SEASON` und einem Ordner je Season), `--season`, `--season-name`, `--allzeit-ohne` (Standard `testlauf`), `--name`, `--port`, `--cache` (Kopfbilder), `--web`. Seasons: siehe DATENFORMAT.md.
 Ohne `--testmodus` werden Skins einmal pro Tag von Mojang geholt und im `--cache`-Ordner zwischengespeichert.
 
+## Website mit Discord-Anmeldung (seit 04.12.)
+
+- `export.mjs` läuft auf VM200 (jede Minute), baut ein Paket aus Auswertung, Köpfen und Zugangsliste (`whitelist/discord.json`) und schickt es an den LXC. Nie gelesen: `homes.yml`, Prism, GrimAC. Ausgeblendete (`sichtbarkeit.json`, dieselbe Datei wie Hub und `#mc-bestenliste`) fehlen in allen Anzeigedaten.
+- `zugang.mjs` läuft im LXC: Seite auf `127.0.0.1:8080` (davor Tailscale Funnel), Empfang auf der LAN-Adresse `:8081` (nur VM200, mit Schlüssel). Anmeldung mit Discord, nur Recht `identify`. Zugang bei jeder Anfrage geprüft; Sitzung 7 Tage; ist das Paket älter als 48 Stunden, kommt niemand rein.
+- Von Hand gewhitelistete Spieler: `/opt/mc-web/daten/zusatz-zugang.json` → `{ "discord": ["<discord-id>", { "discord": "<id>", "uuid": "<uuid>" }] }`.
+- Einrichten: `betrieb/einrichten-export.sh` (VM200), `betrieb/einrichten-web.sh` (LXC).
+- Vorschau samt Anmeldung am PC (ohne echtes Discord): `node statistik/vorschau-zugang.mjs` → http://localhost:8092
+
 ## Bestenliste für Discord und Hub (seit 31.10., Generalprobe)
 
-Entscheidung Pascal 31.10.: Die Statistik erscheint **im Discord** (eine Webhook-Nachricht in `#mc-bestenliste`, laufend bearbeitet) und **im Hub** (8 Text-Displays). Die Webseite ist nur intern und ohne Eile, es gibt keine öffentliche Seite und keinen Funnel.
+Entscheidung Pascal 31.10.: Die Statistik erscheint **im Discord** (eine Webhook-Nachricht in `#mc-bestenliste`, laufend bearbeitet) und **im Hub** (8 Text-Displays). Die Webseite war damals nur intern geplant. **Seit 04.12. aufgehoben:** Es gibt die Website hinter Discord-Anmeldung, siehe unten.
 
 - `bestenliste.mjs` baut aus derselben Auswertung (Ansicht „Diese Season“, Ausgeblendete fehlen) die Listen aus `lib/anzeige.mjs`: Hub-Plätze 1–8 Dauerzocker, Weihnachtself, Abrissbirne, Monsterjäger, Weltenbummler, Pechvogel, Abenteurer, Diamantenjäger; der Discord zeigt dieselben 8 Listen. Weltenbummler zählt alle Fortbewegungsarten außer Fallen. Je Liste Top 5.
 - **Live (Pascal 31.10.):** Eine Änderung im Spiel steht nach höchstens etwa 1 Minute im Hub: serverwahl schreibt alle ~20 s Live-Werte der Online-Spieler (`plugins/Serverwahl/live/<uuid>.json`, `lib/livewerte.mjs`, Format in `DATENFORMAT.md`), der Dienst wertet alle 15 s aus, der Hub prüft alle ~15 s. Discord bei Änderung, höchstens jede Minute.

@@ -1,0 +1,47 @@
+# Export für die Statistik-Website, dauerhafter Dienst auf VM200 (eingerichtet von einrichten-export.sh).
+# Liest SMP, Archiv, Whitelist und Sichtbarkeit nur; schreibt nur den Kopf-Zwischenspeicher. Kein offener Port.
+# STATISTIK_ZIEL = Empfang im LXC, z. B. http://192.168.178.x:8081/paket (steht in /opt/mc-statistik/export.env).
+name: mc-statistik-export
+services:
+  export:
+    image: node:24-alpine
+    init: true
+    restart: unless-stopped
+    working_dir: /app/statistik
+    command:
+      - node
+      - export.mjs
+      - --alle
+      - "60"
+      - --instanz
+      - /daten/smp
+      - --archiv
+      - /daten/archiv
+      - --sichtbarkeit
+      - /zustand/sichtbarkeit.json
+      - --sprache
+      - daten/sprache.json
+      - --whitelist
+      - /daten/whitelist/discord.json
+      - --cache
+      - /cache
+      - --schluessel-datei
+      - /zustand/upload-schluessel
+      - --ziel
+      - ${STATISTIK_ZIEL:?STATISTIK_ZIEL fehlt}
+    volumes:
+      - /opt/mc-statistik/repo:/app:ro
+      - /home/amp/.ampdata/instances/MinecraftSMP01/Minecraft:/daten/smp:ro
+      - /home/amp/mc-archiv:/daten/archiv:ro
+      - /srv/ampdata/mc-netzwerk-geteilt/whitelist:/daten/whitelist:ro
+      - /opt/mc-statistik:/zustand:ro
+      - /opt/mc-statistik/koepfe:/cache
+    read_only: true
+    cap_drop: [ALL]
+    # Dateien von amp lesen
+    cap_add: [DAC_READ_SEARCH]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "3" }

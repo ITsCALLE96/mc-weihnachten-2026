@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { starteZugang } from './zugang.mjs';
+
+const ANNA = '111111111111111111';
+const ZUSATZ = '333333333333333333';
+const FREMD = '999999999999999999';
+const U = '11111111-1111-4111-8111-111111111111';
+const paket = (extra = {}) => ({
+  version: 1, erstellt: new Date().toISOString(),
+  season: { server: { name: 'C96 SMP', ansicht: 'season' }, spieler: [{ uuid: U, name: 'Anna' }] }, allzeit: null,
+  koepfe: { [U]: Buffer.from('PNGDATEN').toString('base64') }, zugang: [{ discord: ANNA, uuid: U }], ...extra,
+});
+
+async function aufbau(t, opt = {}) {
+  const ordner = mkdtempSync(join(tmpdir(), 'mc-zugang-'));
+  const zusatz = join(ordner, 'zusatz.json');
+  writeFileSync(zusatz, JSON.stringify({ discord: [ZUSATZ] }));
+  const aufrufe = [];
+  let wer = ANNA;
+  const discord = async (url, init = {}) => {
+    aufrufe.push({ url, body: String(init.body ?? '') });
+    if (url.endsWith('/oauth2/token')) return Response.json({ access_token: 'zugriff' });
+    if (url.endsWith('/users/@me')) return Response.json({ id: wer, username: 'x' });
+    return new Response('', { status: 200 });
+  };
+  const z = await starteZugang({
+    basisUrl: 'https://stats.example.ts.net', clientId: 'cid', clientSecret: 'geheim', sitzungsSchluessel: 's'.repeat(32),
+    uploadSchluessel: 'hochladen-geheim', paketDatei: join(ordner, 'paket.json'), zusatzDatei: zusatz, port: 0, uploadPort: 0, discord, ...opt,
+  });
+  t.after(async () => { await z.schliesse(); rmSync(ordner, { recursive: true, force: true }); });
+  const seite = `http://127.0.0.1:${z.port}`;
+  const hol = (pfad, { cookie, ...init } = {}) => fetch(seite + pfad, { redirect: 'manual', ...init, headers: { ...(cookie ? { Cookie: cookie } : {}), ...init.headers } });
+  const lade = (p, kopf = { Authorization: 'Bearer hochladen-geheim' }) => fetch(`http://127.0.0.1:${z.uploadPort}/paket`, { method: 'PUT', headers: kopf, body: typeof p === 'string' ? p : JSON.stringify(p) });
+  const kekse = (antwort) => antwort.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  async function anmelden(id = ANNA) {
+    wer = id;
+    const start = await hol('/anmelden');
+    const state = new URL(start.headers.get('location')).searchParams.get('state');
+    const zurueck = await hol(`/anmelden/zurueck?code=abc&state=${state}`, { cookie: kekse(start) });
+    const sitzung = zurueck.headers.getSetCookie().find((c) => c.startsWith('__Host-sitzung=') && !c.startsWith('__Host-sitzung=;'));
+    return { antwort: zurueck, cookie: sitzung?.split(';')[0], voll: sitzung };
+  }
+  return { z, hol, lade, anmelden, kekse, ordner, aufrufe };
+}
+
+test('ohne Anmeldung gibt es keine Daten, Köpfe oder Skripte', async (t) => {
+  const { hol, lade } = await aufbau(t);
+  await lade(paket());
+  for (const p of ['/api/daten', '/api/ich', `/api/kopf/${U}.png`, '/api/live']) assert.equal((await hol(p)).status, 401, p);
+  const start = await hol('/');
+  const text = await start.text();
+  assert.equal(start.status, 200);
+  assert.match(text, /Mit Discord anmelden/);
+  assert.ok(!text.includes('Anna'));
+  for (const p of ['/app.js', '/index.html', '/paket.json', '/../zugang.mjs']) assert.notEqual((await hol(p)).status, 200, p);
+  assert.equal((await hol('/stil.css')).status, 200);
+  assert.equal((await hol('/api/gesund')).status, 200);
+});
+
+test('Anmeldung: nur identify, Whitelist-Mitglied bekommt Sitzung und Daten', async (t) => {
+  const { hol, lade, anmelden, aufrufe } = await aufbau(t);
+  await lade(paket());
+  const start = new URL((await hol('/anmelden')).headers.get('location'));
+  assert.equal(start.origin + start.pathname, 'https://discord.com/oauth2/authorize');
+  assert.equal(start.searchParams.get('scope'), 'identify');
+  assert.equal(start.searchParams.get('redirect_uri'), 'https://stats.example.ts.net/anmelden/zurueck');
+  const { antwort, cookie, voll } = await anmelden();
+  assert.equal(antwort.status, 303);
+  assert.match(voll, /HttpOnly/);
+  assert.match(voll, /Secure/);
+  assert.match(voll, /SameSite=Lax/);
+  assert.ok(aufrufe.some((a) => a.url.endsWith('/oauth2/token/revoke')), 'Token wird zurückgegeben');
+  const d = await (await hol('/api/daten?ansicht=allzeit', { cookie })).json();
+  assert.equal(d.spieler[0].name, 'Anna');
+  assert.deepEqual(await (await hol('/api/ich', { cookie })).json(), { uuid: U });
+  assert.equal((await hol(`/api/kopf/${U}.png`, { cookie })).status, 200);
+  assert.equal((await hol('/app.js', { cookie })).status, 200);
+  const alles = JSON.stringify(d) + (await (await hol('/', { cookie })).text());
+  assert.ok(!alles.includes(ANNA), 'Discord-IDs werden nie ausgeliefert');
+});
+
+test('Fremde, falscher state und gefälschte Sitzung kommen nicht rein; Zusatzliste schon', async (t) => {
+  const { hol, lade, anmelden, kekse } = await aufbau(t);
+  await lade(paket());
+  const fremd = await anmelden(FREMD);
+  assert.equal(fremd.antwort.status, 403);
+  assert.match(await fremd.antwort.text(), /Gästeliste/);
+  assert.equal(fremd.cookie, undefined);
+  const start = await hol('/anmelden');
+  assert.equal((await hol('/anmelden/zurueck?code=abc&state=falsch', { cookie: kekse(start) })).status, 400);
+  const { cookie } = await anmelden(ZUSATZ);
+  assert.ok(cookie);
+  const [name, wert] = cookie.split('=');
+  const [last, sig] = wert.split('.');
+  const gefaelscht = Buffer.from(JSON.stringify({ d: ANNA, bis: Date.now() + 1e6 })).toString('base64url');
+  assert.equal((await hol('/api/daten', { cookie: `${name}=${gefaelscht}.${sig}` })).status, 401);
+  assert.equal((await hol('/api/daten', { cookie: `${name}=${last}.x` })).status, 401);
+});
+
+test('Wer von der Whitelist fällt, verliert beim nächsten Paket den Zugang; Abmelden und Ablauf', async (t) => {
+  let jetzt = Date.now();
+  const { hol, lade, anmelden } = await aufbau(t, { jetzt: () => jetzt });
+  await lade(paket());
+  const { cookie } = await anmelden();
+  assert.equal((await hol('/api/daten', { cookie })).status, 200);
+  await lade(paket({ zugang: [] }));
+  assert.equal((await hol('/api/daten', { cookie })).status, 401);
+  await lade(paket());
+  const aus = await hol('/abmelden', { method: 'POST', cookie });
+  assert.match(aus.headers.getSetCookie().join(), /__Host-sitzung=;.*Max-Age=0/);
+  jetzt += 8 * 24 * 3600 * 1000;
+  await lade(paket({ erstellt: new Date(jetzt).toISOString() }));
+  assert.equal((await hol('/api/daten', { cookie })).status, 401);
+});
+
+test('veraltetes Paket sperrt, damit entzogene Zugänge nicht ewig gelten', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t);
+  await lade(paket({ erstellt: new Date(Date.now() - 3 * 24 * 3600 * 1000).toISOString() }));
+  assert.notEqual((await anmelden()).antwort.status, 303);
+});
+
+test('Empfang: nur mit Schlüssel und gültigem Paket, Stand übersteht einen Neustart', async (t) => {
+  const { z, lade, ordner, hol } = await aufbau(t);
+  assert.equal((await lade(paket(), {})).status, 401);
+  assert.equal((await lade(paket(), { Authorization: 'Bearer falsch' })).status, 401);
+  assert.equal((await lade('{kaputt')).status, 400);
+  assert.equal((await lade({ version: 2 })).status, 400);
+  assert.equal((await lade(paket())).status, 204);
+  assert.equal(JSON.parse(readFileSync(join(ordner, 'paket.json'), 'utf8')).version, 1);
+  // der öffentliche Port nimmt nichts an
+  assert.notEqual((await hol('/paket', { method: 'PUT', headers: { Authorization: 'Bearer hochladen-geheim' }, body: '{}' })).status, 204);
+  assert.ok(z.uploadPort !== z.port);
+});
+
+test('Empfang nur von der erlaubten Adresse', async (t) => {
+  const { lade } = await aufbau(t, { erlaubteIp: '10.9.9.9' });
+  assert.equal((await lade(paket())).status, 403);
+});

@@ -1,0 +1,27 @@
+# Statistik-Website im eigenen LXC (eingerichtet von einrichten-web.sh).
+# Host-Netz: die Seite lauscht nur auf 127.0.0.1:8080 (davor Tailscale Funnel), der Empfang nur auf der LAN-Adresse :8081.
+# /opt/mc-web/web.env: BASIS_URL, DISCORD_CLIENT_ID, UPLOAD_HOST (LAN-Adresse des LXC), ERLAUBTE_IP (VM200).
+name: mc-statistik-web
+services:
+  web:
+    image: node:24-alpine
+    init: true
+    restart: unless-stopped
+    network_mode: host
+    working_dir: /app/statistik
+    command: [node, zugang.mjs]
+    env_file: /opt/mc-web/web.env
+    volumes:
+      - /opt/mc-web/repo:/app:ro
+      - /opt/mc-web/daten:/daten
+      - /opt/mc-web/geheim:/geheim:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    healthcheck:
+      test: [CMD, wget, -qO-, "http://127.0.0.1:8080/api/gesund"]
+      interval: 60s
+    logging:
+      driver: json-file
+      options: { max-size: 1m, max-file: "3" }
