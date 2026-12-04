@@ -220,9 +220,9 @@ Unter Linux `CP_TRENNER` weglassen. Ergebnis: `server/serverwahl/build/serverwah
 
 ## Stand der Weihnachtsinsel und Schlafanzeige (Pascal 03.12.)
 
-- `/event` (Alias `/mission`): Stufe, Prozent und je Wunsch gespendet/fehlt, mit anklickbarer Spendenzeile.
-- Jede Spende geht an alle (wer, was, wie viel), danach was noch fehlt; füllt sie die Stufe, folgt nur die Stufenmeldung.
-- Tab-Liste: letzte Zeile mit Stufe und Prozent (nur wo `mission.aktiv` und `tab-liste.aktiv`).
+- `/event` (Alias `/mission`): kurze Erklärung, dann Stufe, Prozent und je Wunsch gespendet/fehlt, mit anklickbarer Spendenzeile.
+- Jede Spende geht an alle (wer, was, wie viel); was noch fehlt, steht in der Tab-Liste und in `/event`. Füllt sie die Stufe, folgt die Stufenmeldung.
+- Tab-Liste: Block mit Stufe, Prozent und fehlenden Spenden (nur wo `mission.aktiv` und `tab-liste.aktiv`).
 - Schlafanzeige: „<Name> liegt im Bett (1/3)“, „ist aufgestanden“, „Die Nacht wurde übersprungen. Guten Morgen!“ an alle in der Oberwelt,
   nur ab zwei Spielern (ohne Zuschauer). Abschalten mit `schlaf-meldung.aktiv: false`.
 - Texte: `MissionAnzeige.java`, `SchlafMeldung.java`; Einspielen: `server/vm200/event/`.
