@@ -9,7 +9,7 @@ const EINZEL_KATEGORIEN = ['killed', 'killed_by', 'custom', 'crafted', 'mined', 
 const EINZEL_TEXT = {
   killed: (n) => `Als einzige Person auf dem Server besiegt: ${n}.`,
   killed_by: (n) => `Als einzige Person auf dem Server erwischt worden von: ${n}.`,
-  custom: (n) => `Als einzige Person auf dem Server mit diesem Eintrag: „${n}“.`,
+  custom: (n) => `Nur du hast bei „${n}“ etwas stehen.`,
   crafted: (n) => `Als einzige Person auf dem Server hergestellt: ${n}.`,
   mined: (n) => `Als einzige Person auf dem Server abgebaut: ${n}.`,
   used: (n) => `Als einzige Person auf dem Server benutzt: ${n}.`,
@@ -98,11 +98,11 @@ export function baueEhrungen({ spieler, rang, namen, vorher = null }) {
   const aus = [...helden(spieler, vorher), ...fotofinish(spieler, rang, nameVon)];
   if (spieler.length >= 2) {
     const silber = meiste(spieler, rang, { von: 2, bis: 2 });
-    if (silber?.n >= 2) aus.push({ id: 'silber', titel: 'Dauer-Silber', uuid: silber.uuid, text: `${anzahl(silber.n)}-mal Zweiter. Gold ist auch nur gelbes Silber.` });
+    if (silber?.n >= 2) aus.push({ id: 'silber', titel: 'Dauer-Silber', uuid: silber.uuid, text: `In ${anzahl(silber.n)} Listen auf Platz 2. Gold ist auch nur gelbes Silber.` });
   }
   if (spieler.length >= 3) {
     const alles = meiste(spieler, rang, { von: 1, bis: 3 });
-    if (alles?.n >= 3) aus.push({ id: 'allrounder', titel: 'Allrounder', uuid: alles.uuid, text: `${anzahl(alles.n)}-mal unter den ersten drei. Kann alles. Außer Pause machen.` });
+    if (alles?.n >= 3) aus.push({ id: 'allrounder', titel: 'Allrounder', uuid: alles.uuid, text: `In ${anzahl(alles.n)} Listen unter den ersten drei. Kann alles. Außer Pause machen.` });
   }
   return [...aus, ...einzelstuecke(spieler, namen)];
 }

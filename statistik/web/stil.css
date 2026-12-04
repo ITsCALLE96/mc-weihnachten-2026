@@ -293,6 +293,7 @@ p { margin: 0; }
 .balken .strich span { display: block; height: 100%; min-width: 3px; }
 @media (max-width: 560px) { .balken a { grid-template-columns: 1.8em 24px minmax(0, 1fr) auto; } .balken .strich { display: none; } }
 .rangspruch { margin: 0 0 22px; }
+.zaehlt { margin: -10px 0 22px; font-size: 14px; opacity: 0.8; max-width: 60ch; }
 .zurueck.hell { color: var(--schnee-gedimmt); }
 .zeilenknopf { background: none; border: 0; padding: 0; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--nacht-linie); }
 .zeilenknopf:hover { color: var(--gold); }

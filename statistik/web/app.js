@@ -379,19 +379,19 @@ function zeigeAlleListen() {
   el.querySelector('[data-alle]')?.addEventListener('click', () => { listenZustand.alle = true; zeigeAlleListen(); });
 }
 
-function zeigeRangseite({ titel, unter, spruch, inhalt }) {
+function zeigeRangseite({ titel, unter, spruch, zaehlt, inhalt }) {
   setzeTitel(titel);
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
     <a class="zurueck hell" href="#/listen">← Alle Listen</a>
     <div class="titel-zeile"><h1 class="titel">${esc(titel)}</h1><p>${esc(unter)}</p></div>
-    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${inhalt}</div></section>`;
+    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${zaehlt ? `<p class="zaehlt"><b>So wird gezählt:</b> ${esc(zaehlt)}</p>` : ''}${inhalt}</div></section>`;
 }
 
 function ansichtTitelliste(id) {
   const l = daten.bestenlisten.find((x) => x.id === id);
   if (!l) { ansichtListen(); return; }
   const liste = l.eintraege.map((e, i) => ({ sp: spielerVon(e.uuid), wert: e.wert, platz: i + 1 })).filter((r) => r.sp);
-  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, inhalt: balken(liste, l.einheit, ich?.uuid) });
+  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, inhalt: balken(liste, l.einheit, ich?.uuid) });
 }
 
 function ansichtWertliste(k) {
@@ -416,7 +416,7 @@ function tagesSaeulen(tage, uuid) {
   const summeMin = werte.reduce((a, b) => a + b, 0);
   const bester = werte.indexOf(Math.max(...werte));
   return `<div class="tage">${saeulen}</div>
-    <p class="tage-legende">${summeMin ? `Insgesamt ${esc(fmt.minuten(summeMin))}. Stärkster Tag: ${esc(datumLang.format(new Date(`${tage[bester].datum}T12:00:00`)))} mit ${esc(fmt.minuten(werte[bester]))}.` : 'Noch keine Spielzeit.'}</p>`;
+    <p class="tage-legende">${summeMin ? `Zusammen ${esc(fmt.minuten(summeMin))} gespielt. Am meisten am ${esc(datumLang.format(new Date(`${tage[bester].datum}T12:00:00`)))}: ${esc(fmt.minuten(werte[bester]))} an einem Tag.` : 'Noch keine Spielzeit.'}</p>`;
 }
 
 function zeigeStatus() {
