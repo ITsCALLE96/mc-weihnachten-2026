@@ -17,3 +17,8 @@ spawn/smp-neu/ausgabe/
 
 # Python-Bytecode (beim Testen lokal erzeugt)
 __pycache__/
+
+# Nur lokal: Anti-Cheat-Einzelheiten und Spielerdaten (Pascal 04.12.)
+server/vm200/event/
+server/vm200/tode/spieler.local.txt
+server/anticheat.local.md
