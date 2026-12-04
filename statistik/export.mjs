@@ -2,7 +2,7 @@
 // Statischer Export für die Statistik-Website: ein Paket mit Auswertung, Spielerköpfen und Zugangsliste.
 // Läuft auf VM200 (liest nur) und schickt das Paket an den Anmeldedienst im LXC (zugang.mjs).
 //
-// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json>
+// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json> [--sichtbarkeit-fern <datei>]
 //                 (--ziel http://<lxc>:8081/paket --schluessel-datei <datei> | --ausgabe <datei>) [--cache <ordner>] [--alle <sekunden>]
 //
 // Gelesen werden nur Statistiken, Fortschritte, usercache, Logs, Tagesschnappschüsse, mission-stand.yml, Live-Werte
@@ -24,7 +24,7 @@ export function leseZugang(datei) {
 }
 
 export function erzeugeExport(opt) {
-  const sichtbarkeit = new Sichtbarkeit(opt.sichtbarkeit, { maxAlterMs: 0 });
+  const sichtbarkeit = new Sichtbarkeit(opt.sichtbarkeit, { maxAlterMs: 0, fern: opt.sichtbarkeitFern, holeFern: opt.holeFern });
   const sprache = opt.sprache ? JSON.parse(readFileSync(opt.sprache, 'utf8')) : { de: {}, en: {} };
   const instanz = new Instanz({
     instanz: opt.instanz, archiv: opt.archiv ?? null, season: opt.season ?? null, sichtbarkeit, sprache, datenAlterMs: 0,

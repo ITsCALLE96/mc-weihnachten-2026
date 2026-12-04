@@ -52,3 +52,14 @@ test('ohne lesbare Sichtbarkeit oder Whitelist entsteht kein Paket', async () =>
 test('leseZugang verwirft ungültige Einträge', () => {
   assert.equal(leseZugang(whitelist).length, 2);
 });
+
+test('per Discord-Knopf Ausgeblendete fehlen im Paket; ist der Bot nie erreicht, entsteht keines', async () => {
+  const fern = join(ordner, 'sichtbarkeit-fern.json');
+  writeFileSync(fern, JSON.stringify({ url: 'https://bot.test/x', schluessel: 'k' }));
+  const antwort = async () => JSON.stringify({ ausgeblendet: [erster.uuid] });
+  const p = await erzeugeExport({ ...optionen, sichtbarkeitFern: fern, holeFern: antwort }).paket();
+  assert.ok(!JSON.stringify(p.season).includes(erster.uuid));
+  assert.ok(!(erster.uuid in p.koepfe));
+  const weg = async () => { throw new Error('HTTP 503'); };
+  await assert.rejects(erzeugeExport({ ...optionen, sichtbarkeitFern: fern, holeFern: weg }).paket(), /Sichtbarkeit.*503/);
+});

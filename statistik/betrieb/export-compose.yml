@@ -19,6 +19,9 @@ services:
       - /daten/archiv
       - --sichtbarkeit
       - /zustand/sichtbarkeit.json
+      # Liste des Discord-Knopfs „Statistik: ausblenden“; fehlt die Datei, gilt nur die lokale Liste
+      - --sichtbarkeit-fern
+      - /zustand/sichtbarkeit-fern.json
       - --sprache
       - daten/sprache.json
       - --whitelist

@@ -48,7 +48,7 @@ export async function sendeWebhook(url, nutzlast, zustand = {}, holen = fetch, b
 }
 
 function erzeugeInstanz(opt, extra = {}) {
-  const sichtbarkeit = new Sichtbarkeit(opt.sichtbarkeit);
+  const sichtbarkeit = new Sichtbarkeit(opt.sichtbarkeit, { fern: opt.sichtbarkeitFern, holeFern: opt.holeFern });
   const sprache = opt.sprache ? JSON.parse(readFileSync(opt.sprache, 'utf8')) : { de: {}, en: {} };
   return new Instanz({ instanz: opt.instanz, archiv: opt.archiv ?? null, sichtbarkeit, sprache, optionen: { name: opt.name }, ...extra });
 }
@@ -74,10 +74,18 @@ async function sendeDiscord(opt, b, kopfQuelle, holen) {
   return { alt, neu };
 }
 
+// Auswertung; ist die Liste vom Bot eingerichtet, aber noch nie angekommen, wird abgebrochen:
+// sonst stünden leere Listen in Hub und Discord.
+async function werte(instanz) {
+  const daten = await instanz.daten({ ansicht: 'season' });
+  if (instanz.sichtbarkeit.wartetAufFern) throw new Error(`Sichtbarkeit vom Bot noch nicht geladen: ${instanz.sichtbarkeit.letzterFehler?.message}`);
+  return baueBestenlisten(daten);
+}
+
 // Ein einzelner Lauf: Hub-Datei schreiben, Discord-Nachricht anlegen/bearbeiten.
 // --probe sendet nichts; mit --bilder <ordner> werden die Bilder als PNG gespeichert.
 export async function lauf(opt, { holen = fetch, log = console.log, kopfQuelle = new KopfCache(kopfOrdner(opt)) } = {}) {
-  const b = baueBestenlisten(await erzeugeInstanz(opt).daten({ ansicht: 'season' }));
+  const b = await werte(erzeugeInstanz(opt));
   if (opt.ausgabe) schreibeAtomar(opt.ausgabe, alsJson(hubDatei(b)));
   if (opt.bilder) {
     mkdirSync(opt.bilder, { recursive: true });
@@ -108,7 +116,7 @@ export async function dauerlauf(opt, { holen = fetch, log = console.log, runden 
   for (let r = 0; r < runden; r++) {
     if (r > 0) await schlafen(Number(opt.alle) * 1000);
     try {
-      const b = baueBestenlisten(await instanz.daten({ ansicht: 'season' }));
+      const b = await werte(instanz);
       const i = inhalt(b);
       if (opt.ausgabe && (i !== hubInhalt || !existsSync(opt.ausgabe))) {
         schreibeAtomar(opt.ausgabe, alsJson(hubDatei(b)));
@@ -131,7 +139,7 @@ export async function dauerlauf(opt, { holen = fetch, log = console.log, runden 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const opt = {};
   const a = process.argv.slice(2);
-  const namen = { '--webhook-datei': 'webhookDatei', '--discord-abstand': 'discordAbstand' };
+  const namen = { '--webhook-datei': 'webhookDatei', '--discord-abstand': 'discordAbstand', '--sichtbarkeit-fern': 'sichtbarkeitFern' };
   for (let i = 0; i < a.length; i++) {
     if (!a[i].startsWith('--')) continue;
     const name = namen[a[i]] ?? a[i].slice(2);

@@ -187,3 +187,25 @@ test('Dauerlauf: kaputte Webhook-Datei wird ohne URL gemeldet, Hub-Datei läuft 
   assert.equal(a.aufrufe[0].url, `${URL_}?wait=true`);
   assert.ok(!logs.join().includes('geheim'));
 });
+
+test('Knopf im Discord: Ausgeblendete fehlen; ist der Bot nie erreicht, bleibt alles wie es war', async () => {
+  const fern = join(ordner, 'sichtbarkeit-fern.json');
+  writeFileSync(fern, JSON.stringify({ url: 'https://bot.test/x', schluessel: 'k' }));
+  const still = { kopfQuelle: STEVE, log: () => {} };
+  const basis = { ...opt, sichtbarkeitFern: fern, webhookDatei: undefined };
+  const erster = welt.spieler.find((s) => s !== welt.ausgeblendet);
+  const b = await lauf({ ...basis, ausgabe: undefined, holeFern: async () => JSON.stringify({ ausgeblendet: [erster.uuid] }) }, still);
+  assert.ok(!JSON.stringify(b.listen).includes(erster.name));
+
+  const ausgabe = join(ordner, 'fern-hub.json');
+  writeFileSync(ausgabe, 'alter Stand');
+  const weg = async () => { throw new Error('HTTP 503'); };
+  await assert.rejects(lauf({ ...basis, ausgabe, holeFern: weg }, still), /Sichtbarkeit/);
+  const dc = attrappe();
+  const meldungen = [];
+  await dauerlauf({ ...opt, sichtbarkeitFern: fern, holeFern: weg, ausgabe, alle: 1, discordAbstand: 0 },
+    { holen: dc.holen, kopfQuelle: STEVE, log: (t) => meldungen.push(t), runden: 2, schlafen: async () => {} });
+  assert.equal(readFileSync(ausgabe, 'utf8'), 'alter Stand');
+  assert.equal(dc.aufrufe.length, 0);
+  assert.match(meldungen.join('\n'), /Sichtbarkeit/);
+});
