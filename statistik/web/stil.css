@@ -289,7 +289,7 @@ p { margin: 0; }
 .urkunden .abzeichen small::before { content: '★ '; }
 
 /* Ausreißer-Abzeichen an einer Liste */
-.liste-abzeichen { margin-top: 12px; padding: 10px 12px 12px; background: var(--gold); color: var(--tinte); box-shadow: var(--kante-klein); font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
+.liste-abzeichen { margin-top: 12px; padding: 10px 12px 12px; background: var(--gold); color: var(--tinte); border: 3px solid var(--tinte); box-shadow: var(--kante-klein); font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }
 .liste-abzeichen b { display: block; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; margin-bottom: 4px; overflow-wrap: anywhere; }
 
 /* ---------- Ranglisten mit Balken ---------- */
