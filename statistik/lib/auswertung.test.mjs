@@ -83,7 +83,8 @@ test('Sprüche: Schwelle und Platz 1, formatiert', () => {
   const d = werteAus(eingabe());
   const s = d.sprueche[U1];
   assert.ok(s.some((x) => x.text.startsWith('60 Std. 0 Min.') || x.text.includes('2 Tage 12 Std.')), JSON.stringify(s));
-  assert.ok(s.some((x) => x.text.includes('Platz 1')));
+  assert.ok(s.every((x) => !x.text.includes('..')), 'kein doppelter Punkt');
+  assert.ok(s.some((x) => x.rang === 1 && x.text.includes('Der Respawn-Knopf kennt dich.') || x.text.includes('gestorben')));
   assert.equal(s[0].rang, 1);
   assert.ok(s.length <= 8);
 });

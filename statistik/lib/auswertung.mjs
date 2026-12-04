@@ -1,6 +1,6 @@
 // Auswertung: Statistiken + Logereignisse → JSON aus DATENFORMAT.md (/api/daten).
 // Datenschutz: ausgeblendete Spieler (sichtbar(uuid) === false) tauchen nirgends auf.
-import { WERT, BESTENLISTEN, SPRUECHE, PLATZ_EINS, FAKTEN } from './titel.mjs';
+import { WERT, BESTENLISTEN, SPRUECHE, platzEinsText, FAKTEN } from './titel.mjs';
 import { fmt, nachEinheit } from './format.mjs';
 import { isoBerlin } from './zeit.mjs';
 import { baueSitzungen, tageAusSitzungen } from './sitzungen.mjs';
@@ -158,7 +158,7 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
   }
 
   const bestenlisten = BESTENLISTEN
-    .map((d) => ({ id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, gruppe: d.gruppe, ...(d.spruch ? { spruch: d.spruch } : {}), eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
+    .map((d) => ({ id: d.id, titel: d.titel, unter: d.unter, einheit: d.einheit, gruppe: d.gruppe, zaehlt: d.zaehlt, ...(d.spruch ? { spruch: d.spruch } : {}), eintraege: (rang[d.wert] ?? []).slice(0, 10) }))
     .filter((b) => b.eintraege.length > 0);
 
   // Sprüche
@@ -178,7 +178,7 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
       if (hoechste) liste.push({ liste: id, text: hoechste.replaceAll('{n}', nachEinheit(einheit, s.w[n])), rang: platz, eins: false });
       // Platz-1-Spruch nur, wenn keine Schwelle greift – sonst stünde dieselbe Liste doppelt da
       if (platz === 1 && d && !hoechste) {
-        liste.push({ liste: id, text: PLATZ_EINS.replaceAll('{titel}', d.titel).replaceAll('{n}', nachEinheit(einheit, s.w[n])), rang: 1, eins: true });
+        liste.push({ liste: id, text: platzEinsText(d, s.w[n]), rang: 1, eins: true });
       }
     }
     if (!liste.length) continue;

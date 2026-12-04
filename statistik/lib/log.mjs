@@ -22,8 +22,9 @@ export function logDatumAusDateiname(name) {
 
 export function parseZeile(zeile) {
   const m = ZEILE.exec(zeile.replace(/\r$/, ''));
-  // Paper 26.x schreibt Systemmeldungen (Beitritt, Tod, Fortschritt) mit „System chat: “ davor
-  return m ? { sek: Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]), ebene: m[4], text: m[5].replace(/^System chat: /, '') } : null;
+  // Paper 26.x schreibt Systemmeldungen (Beitritt, Tod, Fortschritt) mit „System chat: “ davor. Abmeldungen,
+  // Tode und Fortschritte tragen dort Rang- oder Clan-Tags vor dem Namen („[ADMIN] Steve left the game“).
+  return m ? { sek: Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]), ebene: m[4], text: m[5].replace(/^System chat: (?:(?:\[[^\]]{1,24}\] )+)?/, '') } : null;
 }
 
 // Zählt Mitternachtswechsel (Uhrzeit springt deutlich zurück)

@@ -26,7 +26,9 @@ test('neue Titel zählen die richtigen Werte und tragen ihren Spruch', () => {
     },
     [B]: { 'custom:talked_to_villager': 3, 'custom:traded_with_villager': 40 },
   });
-  const erwartet = { creeper: 3, dorftratsch: 45, werkbank: 7, heizer: 7, material: 3, streusalz: 10, leisetreter: 4000, kapitaen: 500, wachkoma: 99000, wackelkontakt: 6 };
+  // Dorftratsch zählt geöffnete Handelsfenster (auch B mit 3)
+  assert.deepEqual(liste(d, 'dorftratsch').eintraege.map((e) => e.wert), [50, 3]);
+  const erwartet = { creeper: 3, werkbank: 7, heizer: 7, material: 3, streusalz: 10, leisetreter: 4000, kapitaen: 500, wachkoma: 99000, wackelkontakt: 6 };
   for (const [id, wert] of Object.entries(erwartet)) {
     const l = liste(d, id);
     assert.ok(l, id);
@@ -62,7 +64,7 @@ test('Fotofinish, Dauer-Silber und Allrounder', () => {
   assert.match(foto.text, /12/);
   assert.match(foto.text, /Boris/);
   assert.equal(ehrung(d, 'silber')[0].uuid, B);
-  assert.match(ehrung(d, 'silber')[0].text, /4-mal/);
+  assert.match(ehrung(d, 'silber')[0].text, /In 4 Listen auf Platz 2/);
   assert.ok(ehrung(d, 'allrounder')[0]);
 });
 

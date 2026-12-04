@@ -80,3 +80,12 @@ test('Paper 26: „System chat: “ vor Systemmeldungen', () => {
   ].join('\n'), { datum: '2026-10-30' });
   assert.deepEqual(roh.map((e) => e.typ), ['join', 'fortschritt', 'quit']);
 });
+
+test('Rang- und Clan-Tags vor dem Namen in Systemmeldungen werden abgeschnitten', () => {
+  const text = (z) => parseZeile(`[11:22:34] [Server thread/INFO]: ${z}`).text;
+  assert.equal(text('System chat: [ADMIN] ITsCALLE96 left the game'), 'ITsCALLE96 left the game');
+  assert.equal(text('System chat: [RAWS] [TEST] leonraws has made the advancement [Stone Age]'), 'leonraws has made the advancement [Stone Age]');
+  assert.equal(text('[voicechat] Disconnecting client Steve'), '[voicechat] Disconnecting client Steve', 'ohne System chat bleibt alles');
+  const e = parseLog('[11:14:02 INFO]: System chat: ITsCALLE96 joined the game\n[11:22:34 INFO]: System chat: [ADMIN] ITsCALLE96 left the game\n[11:30:00 INFO]: System chat: [ADMIN] Steve fell from a high place\n', { datum: '2026-12-04', ...opt });
+  assert.deepEqual(e.map((x) => [x.typ, x.name]), [['join', 'ITsCALLE96'], ['quit', 'ITsCALLE96'], ['tod', 'Steve']]);
+});
