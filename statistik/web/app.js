@@ -155,6 +155,7 @@ async function wechsleAnsicht(neu) {
 function ansichtUebersicht() {
   const g = daten.gesamt;
   const s = daten.server;
+  const zusammen = daten.zusammen ?? [];
   main.innerHTML = `
     <section class="himmel">
       <canvas class="schnee" aria-hidden="true"></canvas>
@@ -182,6 +183,14 @@ function ansichtUebersicht() {
         <div class="listen">${gruppe('haupt').map((l) => bestenliste(l, 5)).join('')}</div>
       </div>
     </section>
+
+    ${zusammen.length ? `
+    <section class="band band-tiefer">
+      <div class="band-innen">
+        <div class="titel-zeile"><h2 class="titel">Was wir alle zusammen geschafft haben</h2><p>Alle Spieler in einen Topf.</p></div>
+        <ul class="zusammen">${zusammen.map((z, i) => `<li class="f-${farbeNr(i)}"><b>${esc(z.zahl)}</b><span>${esc(z.titel)}</span><p>${esc(z.text)}</p></li>`).join('')}</ul>
+      </div>
+    </section>` : ''}
 
     ${daten.ehrungen.length ? `
     <section class="band band-tiefer">

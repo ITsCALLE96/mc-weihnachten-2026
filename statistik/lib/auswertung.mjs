@@ -6,6 +6,7 @@ import { isoBerlin } from './zeit.mjs';
 import { baueSitzungen, tageAusSitzungen } from './sitzungen.mjs';
 import { baueEhrungen } from './ehrungen.mjs';
 import { findeAusreisser } from './ausreisser.mjs';
+import { baueZusammen } from './gesamt.mjs';
 
 export const KATEGORIEN = {
   custom: 'Allgemein', mined: 'Abgebaut', used: 'Benutzt', crafted: 'Hergestellt', broken: 'Verbraucht',
@@ -244,6 +245,7 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
       ...(optionen.testmodus ? { testmodus: true } : {}),
     },
     gesamt,
+    zusammen: baueZusammen(gesamt, spieler),
     spieler: spieler.map(({ uuid, name, online: o, erstesMal, zuletzt, werte }) => ({ uuid, name, online: o, erstesMal, zuletzt, werte })),
     bestenlisten,
     sprueche,

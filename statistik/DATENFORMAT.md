@@ -53,6 +53,7 @@ Eine Season = eine Welt; Pascal startet und beendet sie von Hand (`testlauf` ab 
 
 - Werte immer **roh** (Ticks, cm, Zehntel-Schaden); die Seite formatiert. Einheiten: `zeit` = Ticks (20/s), `strecke` = cm, `schaden` = Zehntelpunkte (÷10 = halbe Herzen, ÷20 = Herzen), sonst Anzahl
 - `gesamt`: Summen über sichtbare Spieler, Feldnamen = Namen aus `WERT` in `lib/titel.mjs`
+- `zusammen` (`lib/gesamt.mjs`): `[{ id, titel, zahl, text }]`, fertig formatierte Server-Summen mit Vergleich, nur Werte > 0; Ausgeblendete zählen auch nicht anonym mit
 - `bestenlisten`: Definitionen aus `lib/titel.mjs`, Top 10, nur Werte > 0, Listen ohne Einträge weglassen. `gruppe` = `haupt` (die 8 aus dem Hub) | `mehr` | `spass`, neue Spaß-Titel zusätzlich mit `spruch`; jede Liste trägt `zaehlt` („So wird gezählt“, Zeile auf der Listenseite)
 - `ehrungen` (`lib/ehrungen.mjs`): `[{ id, titel, uuid, text }]`, `id` = `held` (Zuwachs seit dem Schnappschuss von vor 7 Tagen, nur Ansicht „Diese Season“) | `fotofinish` | `silber` | `allrounder` | `einzelstueck` (ab 3 Spielern, höchstens 3 je Person)
 - Abzeichen (`lib/ausreisser.mjs`), ebenfalls in `ehrungen` mit zusätzlichem Feld `liste`: `ausreisser` (Platz 1 hat mindestens doppelt so viel wie Platz 2 und mindestens den Abstand `ab` mehr, ab 3 sichtbaren Spielern; die Liste trägt dann auch `ausreisser: { uuid, titel, text }`, und `sprueche` lässt diese Liste für die Person weg) | `schnaps` (genau 69, 420, 666 oder 1000 in einer Anzahl-Liste, auf jedem Platz)
