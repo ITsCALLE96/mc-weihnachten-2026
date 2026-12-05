@@ -6,7 +6,7 @@
 }
 @font-face {
   font-family: "Silkscreen";
-  src: url("schrift/Silkscreen-Bold.ttf") format("truetype");
+  src: url("schrift/Silkscreen-Bold.ttf?v=2") format("truetype");
   font-weight: 700;
   font-display: swap;
 }

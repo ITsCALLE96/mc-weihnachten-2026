@@ -8,6 +8,8 @@ Sortieren und Filtern passiert nur im Browser (`web/sortieren.js`): Spaltenkopf 
 
 „Diamanten erhalten“ (`web/abgeleitet.js`) rechnet die Seite selbst: aufgesammelt minus selbst weggeworfen. Der Titel Diamantenjäger, Hub und Discord zählen weiter die abgebauten Erzblöcke.
 
+`web/schrift/Silkscreen-Bold.ttf` ist an einer Stelle geändert (OFL, ohne Reserved Font Name): Die fette 4 lief im Original zu und hat jetzt die Lücke zwischen den Strichen (`schrift.test.mjs`). Bei einem Update der Schrift erneut prüfen.
+
 ## Befehle
 
 ```sh
