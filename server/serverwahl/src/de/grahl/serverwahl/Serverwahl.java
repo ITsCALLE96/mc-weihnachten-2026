@@ -94,6 +94,8 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private Clans clans;
     private BestenlisteBefehl bestenlisteBefehl;
     private Teleport teleport;
+    /** Welt-ID für Xaero, siehe XaeroWeltId */
+    private XaeroWeltId xaero;
     private WinterRaeumen winterRaeumen;
     /** Tode in der Tab-Liste (Ziel „tode“), siehe laden() */
     private boolean todeInTab;
@@ -118,9 +120,6 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private static final String MISSION_ZIEL = "#mission";
     /** Präfix im Menü für Teleport-Einträge (kein Servername) */
     private static final String ORT_ZIEL = "#ort:";
-    private static final List<String> XAERO_KANAELE = List.of("xaeroworldmap:main", "xaerominimap:main");
-    /** eigene Welt-ID für Xaero, 0 = aus. Hinter Velocity sehen Hub und SMP sonst für Xaero gleich aus (gleiche Adresse, Dimension) */
-    private int xaeroWeltId;
     /** „x y z yaw pitch“: jeder Beitritt landet hier statt an der letzten Position (Testwelt, Pascal 28.10.); leer = aus */
     private String beitrittOrt = "";
     /** TAB-Liste: Kopf/Fuß (MiniMessage-Zeilen), null = aus */
@@ -175,7 +174,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         }
         laden();
         getServer().getMessenger().registerOutgoingPluginChannel(this, KANAL);
-        XAERO_KANAELE.forEach(k -> getServer().getMessenger().registerOutgoingPluginChannel(this, k));
+        XaeroWeltId.KANAELE.forEach(k -> getServer().getMessenger().registerOutgoingPluginChannel(this, k));
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(spawnElytra, this);
         getServer().getPluginManager().registerEvents(wetter, this);
@@ -436,7 +435,11 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             }
         }
         teleport.laden(getConfig().getConfigurationSection("teleport"));
-        xaeroWeltId = getConfig().getInt("xaero-welt-id", 0);
+        if (xaero == null) {
+            xaero = new XaeroWeltId(this, (aufgabe, ticks) -> getServer().getScheduler().runTaskLater(this, aufgabe, ticks));
+            getServer().getPluginManager().registerEvents(xaero, this);
+        }
+        xaero.laden(getConfig().getInt("xaero-welt-id", 0));
         beitrittOrt = getConfig().getString("beitritt-ort", "").trim();
         // Regeln in der TAB-Liste (Leitung 30.10., Quelle server/REGELN.md): Zeilen als Liste, beim Beitritt und bei jedem Reload gesendet
         ConfigurationSection tab = getConfig().getConfigurationSection("tab-liste");
@@ -731,14 +734,6 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         }
     }
 
-    /** Xaero meldet seine Kanäle an (auch nach jedem Velocity-Wechsel neu): dann die Welt-ID dieses Servers schicken */
-    @EventHandler
-    public void beiKanalAnmeldung(org.bukkit.event.player.PlayerRegisterChannelEvent e) {
-        if (xaeroWeltId != 0 && XAERO_KANAELE.contains(e.getChannel())) {
-            weltIdSenden(e.getPlayer(), e.getChannel());
-        }
-    }
-
     @EventHandler
     public void beimBeitrittOrt(org.bukkit.event.player.PlayerJoinEvent e) {
         if (beitrittOrt.isEmpty()) {
@@ -788,22 +783,6 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             tabFuss = TabAnzeige.rendern(tabFussVorlage, tps, mspt, tabServername);
         }
         Bukkit.getOnlinePlayers().forEach(this::tabSetzen);
-    }
-
-    @EventHandler
-    public void beimBeitrittXaero(org.bukkit.event.player.PlayerJoinEvent e) {
-        if (xaeroWeltId == 0) {
-            return;
-        }
-        Player p = e.getPlayer();
-        getServer().getScheduler().runTaskLater(this, () -> XAERO_KANAELE.stream()
-                .filter(k -> p.isOnline() && p.getListeningPluginChannels().contains(k))
-                .forEach(k -> weltIdSenden(p, k)), 20L);
-    }
-
-    private void weltIdSenden(Player p, String kanal) {
-        byte[] daten = java.nio.ByteBuffer.allocate(5).put((byte) 0).putInt(xaeroWeltId).array();
-        p.sendPluginMessage(this, kanal, daten);
     }
 
     @EventHandler

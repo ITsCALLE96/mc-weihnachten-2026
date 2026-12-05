@@ -35,8 +35,9 @@ kein Fallschaden in dem Flug. Nur Überleben/Abenteuer. Pascals Test 27.10.: Gle
 ## Xaero-Welt-ID (27.10.)
 
 Hinter Velocity haben Hub und SMP für Xaero dieselbe Adresse und dieselbe Dimension, Xaero hielt sie für eine Welt (im Hub die SMP-Karte).
-`xaero-welt-id` schickt beim Anmelden der Xaero-Kanäle (`xaeroworldmap:main`, `xaerominimap:main`, auch nach jedem Wechsel) Paket 0 mit dieser Zahl
-(Format aus Xaero's World Map 1.47.1 / Minimap 26.6.1 gelesen: `LevelMapProperties`, ein `int`). Xaero legt dann pro ID eigene Karten an.
+`xaero-welt-id` schickt beim Anmelden der Xaero-Kanäle (`xaeroworldmap:main`, `xaerominimap:main`, auch nach jedem Wechsel), beim Beitritt und nach jedem Weltwechsel (Portal, Teleport, Respawn) Paket 0 mit dieser Zahl
+(Format aus Xaero's World Map 1.47.1 / Minimap 26.6.1 gelesen: `LevelMapProperties`, ein `int`). Xaero legt dann pro ID eigene Karten an. Der Client merkt sich die ID je Welt-Objekt und vergisst sie beim Dimensionswechsel (05.12.: Karte nach dem Nether „weg“).
+**Im Nether nie**, auch nicht beim Beitritt: Die Nether-Karten liegen bei den Spielern ohne ID, mit ID wären sie scheinbar leer. Code: `XaeroWeltId.java`.
 Hub 26120101, SMP 26120501. **Nie ändern:** Eine neue ID heißt für jeden Bestandsspieler eine leere Karte, und LSS schickt schon gelieferte LOD-Daten nicht erneut, die Karte füllt sich dann nur durch Herumlaufen (Pascal 27.10.). Nach einem Wechsel bräuchte jeder Spieler einen Reset seines LSS-Client-Caches. Bereits vermischte Karten liegen im Client unter `xaero/*/Multiplayer_localhost`
 (bzw. der echten Adresse) und können einmal gelöscht werden. **Offen:** Client-Test.
 
