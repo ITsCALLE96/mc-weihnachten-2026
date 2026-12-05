@@ -60,7 +60,7 @@ Bauen mit LuckPerms: `LUCKPERMS_JAR=<pfad zum LuckPerms-Bukkit-Jar> CP_TRENNER='
 
 Nur mit Prism (`softdepend`). Holzspitzhacke in der Haupthand + `prism.lookup`: Linksklick = Verlauf des Blocks, Rechtsklick = Kiste bzw. Stelle davor,
 Schleichen = normal abbauen. Abfrage über `PrismPaperApi.lookup` (Services-Manager), Ausgabe auf Deutsch, der Klick wird abgebrochen. Config `pruefwerkzeug:`.
-Bauen mit `PRISM_JAR=<pfad zum prism-paper-Jar>` (nur zum Übersetzen).
+Bauen mit `PRISM_JAR`, `WORLDGUARD_JAR`, `WORLDEDIT_JAR` (Pfade zu den Plugin-Jars, nur zum Übersetzen) und `LUCKPERMS_JAR`.
 
 ## Täglich (28.10.)
 

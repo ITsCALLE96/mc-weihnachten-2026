@@ -88,7 +88,8 @@ test('Feier nur einmal und nur nach Stufe 4 (serverwahl ruft sie zusätzlich auf
 
 test('Weihnachtsmann: Händlerliste mit allen Kalender-Items, Stollen und 9 Platten; Lichterkrone am teuersten', () => {
   const w = JSON.parse(readFileSync(new URL('./weihnachtsmann.json', import.meta.url)));
-  assert.equal(w.ware.length, 24 + 1 + 9);
+  assert.equal(w.ware.length, 1 + 24 + 1 + 9);
+  assert.deepEqual([w.ware[0].name, w.ware[0].preis, w.ware[0].anzahl], ['Weihnachtsbaum zum Selberschmücken', 24, 1]);
   assert.equal(w.dezemberFaktor, 0.5);
   assert.deepEqual([w.mannequin.x, w.mannequin.y, w.mannequin.z], d.weihnachtsmann.pos.map((v) => +v.toFixed(2)));
   assert.equal(Math.max(...w.ware.map((x) => x.preis)), w.ware.find((x) => x.name.includes('Krone')).preis);

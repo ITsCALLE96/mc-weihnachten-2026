@@ -33,7 +33,7 @@ test('Archiv: eine Weihnachtsinsel TIEF tiefer, leer und Stufen 1–4 per Schalt
   assert.match(w2, /^fill 2 -60 -3 9 9 3 minecraft:air$/m); // alter Treppenturm weg
   assert.ok(!/spruce_stairs/.test(w2));
   const g = d['data/archiv_spawn/function/deko3.mcfunction'];
-  assert.equal((g.match(/^summon glow_item_frame /gm) ?? []).length, 28);
+  assert.equal((g.match(/^summon glow_item_frame /gm) ?? []).length, 29); // mit dem Weihnachtsbaum (05.12.)
   assert.equal((g.match(/^summon armor_stand /gm) ?? []).length, 6);
   assert.match(d['data/archiv_spawn/function/deko.mcfunction'], /^forceload add -62 78 2 98$/m);
 });

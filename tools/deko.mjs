@@ -399,7 +399,25 @@ function display(elemente) {
   };
 }
 
+// Weihnachtsbaum zum Selberschmücken (Pascal 05.12.): bei Größe 1 steht er einen Block unter bis zwei Blöcke über der Modellmitte,
+// also y −8 (Boden) bis 31 (Spitze, knapp 2,5 Blöcke). Die Plätze für den Schmuck stehen in serverwahl BaumRegeln.
+function weihnachtsbaum() {
+  const etage = (von, bis, halb, farbe) => quader([8 - halb, von, 8 - halb], [8 + halb, bis, 8 + halb], farbe);
+  const schnee = (y, halb) => [[-1, -1], [1, 1], [-1, 1], [1, -1]].map(([x, z]) => quader(
+    [8 + x * halb - (x > 0 ? 3 : 0), y, 8 + z * halb - (z > 0 ? 1.5 : 0)], [8 + x * halb + (x < 0 ? 3 : 0), y + 0.6, 8 + z * halb + (z < 0 ? 1.5 : 0)], 'weiss'));
+  return [
+    quader([6, -8, 6], [10, -1, 10], 'braun'),
+    etage(-1, 2, 12, 'gruen_dunkel'), etage(2, 8, 10, 'gruen'),
+    etage(8, 11, 9, 'gruen_dunkel'), etage(11, 16, 7, 'gruen'),
+    etage(16, 19, 6, 'gruen_dunkel'), etage(19, 23, 4.5, 'gruen'),
+    etage(23, 26, 3.5, 'gruen_dunkel'), etage(26, 29, 2, 'gruen'),
+    etage(29, 31, 1, 'gruen_dunkel'),
+    ...schnee(2, 12), ...schnee(11, 9), ...schnee(19, 6),
+  ];
+}
+
 export const DEKO = {
+  weihnachtsbaum: weihnachtsbaum(),
   geschenk_rot: geschenk('rot', 'gold'), geschenk_gruen: geschenk('gruen', 'rot'), geschenk_blau: geschenk('blau', 'silber'),
   geschenk_gold: geschenk('gold', 'rot'), geschenk_lila: geschenk('lila', 'weiss'), geschenk_weiss: geschenk('weiss', 'rot'),
   kugel_rot: kugel('rot', 'gold'), kugel_gold: kugel('gold', 'weiss'), kugel_blau: kugel('blau', 'silber'),

@@ -3,7 +3,7 @@ version: '1.0.0'
 main: de.grahl.serverwahl.Serverwahl
 api-version: '26.3'
 # LuckPerms für /nick und Clan-Tags, prism für das Prüfwerkzeug (ohne sie bleiben die Teile aus)
-softdepend: [LuckPerms, prism]
+softdepend: [LuckPerms, prism, WorldGuard]
 description: Server-Wahl über Kisten im Hub, /hub zurück (Velocity, Kanal BungeeCord)
 commands:
   hub:
@@ -11,8 +11,8 @@ commands:
     aliases: [lobby]
     permission: serverwahl.hub
   serverwahl:
-    description: "serverwahl reload | menue <kategorie> | oeffnen | schliessen | status | feuerwerk test [sek]|stopp|status | termin liste|test <name> [sek]|zuruecksetzen <name> | rabatt an|aus|auto | mission status|stufe <n>|ziel <wunsch> <menge>|weiter|neu-laden|vorbereiten | whitelist | bestenliste | winter [raeumen start schnee|saisonende [--eis]|status|stopp|zuruecksetzen] | neustart [in <min>|abbrechen|test <sek> [discord]] | jukebox weiter|neu|status"
-    usage: "/serverwahl reload | menue <kategorie> | oeffnen | schliessen | status | feuerwerk test [sek]|stopp|status | termin liste|test <name> [sek]|zuruecksetzen <name> | rabatt an|aus|auto | mission status|stufe <n>|ziel <wunsch> <menge>|weiter|neu-laden|vorbereiten | whitelist | bestenliste | winter [raeumen start schnee|saisonende [--eis]|status|stopp|zuruecksetzen] | neustart [in <min>|abbrechen|test <sek> [discord]] | jukebox weiter|neu|status"
+    description: "serverwahl reload | menue <kategorie> | oeffnen | schliessen | status | feuerwerk test [sek]|stopp|status | termin liste|test <name> [sek]|zuruecksetzen <name> | rabatt an|aus|auto | mission status|stufe <n>|ziel <wunsch> <menge>|weiter|neu-laden|vorbereiten | whitelist | bestenliste | winter [raeumen start schnee|saisonende [--eis]|status|stopp|zuruecksetzen] | neustart [in <min>|abbrechen|test <sek> [discord]] | jukebox weiter|neu|status | baum [geben <spieler>]"
+    usage: "/serverwahl reload | menue <kategorie> | oeffnen | schliessen | status | feuerwerk test [sek]|stopp|status | termin liste|test <name> [sek]|zuruecksetzen <name> | rabatt an|aus|auto | mission status|stufe <n>|ziel <wunsch> <menge>|weiter|neu-laden|vorbereiten | whitelist | bestenliste | winter [raeumen start schnee|saisonende [--eis]|status|stopp|zuruecksetzen] | neustart [in <min>|abbrechen|test <sek> [discord]] | jukebox weiter|neu|status | baum [geben <spieler>]"
     permission: serverwahl.admin
   nick:
     description: "Eigenen Nickname setzen: /nick <name> | /nick reset (Moderation: /nick info <name>, /nick reset <spieler>)"

@@ -99,6 +99,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private boolean todeInTab;
     private DiscordWhitelist discordWhitelist;
     private UpdateHinweis updateHinweis;
+    private Weihnachtsbaum baum;
     private Mission mission;
     private SchlafMeldung schlafMeldung;
     private LetzterServer letzterServer;
@@ -378,6 +379,11 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             getServer().getPluginManager().registerEvents(updateHinweis, this);
         }
         updateHinweis.laden(getConfig().getConfigurationSection("update-hinweis"));
+        if (baum == null) {
+            baum = new Weihnachtsbaum(this);
+            getServer().getPluginManager().registerEvents(baum, this);
+        }
+        baum.laden(getConfig().getConfigurationSection("weihnachtsbaum"));
         // Clans in Selbstverwaltung (server/clans-api.md): Endpunkte der Whitelist-API, nur wo die API läuft (Hub).
         // Nur mit LuckPerms: Clans lädt LuckPerms-Klassen, ohne das Plugin bräche laden() sonst mit NoClassDefFoundError ab (01.11., Räum-Test)
         boolean mitLuckPerms = getServer().getPluginManager().getPlugin("LuckPerms") != null;
@@ -516,6 +522,10 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             return true;
         }
         if (command.getName().equals("serverwahl")) {
+            if (args.length >= 1 && args[0].equals("baum")) {
+                sender.sendMessage(Component.text(baum.befehl(args), NamedTextColor.GOLD));
+                return true;
+            }
             if (args.length >= 1 && args[0].equals("jukebox")) {
                 sender.sendMessage(Component.text(inselhaendler.befehl(args), NamedTextColor.GOLD));
                 return true;

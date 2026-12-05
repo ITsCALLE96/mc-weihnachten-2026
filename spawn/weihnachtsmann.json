@@ -22,6 +22,7 @@
   "waehrung": "minecraft:emerald",
   "dezemberFaktor": 0.5,
   "ware": [
+    {"name": "Weihnachtsbaum zum Selberschmücken", "item": "minecraft:paper[minecraft:item_model=\"weihnachten:weihnachtsbaum\",minecraft:item_name={text:\"Weihnachtsbaum zum Selberschmücken\"},minecraft:lore=[{text:\"Rechtsklick auf den Boden. Braucht 3×3 Platz.\",italic:false,color:\"gray\"},{text:\"Nadelt nicht. Versprochen.\",italic:false,color:\"gray\"},{text:\"Vom Weihnachtsmann · Winter 2026\",italic:false,color:\"aqua\"}]]", "anzahl": 1, "preis": 24},
     {
       "name": "Lebkuchen",
       "item": "minecraft:cookie[minecraft:item_model=\"weihnachten:lebkuchen\",minecraft:item_name={translate:\"item.weihnachten.lebkuchen\",fallback:\"Gingerbread\"},minecraft:lore=[{text:\"Vom Weihnachtsmann · Winter 2026\",italic:false,color:\"aqua\"}],minecraft:food={nutrition:5,saturation:6.0f}]",

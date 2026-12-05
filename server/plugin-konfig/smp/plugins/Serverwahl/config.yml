@@ -329,3 +329,9 @@ update-hinweis:
     - "<gold>❄ Update auf dem Server!</gold> <white>Statistik-Seite, Schlafen (33 %), Elytra-Zone, neue Event-Anzeige, Termine: alles im Update-Beitrag im Discord. Fehler und Fragen bitte dort ins Forum."
     - "<click:open_url:'https://discord.com/channels/899675876298469457/1578378469983912056'><hover:show_text:'Öffnet Discord'><yellow><bold>» Zum Beitrag im Discord: updates-und-learnings «</bold></yellow></hover></click>"
     - "<gray>New update: please check the update post on our Discord."
+
+# Weihnachtsbaum zum Selberschmücken (Pascal 05.12.): Item vom Weihnachtsmann (spawn/weihnachtsmann.json). Nur SMP.
+# /serverwahl baum geben <spieler> gibt Baum und Testdeko. Merker: plugins/Serverwahl/baeume.yml
+weihnachtsbaum:
+  aktiv: true
+  max-je-spieler: 3

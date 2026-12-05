@@ -541,6 +541,8 @@ export function haendler(wm, jukebox) {
     const NAME = { 1: 'Lebkuchen', 12: 'Lichterkette', 18: 'Weihnachtsmütze' };
     liste.push({ name: NAME[i + 1] ?? (w.item.match(/item_name=\{text:"([^"]+)"/) ?? [, w.item])[1], ...w, anzahl: anzahl ?? 1, preis });
   });
+  // Weihnachtsbaum zum Selberschmücken (Pascal 05.12.), vorne in der Liste; Texte wie in serverwahl Weihnachtsbaum.baumItem()
+  liste.unshift({ name: 'Weihnachtsbaum zum Selberschmücken', item: 'minecraft:paper[minecraft:item_model="weihnachten:weihnachtsbaum",minecraft:item_name={text:"Weihnachtsbaum zum Selberschmücken"},minecraft:lore=[{text:"Rechtsklick auf den Boden. Braucht 3×3 Platz.",italic:false,color:"gray"},{text:"Nadelt nicht. Versprochen.",italic:false,color:"gray"},{text:"Vom Weihnachtsmann · Winter 2026",italic:false,color:"aqua"}]]', anzahl: 1, preis: 24 });
   liste.push({ name: 'Christstollen', ...ware(k.zugabeItems.stollen.item + ' 1'), anzahl: 4, preis: 8 });
   for (const id of ['jingle_bells', 'we_wish', 'deck_the_halls', 'stille_nacht', 'zuckerfee', 'midnight_clear', 'holy_night', 'adeste', 'tannenbaum'])
     liste.push({ name: `Weihnachtsplatte (${id})`, item: `minecraft:music_disc_13[minecraft:jukebox_playable="weihnachten:platte_${id}",minecraft:item_model="weihnachten:platte_${id}",minecraft:item_name="Weihnachtsplatte",minecraft:lore=[{text:"Vom Weihnachtsmann · Winter 2026",italic:false,color:"aqua"}]]`, anzahl: 1, preis: 6 });
