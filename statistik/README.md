@@ -4,6 +4,8 @@ Zweck: liest Paper-Logs, Spielerstatistiken und `usercache.json` eines Minecraft
 `/api/daten`, `/api/live` (SSE), `/api/kopf/<uuid>.png` sowie die Seite aus `web/`. Node 24, keine npm-Abhängigkeiten.
 Vertrag zwischen Dienst und Seite: [`DATENFORMAT.md`](DATENFORMAT.md). Ausgeblendete Spieler verlassen den Dienst nie.
 
+Sortieren und Filtern passiert nur im Browser (`web/sortieren.js`): Spaltenkopf oder Leiste anklicken; die Auswahl steht in der Adresse hinter dem Hash (`#/listen?sort=zahl&r=auf&sp=name`).
+
 ## Befehle
 
 ```sh

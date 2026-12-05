@@ -1,6 +1,8 @@
-// Statistikseite – eine Seite, Ansichten per Hash:
+// Statistikseite – eine Seite, Ansichten per Hash (dahinter ?sort=…&r=auf|ab&q=…&kat=…&sp=… für Sortierung und Filter):
 // #/, #/ehrungen, #/listen[/<titel-id>], #/listen/wert/<schluessel>, #/spieler, #/spieler/<name>[/vs/<name>], #/tagebuch[/<datum>]
 // Daten: GET /api/daten (Vertrag: ../DATENFORMAT.md), jede Minute neu geladen. GET /api/ich gibt es nur hinter der Anmeldung.
+
+import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } from './sortieren.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -11,8 +13,62 @@ let ansicht = 'season';
 try { if (localStorage.getItem('mc-statistik-ansicht') === 'allzeit') ansicht = 'allzeit'; } catch { /* ohne Speicher */ }
 let online = new Set();
 let ereignisse = [];
-const profilZustand = { kategorie: 'alle', suche: '', alle: false, offen: null, wer: 'alle' };
-const listenZustand = { kategorie: 'alle', suche: '', alle: false };
+const profilZustand = { kategorie: 'alle', suche: '', alle: false, offen: null, wer: 'alle', sort: 'kategorie', r: 'auf' };
+const listenZustand = { kategorie: 'alle', suche: '', alle: false, sort: 'beteiligung', r: 'ab', sp: '' };
+const rangZustand = { r: 'ab', sp: '' };
+const spielerZustand = { sort: 'custom:play_time', r: 'ab', sp: '' };
+
+// Auswahl ⇄ Adresse: Name in der Adresse, Feld im Zustand, Vorgabe
+const FELDER = {
+  listen: [['sort', 'sort', 'beteiligung'], ['r', 'r', 'ab'], ['q', 'suche', ''], ['kat', 'kategorie', 'alle'], ['sp', 'sp', '']],
+  rang: [['r', 'r', 'ab'], ['sp', 'sp', '']],
+  spieler: [['sort', 'sort', 'custom:play_time'], ['r', 'r', 'ab'], ['sp', 'sp', '']],
+  profil: [['sort', 'sort', 'kategorie'], ['r', 'r', 'auf'], ['q', 'suche', ''], ['kat', 'kategorie', 'alle']],
+};
+function ausAdresse(zustand, felder, p) {
+  for (const [name, feld, vorgabe] of felder) zustand[feld] = p.get(name) ?? vorgabe;
+  if (zustand.r !== 'auf') zustand.r = 'ab';
+}
+// ohne neuen Verlaufseintrag und ohne hashchange: nur die Adresse passt sich an
+function inAdresse(zustand, felder) {
+  const pfad = (location.hash || '#/').split('?')[0];
+  const werte = Object.fromEntries(felder.map(([name, feld]) => [name, zustand[feld]]));
+  const neu = baueHash(pfad, werte, Object.fromEntries(felder.map(([name, , v]) => [name, v])));
+  history.replaceState(null, '', neu);
+}
+let listenAdresse = '#/listen'; // „← Alle Listen“ führt zur zuletzt gewählten Auswahl zurück
+
+const kopfzelle = (zustand, spalte, text, vorgabe, klasse = '') => {
+  const an = zustand.sort === spalte;
+  return `<th scope="col"${klasse ? ` class="${klasse}"` : ''} aria-sort="${an ? (zustand.r === 'ab' ? 'descending' : 'ascending') : 'none'}">
+    <button type="button" class="sortknopf" data-sort="${spalte}" data-vorgabe="${vorgabe}">${esc(text)}<span aria-hidden="true">${an ? (zustand.r === 'ab' ? '▼' : '▲') : '↕'}</span></button></th>`;
+};
+function verdrahteKoepfe(el, zustand, neu) {
+  for (const b of el.querySelectorAll('[data-sort]')) {
+    b.addEventListener('click', () => {
+      Object.assign(zustand, naechste(zustand, b.dataset.sort, b.dataset.vorgabe));
+      neu();
+      document.querySelector(`[data-sort="${CSS.escape(b.dataset.sort)}"]`)?.focus({ preventScroll: true });
+    });
+  }
+}
+const richtungText = (zustand, alsText) => (alsText ? (zustand.r === 'auf' ? 'A bis Z ↑' : 'Z bis A ↓') : (zustand.r === 'ab' ? 'Höchste zuerst ↓' : 'Niedrigste zuerst ↑'));
+
+// Leiste über einer Liste: Sortierung (optional), Richtung, Spielersuche
+function sortleiste(zustand, auswahl, platzhalter = 'Spieler suchen') {
+  const wahl = auswahl ? `<label>Sortieren nach <select data-sortwahl>${auswahl}</select></label>` : '';
+  return `<div class="sortleiste">${wahl}<button type="button" class="chip" data-richtung></button>
+    <input class="suche" type="search" placeholder="${platzhalter}" aria-label="${platzhalter}" value="${esc(zustand.sp)}" data-spielersuche></div>`;
+}
+function verdrahteLeiste(el, zustand, neu, alsText = () => false) {
+  const knopf = el.querySelector('[data-richtung]');
+  const wahl = el.querySelector('[data-sortwahl]');
+  const beschrifte = () => { knopf.textContent = richtungText(zustand, alsText()); if (wahl) wahl.value = zustand.sort; };
+  knopf.addEventListener('click', () => { zustand.r = zustand.r === 'ab' ? 'auf' : 'ab'; neu(); });
+  wahl?.addEventListener('change', () => { zustand.sort = wahl.value; zustand.r = wahl.selectedOptions[0].dataset.vorgabe; neu(); });
+  el.querySelector('[data-spielersuche]').addEventListener('input', (ev) => { zustand.sp = ev.target.value; zustand.alle = false; neu(); });
+  return beschrifte;
+}
 let ich = null; // { uuid } der angemeldeten Person
 const main = document.getElementById('inhalt');
 
@@ -325,8 +381,8 @@ function rangliste(wertVon) {
   return liste.map((r) => ({ ...r, platz: 1 + liste.filter((x) => x.wert > r.wert).length }));
 }
 
-function balken(liste, einheit, hervor) {
-  const max = Math.max(1, ...liste.map((r) => r.wert));
+function balken(liste, einheit, hervor, groesster = 0) {
+  const max = Math.max(1, groesster, ...liste.map((r) => r.wert));
   return `<ol class="balken">${liste.map((r) => `<li${r.sp.uuid === hervor ? ' class="ich"' : ''}><a href="${profilLink(r.sp.name)}">
     <span class="platz">${r.platz}</span>${kopf(r.sp.uuid, 24)}<span class="name">${esc(r.sp.name)}</span>
     <span class="strich"><span class="f-${farbeVon(r.sp.uuid)}" style="width:${(r.wert / max) * 100}%"></span></span>
@@ -371,54 +427,84 @@ function ansichtListen() {
   main.innerHTML = `
     <section class="band band-dunkel">
       <div class="band-innen">
-        <div class="titel-zeile"><h1 class="titel">Alle Listen</h1><p>Jeder Wert, den Minecraft mitzählt, als eigene Rangliste.</p></div>
+        <div class="titel-zeile"><h1 class="titel">Alle Listen</h1><p>Jeder Wert, den Minecraft mitzählt, als eigene Rangliste. Spaltenkopf anklicken zum Sortieren.</p></div>
         ${umschalter()}
         <ul class="titelchips">${daten.bestenlisten.map((l, i) => `<li><a class="f-${farbeNr(i)}" href="#/listen/${l.id}">${esc(l.titel)}</a></li>`).join('')}</ul>
         <div class="werte-werkzeuge" data-werkzeuge>${chips(alleSchluessel(), listenZustand)}</div>
+        <div data-leiste>${sortleiste(listenZustand, [['beteiligung', 'Meiste Mitspieler', 'ab'], ['name', 'Name des Werts', 'auf'], ['vorne', 'Wer vorne ist', 'auf'], ['zahl', 'Zahl', 'ab']]
+    .map(([w, n, v]) => `<option value="${w}" data-vorgabe="${v}">${n}</option>`).join(''), 'Wer vorne ist: Name suchen')}</div>
         <div data-werte></div>
       </div>
     </section>`;
-  verdrahte(main.querySelector('[data-werkzeuge]'), listenZustand, zeigeAlleListen);
-  zeigeAlleListen();
+  const neu = () => { beschrifte(); zeigeAlleListen(); };
+  const beschrifte = verdrahteLeiste(main.querySelector('[data-leiste]'), listenZustand, neu, () => ['name', 'vorne'].includes(listenZustand.sort));
+  verdrahte(main.querySelector('[data-werkzeuge]'), listenZustand, neu);
+  neu();
 }
 
 function zeigeAlleListen() {
+  inAdresse(listenZustand, FELDER.listen);
+  listenAdresse = location.hash;
   const el = main.querySelector('[data-werte]');
-  const reihen = alleSchluessel().filter((k) => passt(k, listenZustand))
+  const z = listenZustand;
+  const alle = alleSchluessel().filter((k) => passt(k, z))
     .map((k) => ({ k, liste: rangliste((s) => s.werte[k] ?? 0) }))
-    .sort((a, b) => b.liste.length - a.liste.length || wertName(a.k).localeCompare(wertName(b.k), 'de'));
+    .filter((r) => passtName(r.liste[0].sp.name, z.sp));
+  const wertVon = {
+    beteiligung: (r) => r.liste.length, name: (r) => wertName(r.k), vorne: (r) => r.liste[0].sp.name,
+    zahl: (r) => vergleichswert(daten.einheiten[r.k], r.liste[0].wert),
+  }[z.sort] ?? ((r) => r.liste.length);
+  const reihen = sortiere(alle, wertVon, z.r, (r) => wertName(r.k));
   if (!reihen.length) { el.innerHTML = '<p class="leer">Dazu gibt es keine Werte.</p>'; return; }
-  const sichtbar = listenZustand.alle ? reihen : reihen.slice(0, ZEILEN_ANFANG);
+  const sichtbar = z.alle ? reihen : reihen.slice(0, ZEILEN_ANFANG);
   el.innerHTML = `
     <div class="tabelle-huelle"><table>
-      <thead><tr><th scope="col">Wert</th><th scope="col">Vorne</th><th scope="col" class="zahl">Zahl</th></tr></thead>
+      <thead><tr>${kopfzelle(z, 'name', 'Wert', 'auf')}${kopfzelle(z, 'vorne', 'Vorne', 'auf')}${kopfzelle(z, 'zahl', 'Zahl', 'ab', 'zahl')}</tr></thead>
       <tbody>${sichtbar.map(({ k, liste }) => `<tr>
         <td><a href="#/listen/wert/${encodeURIComponent(k)}">${esc(wertName(k))}</a><span class="kat">${esc(katName(k))}</span></td>
         <td>${esc(liste[0].sp.name)}</td><td class="zahl">${esc(fmt.wert(daten.einheiten[k], liste[0].wert))}</td></tr>`).join('')}</tbody>
     </table></div>
     ${reihen.length > sichtbar.length ? `<p class="mehr"><button class="knopf hell" type="button" data-alle>Alle ${reihen.length} zeigen</button></p>` : ''}`;
-  el.querySelector('[data-alle]')?.addEventListener('click', () => { listenZustand.alle = true; zeigeAlleListen(); });
+  verdrahteKoepfe(el, z, () => { main.querySelector('[data-sortwahl]').value = z.sort; main.querySelector('[data-richtung]').textContent = richtungText(z, ['name', 'vorne'].includes(z.sort)); zeigeAlleListen(); });
+  el.querySelector('[data-alle]')?.addEventListener('click', () => { z.alle = true; zeigeAlleListen(); });
 }
 
-function zeigeRangseite({ titel, unter, spruch, zaehlt, marke = '', inhalt }) {
+function zeigeRangseite({ titel, unter, spruch, zaehlt, marke = '' }) {
   setzeTitel(titel);
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
-    <a class="zurueck hell" href="#/listen">← Alle Listen</a>
+    <a class="zurueck hell" href="${esc(listenAdresse)}">← Alle Listen</a>
     <div class="titel-zeile"><h1 class="titel">${esc(titel)}</h1><p>${esc(unter)}</p></div>
-    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${zaehlt ? `<p class="zaehlt"><b>So wird gezählt:</b> ${esc(zaehlt)}</p>` : ''}${marke}${inhalt}</div></section>`;
+    ${spruch ? `<p class="lead rangspruch">${esc(spruch)}</p>` : ''}${zaehlt ? `<p class="zaehlt"><b>So wird gezählt:</b> ${esc(zaehlt)}</p>` : ''}${marke}
+    <div data-leiste>${sortleiste(rangZustand)}</div><div data-rang></div></div></section>`;
+}
+
+// Rangliste in gewählter Richtung und nach Namen gefiltert; die Platznummer bleibt die echte
+function zeigeRang(liste, einheit) {
+  const neu = () => {
+    beschrifte();
+    inAdresse(rangZustand, FELDER.rang);
+    const reihen = liste.filter((r) => passtName(r.sp.name, rangZustand.sp));
+    if (rangZustand.r === 'auf') reihen.reverse();
+    // Balkenlänge immer an der ganzen Liste gemessen, auch wenn nur ein Name übrig ist
+    main.querySelector('[data-rang]').innerHTML = reihen.length ? balken(reihen, einheit, ich?.uuid, Math.max(...liste.map((r) => r.wert))) : '<p class="leer">Kein Name passt.</p>';
+  };
+  const beschrifte = verdrahteLeiste(main.querySelector('[data-leiste]'), rangZustand, neu);
+  neu();
 }
 
 function ansichtTitelliste(id) {
   const l = daten.bestenlisten.find((x) => x.id === id);
   if (!l) { ansichtListen(); return; }
   const liste = l.eintraege.map((e, i) => ({ sp: spielerVon(e.uuid), wert: e.wert, platz: i + 1 })).filter((r) => r.sp);
-  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, marke: abzeichenZeile(l), inhalt: balken(liste, l.einheit, ich?.uuid) });
+  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, marke: abzeichenZeile(l) });
+  zeigeRang(liste, l.einheit);
 }
 
 function ansichtWertliste(k) {
   const liste = k.includes(':') ? rangliste((s) => s.werte[k] ?? 0) : [];
   if (!liste.length) { ansichtListen(); return; }
-  zeigeRangseite({ titel: wertName(k), unter: `${katName(k)} · ${zeitraumText()}`, inhalt: balken(liste, daten.einheiten[k], ich?.uuid) });
+  zeigeRangseite({ titel: wertName(k), unter: `${katName(k)} · ${zeitraumText()}` });
+  zeigeRang(liste, daten.einheiten[k]);
 }
 
 function tagesSaeulen(tage, uuid) {
@@ -492,20 +578,54 @@ function zeigeFakt() {
 // ---------- Spielerliste ----------
 
 function ansichtSpieler() {
-  const liste = [...daten.spieler].sort((a, b) => (b.werte['custom:play_time'] ?? 0) - (a.werte['custom:play_time'] ?? 0));
+  const optionen = (liste) => liste.map(([w, n, v = 'ab']) => `<option value="${esc(w)}" data-vorgabe="${v}">${esc(n)}</option>`).join('');
+  const schluessel = alleSchluessel().sort((a, b) => wertName(a).localeCompare(wertName(b), 'de'));
+  const auswahl = optionen([['custom:play_time', 'Spielzeit'], ['name', 'Name', 'auf'], ['zuletzt', 'Zuletzt online'], ...PROFILZAHLEN.filter((p) => p.id !== 'spielzeit').map((p) => [p.id, p.name])])
+    + Object.entries(daten.kategorien).map(([kat, name]) => {
+      const teil = schluessel.filter((k) => k.startsWith(`${kat}:`) && k !== 'custom:play_time');
+      return teil.length ? `<optgroup label="${esc(name)}">${optionen(teil.map((k) => [k, wertName(k)]))}</optgroup>` : '';
+    }).join('');
   main.innerHTML = `
     <section class="band band-dunkel">
       <div class="band-innen">
-        <div class="titel-zeile"><h1 class="titel">Spieler</h1><p>${liste.length} Spieler, sortiert nach Spielzeit · ${esc(zeitraumText())}.</p></div>
+        <div class="titel-zeile"><h1 class="titel">Spieler</h1><p>${daten.spieler.length} Spieler · ${esc(zeitraumText())}. Nach jedem Wert sortierbar.</p></div>
         ${umschalter()}
-        <ul class="spielerraster">${liste.map((sp) => `
-          <li><a href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
-            <span><b>${esc(sp.name)}</b>
-            <small><span class="punkt${online.has(sp.uuid) ? ' an' : ''}"></span>${online.has(sp.uuid) ? 'online' : esc(fmt.zeit(sp.werte['custom:play_time'] ?? 0))}</small></span>
-          </a></li>`).join('')}
-        </ul>
+        <div data-leiste>${sortleiste(spielerZustand, auswahl)}</div>
+        <div data-raster></div>
       </div>
     </section>`;
+  // unbekannter Wert aus einem alten Link: zurück zur Spielzeit
+  if (![...main.querySelectorAll('[data-sortwahl] option')].some((o) => o.value === spielerZustand.sort)) spielerZustand.sort = 'custom:play_time';
+  const neu = () => { beschrifte(); zeigeSpielerraster(); };
+  const beschrifte = verdrahteLeiste(main.querySelector('[data-leiste]'), spielerZustand, neu, () => spielerZustand.sort === 'name');
+  neu();
+}
+
+function zeigeSpielerraster() {
+  inAdresse(spielerZustand, FELDER.spieler);
+  const z = spielerZustand;
+  const profil = PROFILZAHLEN.find((p) => p.id === z.sort);
+  let wertVon;
+  let zeige;
+  if (z.sort === 'name') {
+    wertVon = (sp) => sp.name;
+    zeige = (sp) => fmt.zeit(sp.werte['custom:play_time'] ?? 0);
+  } else if (z.sort === 'zuletzt') {
+    wertVon = (sp) => (online.has(sp.uuid) ? Number.MAX_SAFE_INTEGER : sp.zuletzt ? Date.parse(sp.zuletzt) : null);
+    zeige = (sp) => (online.has(sp.uuid) ? 'online' : fmt.vor(sp.zuletzt));
+  } else if (profil) {
+    wertVon = (sp) => profil.wert(sp.werte);
+    zeige = (sp) => `${profil.zeige(profil.wert(sp.werte))}${z.sort === 'spielzeit' ? '' : ` · ${profil.name}`}`;
+  } else {
+    wertVon = (sp) => sp.werte[z.sort] ?? 0;
+    zeige = (sp) => fmt.wert(daten.einheiten[z.sort], sp.werte[z.sort] ?? 0);
+  }
+  const liste = sortiere(daten.spieler.filter((sp) => passtName(sp.name, z.sp)), wertVon, z.r, (sp) => sp.name);
+  main.querySelector('[data-raster]').innerHTML = liste.length ? `<ul class="spielerraster">${liste.map((sp) => `
+    <li><a href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
+      <span><b>${esc(sp.name)}</b>
+      <small><span class="punkt${online.has(sp.uuid) ? ' an' : ''}"></span>${esc(zeige(sp))}</small></span>
+    </a></li>`).join('')}</ul>` : '<p class="leer">Kein Name passt.</p>';
 }
 
 // ---------- Profil ----------
@@ -620,13 +740,21 @@ function tabelle(el, reihen, kopfzeile, zeileHtml, nochmal) {
   el.querySelector('[data-alle]')?.addEventListener('click', () => { profilZustand.alle = true; nochmal(); });
 }
 
-const sortiert = (schluessel) => schluessel.filter((k) => passt(k, profilZustand))
-  .sort((a, b) => katName(a).localeCompare(katName(b), 'de') || wertName(a).localeCompare(wertName(b), 'de'));
+// ohne Spaltenwahl: nach Kategorie, dann Name; sonst nach der gewählten Spalte
+function sortiert(schluessel, spalten) {
+  const gefiltert = schluessel.filter((k) => passt(k, profilZustand))
+    .sort((a, b) => katName(a).localeCompare(katName(b), 'de') || wertName(a).localeCompare(wertName(b), 'de'));
+  const wertVon = profilZustand.sort === 'name' ? wertName : spalten[profilZustand.sort];
+  return wertVon ? sortiere(gefiltert, wertVon, profilZustand.r, wertName) : gefiltert;
+}
 
 function zeigeWerte(sp, schluessel) {
   const el = main.querySelector('[data-werte]');
-  tabelle(el, sortiert(schluessel),
-    '<th scope="col">Wert</th><th scope="col" class="zahl">Zahl</th><th scope="col" class="zahl">Platz</th>',
+  inAdresse(profilZustand, FELDER.profil);
+  const zahlVon = (k) => vergleichswert(daten.einheiten[k], sp.werte[k] ?? 0);
+  const platzVon = (k) => rangliste((s) => s.werte[k] ?? 0).find((r) => r.sp === sp)?.platz;
+  tabelle(el, sortiert(schluessel, { zahl: zahlVon, platz: platzVon }),
+    kopfzelle(profilZustand, 'name', 'Wert', 'auf') + kopfzelle(profilZustand, 'zahl', 'Zahl', 'ab', 'zahl') + kopfzelle(profilZustand, 'platz', 'Platz', 'auf', 'zahl'),
     (k) => {
       const liste = rangliste((s) => s.werte[k] ?? 0);
       const p = liste.find((r) => r.sp === sp)?.platz;
@@ -637,6 +765,7 @@ function zeigeWerte(sp, schluessel) {
         ${offen ? `<tr class="aufgeklappt"><td colspan="3">${balken(liste, daten.einheiten[k], sp.uuid)}</td></tr>` : ''}`;
     },
     () => zeigeWerte(sp, schluessel));
+  verdrahteKoepfe(el, profilZustand, () => zeigeWerte(sp, schluessel));
   for (const b of el.querySelectorAll('[data-offen]')) {
     b.addEventListener('click', () => {
       profilZustand.offen = profilZustand.offen === b.dataset.offen ? null : b.dataset.offen;
@@ -659,10 +788,13 @@ function zeigeVergleich(a, b, schluessel) {
   }
   const basis = profilZustand.wer === 'a' ? vorneA : profilZustand.wer === 'b' ? vorneB : schluessel;
   const zelle = (s, gegen, k) => `<td class="zahl${wert(s, k) > wert(gegen, k) ? ' rang-1' : ''}">${esc(fmt.wert(daten.einheiten[k], wert(s, k)))}</td>`;
-  tabelle(el, sortiert(basis),
-    `<th scope="col">Wert</th><th scope="col" class="zahl">${esc(a.name)}</th><th scope="col" class="zahl">${esc(b.name)}</th>`,
+  inAdresse(profilZustand, FELDER.profil);
+  const von = (s) => (k) => vergleichswert(daten.einheiten[k], wert(s, k));
+  tabelle(el, sortiert(basis, { a: von(a), b: von(b) }),
+    kopfzelle(profilZustand, 'name', 'Wert', 'auf') + kopfzelle(profilZustand, 'a', a.name, 'ab', 'zahl') + kopfzelle(profilZustand, 'b', b.name, 'ab', 'zahl'),
     (k) => `<tr><td><a href="#/listen/wert/${encodeURIComponent(k)}">${esc(wertName(k))}</a><span class="kat">${esc(katName(k))}</span></td>${zelle(a, b, k)}${zelle(b, a, k)}</tr>`,
     () => zeigeVergleich(a, b, schluessel));
+  verdrahteKoepfe(el, profilZustand, () => zeigeVergleich(a, b, schluessel));
 }
 
 // ---------- Tagebuch ----------
@@ -808,7 +940,10 @@ async function ansichtBesucher() {
 
 function zeichne({ fokus = false } = {}) {
   if (!daten) return;
-  const [bereich, a, b, c] = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent);
+  const { teile: [bereich, a, b, c], p } = liesHash(location.hash);
+  if (bereich === 'spieler') ausAdresse(a ? profilZustand : spielerZustand, a ? FELDER.profil : FELDER.spieler, p);
+  else if (bereich === 'listen') ausAdresse(a ? rangZustand : listenZustand, a ? FELDER.rang : FELDER.listen, p);
+  if (bereich === 'listen' && !a) listenAdresse = location.hash;
   setzeTitel('');
   if (bereich === 'spieler' && a) { markiereNavi('spieler'); ansichtProfil(a, b === 'vs' ? c : undefined); }
   else if (bereich === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
