@@ -6,6 +6,8 @@ Vertrag zwischen Dienst und Seite: [`DATENFORMAT.md`](DATENFORMAT.md). Ausgeblen
 
 Sortieren und Filtern passiert nur im Browser (`web/sortieren.js`): Spaltenkopf oder Leiste anklicken; die Auswahl steht in der Adresse hinter dem Hash (`#/listen?sort=zahl&r=auf&sp=name`).
 
+„Diamanten erhalten“ (`web/abgeleitet.js`) rechnet die Seite selbst: aufgesammelt minus selbst weggeworfen. Der Titel Diamantenjäger, Hub und Discord zählen weiter die abgebauten Erzblöcke.
+
 ## Befehle
 
 ```sh

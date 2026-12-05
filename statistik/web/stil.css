@@ -370,7 +370,7 @@ p { margin: 0; }
 .sprueche li { padding: 16px 18px 18px; color: var(--tinte); box-shadow: var(--kante); font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
 .sprueche small { display: block; margin-bottom: 6px; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; font-weight: 400; color: var(--tinte-weich); }
 
-.profilzahlen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); }
+.profilzahlen { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
 .profilzahlen .zahlblock { min-height: 120px; gap: 12px; }
 .profilzahlen .zahlblock b { font-size: clamp(1.375rem, 2.6vw, 2rem); }
 .profilzahlen em { font-style: normal; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; }

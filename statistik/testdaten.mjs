@@ -131,6 +131,10 @@ function statistiken(p, stunden, tode, todeUrsachen, rnd) {
   if (p.typ === 'entdecker') broken.elytra = 1;
   const picked = { cobblestone: r(180 * f.mine * h), dirt: r(90 * h), rotten_flesh: r(14 * f.kampf * h), bone: r(6 * f.kampf * h), arrow: r(5 * f.kampf * h), cod: r(6 * f.angel * h) };
   const dropped = { cobblestone: r(40 * h), rotten_flesh: r(10 * f.kampf * h), dirt: r(15 * h) };
+  // Edelsteine dazu: Glück gibt mehr als ein Diamant je Erz, ein paar werden weitergereicht
+  const erze = (mined.diamond_ore ?? 0) + (mined.deepslate_diamond_ore ?? 0);
+  picked.diamond = Math.round(erze * 2.2);
+  dropped.diamond = Math.round(erze * 0.1);
   const killed = {
     zombie: r(14 * f.kampf * h), skeleton: r(8 * f.kampf * h), creeper: r(5 * f.kampf * h), spider: r(6 * f.kampf * h),
     enderman: r(1.5 * f.kampf * h), pig: r(2 * f.farm * h), cow: r(2 * f.farm * h), chicken: r(2 * f.farm * h), sheep: r(1.5 * f.farm * h),

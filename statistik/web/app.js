@@ -3,6 +3,7 @@
 // Daten: GET /api/daten (Vertrag: ../DATENFORMAT.md), jede Minute neu geladen. GET /api/ich gibt es nur hinter der Anmeldung.
 
 import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } from './sortieren.js';
+import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -156,7 +157,8 @@ const PROFILZAHLEN = [
     wert: (w) => Object.entries(w).reduce((s, [k, v]) => (k.startsWith('custom:') && k.endsWith('_one_cm') && k !== 'custom:fall_one_cm' ? s + v : s), 0) },
   { id: 'abgebaut', name: 'Blöcke abgebaut', farbe: 'kupfer', wert: (w) => summe(w, 'mined:'), zeige: fmt.anzahl },
   { id: 'mobs', name: 'Mobs erledigt', farbe: 'smaragd', wert: (w) => w['custom:mob_kills'] ?? 0, zeige: fmt.anzahl },
-  { id: 'diamanten', name: 'Diamanten', farbe: 'amethyst', wert: (w) => (w['mined:diamond_ore'] ?? 0) + (w['mined:deepslate_diamond_ore'] ?? 0), zeige: fmt.anzahl },
+  { id: 'diamanten', name: 'Diamanterze', farbe: 'amethyst', wert: (w) => (w['mined:diamond_ore'] ?? 0) + (w['mined:deepslate_diamond_ore'] ?? 0), zeige: fmt.anzahl },
+  { id: 'erhalten', name: 'Diamanten erhalten', farbe: 'diamant', wert: erhalteneDiamanten, zeige: fmt.anzahl },
 ];
 
 function rang(spieler, wertVon, uuid) {
@@ -469,6 +471,9 @@ function zeigeAlleListen() {
   el.querySelector('[data-alle]')?.addEventListener('click', () => { z.alle = true; zeigeAlleListen(); });
 }
 
+const ERHALTEN_ZAEHLT = 'Aufgesammelt minus selbst weggeworfen. Glück zählt mit. Geschenktes und nach dem Tod wieder Eingesammeltes auch – direkt aus der Kiste Genommenes nicht.';
+const querverweis = `<p class="zaehlt">Wie viele Edelsteine dabei raussprangen, steht unter <a href="#/listen/wert/${encodeURIComponent(ERHALTEN)}">Diamanten erhalten →</a></p>`;
+
 function zeigeRangseite({ titel, unter, spruch, zaehlt, marke = '' }) {
   setzeTitel(titel);
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
@@ -496,14 +501,14 @@ function ansichtTitelliste(id) {
   const l = daten.bestenlisten.find((x) => x.id === id);
   if (!l) { ansichtListen(); return; }
   const liste = l.eintraege.map((e, i) => ({ sp: spielerVon(e.uuid), wert: e.wert, platz: i + 1 })).filter((r) => r.sp);
-  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, marke: abzeichenZeile(l) });
+  zeigeRangseite({ titel: l.titel, unter: l.unter, spruch: l.spruch, zaehlt: l.zaehlt, marke: abzeichenZeile(l) + (l.id === 'diamantenbank' ? querverweis : '') });
   zeigeRang(liste, l.einheit);
 }
 
 function ansichtWertliste(k) {
   const liste = k.includes(':') ? rangliste((s) => s.werte[k] ?? 0) : [];
   if (!liste.length) { ansichtListen(); return; }
-  zeigeRangseite({ titel: wertName(k), unter: `${katName(k)} · ${zeitraumText()}` });
+  zeigeRangseite({ titel: wertName(k), unter: `${katName(k)} · ${zeitraumText()}`, zaehlt: k === ERHALTEN ? ERHALTEN_ZAEHLT : undefined });
   zeigeRang(liste, daten.einheiten[k]);
 }
 
@@ -964,7 +969,7 @@ async function laden() {
   const antwort = await fetch(`/api/daten?ansicht=${ansicht}`, { cache: 'no-store' });
   if (antwort.status === 401) { location.reload(); throw new Error('nicht angemeldet'); }
   if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
-  daten = await antwort.json();
+  daten = ergaenze(await antwort.json());
   online = new Set(daten.server.online);
   ereignisse = daten.ereignisse;
 }
