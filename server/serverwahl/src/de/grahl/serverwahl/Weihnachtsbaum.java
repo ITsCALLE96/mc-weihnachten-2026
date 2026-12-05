@@ -27,6 +27,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -44,6 +45,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
@@ -66,6 +68,8 @@ final class Weihnachtsbaum implements Listener {
 
     private static final String NS = "weihnachten";
     private static final String BAUM = "weihnachtsbaum";
+    /** bei jeder Änderung am Aussehen hochzählen: schon aufgestellte Bäume werden dann beim Laden neu angezeigt */
+    private static final int OPTIK = 2;
 
     private static final class Fenster implements InventoryHolder {
         private final UUID baum;
@@ -88,6 +92,7 @@ final class Weihnachtsbaum implements Listener {
     private final NamespacedKey besitzerKey;
     private final NamespacedKey nameKey;
     private final NamespacedKey teilKey;
+    private final NamespacedKey optikKey;
     private final Map<UUID, Eintrag> baeume = new HashMap<>();
     private final Map<UUID, Fenster> offen = new HashMap<>();
     private final Map<UUID, Long> zuletzt = new HashMap<>();
@@ -99,6 +104,7 @@ final class Weihnachtsbaum implements Listener {
         this.besitzerKey = new NamespacedKey(plugin, "baum_besitzer");
         this.nameKey = new NamespacedKey(plugin, "baum_name");
         this.teilKey = new NamespacedKey(plugin, "baum_teil");
+        this.optikKey = new NamespacedKey(plugin, "baum_optik");
     }
 
     void laden(ConfigurationSection c) {
@@ -116,6 +122,9 @@ final class Weihnachtsbaum implements Listener {
         }
         if (aktiv) {
             plugin.getLogger().info("Weihnachtsbaum: an, " + baeume.size() + " Bäume, je Spieler " + maxJeSpieler);
+        }
+        for (World w : Bukkit.getWorlds()) {
+            w.getEntitiesByClass(Interaction.class).forEach(this::erneuern);
         }
     }
 
@@ -237,8 +246,6 @@ final class Weihnachtsbaum implements Listener {
         }
         Location ort = ziel.getLocation().add(0.5, 0, 0.5);
         Interaction baum = ort.getWorld().spawn(ort, Interaction.class, i -> {
-            i.setInteractionWidth(1.4f);
-            i.setInteractionHeight(2.6f);
             i.setPersistent(true);
             i.getPersistentDataContainer().set(besitzerKey, PersistentDataType.STRING, p.getUniqueId().toString());
             i.getPersistentDataContainer().set(nameKey, PersistentDataType.STRING, p.getName());
@@ -346,10 +353,32 @@ final class Weihnachtsbaum implements Listener {
         }
     }
 
+    @EventHandler
+    public void beimLaden(EntitiesLoadEvent e) {
+        e.getEntities().forEach(this::erneuern);
+    }
+
+    /** Baum mit altem Aussehen neu anzeigen, einen Tick später, damit seine alten Anzeigen sicher mit geladen sind */
+    private void erneuern(Entity e) {
+        if (istBaum(e) && e.getPersistentDataContainer().getOrDefault(optikKey, PersistentDataType.INTEGER, 1) < OPTIK) {
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (e.isValid() && e.getPersistentDataContainer().getOrDefault(optikKey, PersistentDataType.INTEGER, 1) < OPTIK) {
+                    anzeigen(e);
+                    plugin.getLogger().info("Baum: Aussehen erneuert bei " + e.getLocation().toVector());
+                }
+            });
+        }
+    }
+
     private void anzeigen(Entity baum) {
         anzeigeWeg(baum);
-        // Baummodell: -8…32 Einheiten hoch, Mitte (8) liegt bei Größe 1 einen Block über dem Boden
-        teil(baum, item(Material.PAPER, BAUM, Component.text("Baum"), null), 0, 1, 0, 1, 0);
+        if (baum instanceof Interaction i) {
+            i.setInteractionWidth(1.9f);
+            i.setInteractionHeight(2.7f);
+        }
+        baum.getPersistentDataContainer().set(optikKey, PersistentDataType.INTEGER, OPTIK);
+        // Baummodell (tools/baum.mjs): -8…32 Einheiten hoch, Mitte (8) liegt bei Größe 1 einen Block über dem Boden
+        teil(baum, item(Material.PAPER, BAUM, Component.text("Baum"), null), 0, 1, 0, 1, 0, false);
         ItemStack[] l = inhalt(baum);
         for (int i = 0; i < l.length; i++) {
             String m = modell(l[i]);
@@ -358,19 +387,22 @@ final class Weihnachtsbaum implements Listener {
             }
             BaumRegeln.Ort o = BaumRegeln.ort(i, m);
             ItemStack bild = l[i].clone();
-            if (m.equals("lichterkette")) { // das Item ist ein flaches Bild, am Baum hängt das 3D-Modell
+            if (m.equals("lichterkette")) { // das Item ist ein flaches Bild, am Baum läuft ein Ring aus Birnchen
                 ItemMeta meta = bild.getItemMeta();
-                meta.setItemModel(new NamespacedKey(NS, "lichterkette_deko"));
+                meta.setItemModel(new NamespacedKey(NS, "lichterkette_baum"));
                 bild.setItemMeta(meta);
             }
-            teil(baum, bild, o.x(), o.y(), o.z(), o.groesse(), o.drehung());
+            teil(baum, bild, o.x(), o.y(), o.z(), o.groesse(), o.drehung(), m.equals("lichterkette") || m.equals("stern"));
         }
     }
 
-    private void teil(Entity baum, ItemStack it, double x, double y, double z, double groesse, double drehung) {
+    private void teil(Entity baum, ItemStack it, double x, double y, double z, double groesse, double drehung, boolean leuchtet) {
         baum.getWorld().spawn(baum.getLocation().toBlockLocation().add(0.5, 0, 0.5), ItemDisplay.class, d -> {
             d.setItemStack(it);
             d.setPersistent(true);
+            if (leuchtet) { // Lichter und Stern auch nachts hell
+                d.setBrightness(new Display.Brightness(15, 15));
+            }
             float g = (float) groesse;
             d.setTransformation(new Transformation(new Vector3f((float) x, (float) y, (float) z),
                     new Quaternionf().rotationY((float) Math.toRadians(drehung)), new Vector3f(g, g, g), new Quaternionf()));

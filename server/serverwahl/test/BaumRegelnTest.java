@@ -25,6 +25,19 @@ public final class BaumRegelnTest {
             }
         }
         pruefe("Testsatz füllt den ganzen Baum", voll.size(), BaumRegeln.SLOTS);
+        // Optik 05.12.: nichts ragt aus den 3×3 Blöcken, Lichterketten laufen als Ring um den Stamm, Anhänger hängen außen am Ast
+        for (int i = 1; i < BaumRegeln.SLOTS; i++) {
+            BaumRegeln.Ort o = BaumRegeln.ort(i, i <= 8 ? "kugel_rot" : "geschenk_rot");
+            pruefe("Platz " + i + " bleibt auf 3×3", Math.max(Math.abs(o.x()), Math.abs(o.z())) + o.groesse() / 2 <= 1.5001, true);
+            if (i <= 8) {
+                double r = Math.hypot(o.x(), o.z());
+                pruefe("Anhänger " + i + " außen am Ast", i <= 4 ? r > 0.7 && r < 0.85 && o.y() < 1.0 : r > 0.5 && r < 0.65 && o.y() > 1.3, true);
+                BaumRegeln.Ort k = BaumRegeln.ort(i, "lichterkette");
+                pruefe("Lichterkette " + i + " rund um den Stamm", k.x() == 0 && k.z() == 0 && k.groesse() >= 0.5 && k.groesse() <= 2.0, true);
+            }
+        }
+        pruefe("zwei Lichterketten liegen nicht aufeinander", BaumRegeln.ort(1, "lichterkette").y() != BaumRegeln.ort(2, "lichterkette").y(), true);
+        pruefe("Geschenke verschieden groß", BaumRegeln.ort(9, "geschenk_rot").groesse() != BaumRegeln.ort(10, "geschenk_rot").groesse(), true);
         pruefe("17 Plätze", BaumRegeln.SLOTS, 17);
         Set<Integer> gui = new HashSet<>();
         int[] je = new int[3];

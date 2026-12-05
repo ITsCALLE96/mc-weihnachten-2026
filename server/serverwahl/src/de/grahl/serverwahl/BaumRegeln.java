@@ -31,14 +31,17 @@ final class BaumRegeln {
             "zuckerstange", "lebkuchen", "geschenk_rot", "geschenk_blau", "geschenk_gold", "geschenk_gruen", "schneemann", "rentier",
             "laterne_stern", "kerze_glas", "schneekugel", "plaetzchen_teller");
 
-    // Zweige: unten an den vier Seiten, darüber an den vier Ecken der zweiten Etage (passt zum Modell in tools/deko.mjs)
+    // Anhänger: erst unten an den vier Seiten, dann weiter oben über Eck; jeweils außen unter einer Astspitze (Etagen in tools/baum.mjs)
     private static final double[][] AST = {
-            { 0, 0.58, 0.80, 0 }, { 0.80, 0.58, 0, 90 }, { 0, 0.58, -0.80, 180 }, { -0.80, 0.58, 0, 270 },
-            { 0.56, 1.08, 0.56, 45 }, { 0.56, 1.08, -0.56, 135 }, { -0.56, 1.08, -0.56, 225 }, { -0.56, 1.08, 0.56, 315 } };
-    // Boden: erst die vier Seiten, dann die Ecken
+            { 0, 0.78, 0.76, 0 }, { 0.76, 0.78, 0, 90 }, { 0, 0.78, -0.76, 180 }, { -0.76, 0.78, 0, 270 },
+            { 0.40, 1.45, 0.40, 45 }, { 0.40, 1.45, -0.40, 135 }, { -0.40, 1.45, -0.40, 225 }, { -0.40, 1.45, 0.40, 315 } };
+    // Lichterketten: je Zweigplatz ein eigener Ring {Höhe, Halbmesser}
+    private static final double[][] RING = {
+            { 1.10, 0.62 }, { 0.74, 0.82 }, { 1.43, 0.52 }, { 0.93, 0.72 }, { 1.74, 0.40 }, { 1.28, 0.57 }, { 2.02, 0.29 }, { 1.58, 0.46 } };
+    // Boden: erst die vier Seiten, dann die Ecken {x, z, Drehung, Größenfaktor}
     private static final double[][] FELD = {
-            { 0, 1.05, 0 }, { 1.05, 0, 90 }, { 0, -1.05, 180 }, { -1.05, 0, 270 },
-            { 0.95, 0.95, 45 }, { 0.95, -0.95, 135 }, { -0.95, -0.95, 225 }, { -0.95, 0.95, 315 } };
+            { 0, 1.18, -12, 1.0 }, { 1.18, 0, 108, 0.75 }, { 0, -1.18, 155, 0.9 }, { -1.18, 0, 280, 0.7 },
+            { 0.92, 0.92, 67, 0.85 }, { 0.92, -0.92, 120, 1.0 }, { -0.92, -0.92, 233, 0.72 }, { -0.92, 0.92, 295, 0.88 } };
 
     private BaumRegeln() {
     }
@@ -82,14 +85,18 @@ final class BaumRegeln {
             return new Ort(0, 2.62, 0, 0.6, 0);
         }
         if (slot <= 8) {
+            if (modell.equals("lichterkette")) { // Ringmodell mit Halbmesser 8 Einheiten: Größe 1 = Halbmesser 0,5
+                double[] r = RING[slot - 1];
+                return new Ort(0, r[0], 0, 2 * r[1], slot * 22.5);
+            }
             double[] a = AST[slot - 1];
-            return new Ort(a[0], a[1], a[2], modell.equals("lichterkette") ? 0.55 : 0.5, a[3]);
+            return new Ort(a[0], a[1], a[2], 0.45, a[3]);
         }
         double[] f = FELD[slot - 9];
-        double groesse = switch (modell) {
-            case "rentier", "rentier_braun" -> 0.45;
+        double groesse = f[3] * switch (modell) {
+            case "rentier", "rentier_braun" -> 0.44;
             case "schlitten" -> 0.35;
-            case "schneemann" -> 0.5;
+            case "schneemann" -> 0.52;
             default -> 0.6;
         };
         // die Bodenmodelle stehen auf y = 0 im Modell, ihre Mitte liegt eine halbe Größe darüber

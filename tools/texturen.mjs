@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pngjs from 'pngjs';
 import { DEKO, KALENDER, DORF_KOEPFE, DORF_KOPF, KALENDER_TEXTE, FARBEN, palette as dekoPalette, modell as dekoModell } from './deko.mjs';
+import { BAUM, TEXTUREN as BAUM_TEXTUREN, baumModell } from './baum.mjs';
 import { weihnachtsmannSkin } from './weihnachtsmann.mjs';
 import { BOSSE, GESCHOSSE, BOSS_EMF, gluehkugel } from './bosse.mjs';
 import { MONSTER2, MONSTER2_EMF } from './monster2.mjs';
@@ -316,6 +317,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     schreibeJson(ziel(`weihnachten/items/${name}.json`), {
       model: { type: 'minecraft:model', model: `weihnachten:item/deko/${name}` },
     });
+  }
+  for (const [name, bauen] of Object.entries(BAUM_TEXTUREN)) schreibePng(ziel(`weihnachten/textures/item/${name}.png`), bauen()); // Nadeln des Weihnachtsbaums
+  for (const [name, elemente] of Object.entries(BAUM)) {
+    schreibeJson(ziel(`weihnachten/models/item/deko/${name}.json`), baumModell(elemente));
+    schreibeJson(ziel(`weihnachten/items/${name}.json`), { model: { type: 'minecraft:model', model: `weihnachten:item/deko/${name}` } });
   }
   for (const [name, elemente] of Object.entries(DORF_KOEPFE)) { // Kopfschmuck der Hub-Dorfbewohner
     schreibeJson(ziel(`weihnachten/models/item/deko/${name}.json`), dekoModell(elemente, { kopf: DORF_KOPF }));
