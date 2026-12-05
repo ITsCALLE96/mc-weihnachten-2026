@@ -12,6 +12,7 @@ import { extname, join, resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TYPEN } from './dienst.mjs';
 import { normUuid } from './lib/sichtbarkeit.mjs';
+import { zaehle, raeume, bericht } from './lib/besuche.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const API = 'https://discord.com/api';
@@ -74,6 +75,32 @@ export async function starteZugang(opt) {
     try { paket = pruefePaket(JSON.parse(readFileSync(opt.paketDatei, 'utf8'))); } catch (e) { console.warn(`Gespeichertes Paket unbrauchbar: ${e.message}`); }
   }
   const frisch = () => paket !== null && jetzt() - Date.parse(paket.erstellt) < PAKET_MAX_ALTER_MS;
+
+  // Besucherzählung (lib/besuche.mjs): Datei neben dem Paket; ein Fehler hier darf die Seite nie stören
+  const besucheDatei = opt.besucheDatei ?? join(dirname(opt.paketDatei), 'besuche.json');
+  const adminUuid = opt.adminUuid ? normUuid(opt.adminUuid) : null;
+  let besuche = { tage: {} };
+  try {
+    if (existsSync(besucheDatei)) {
+      const alt = JSON.parse(readFileSync(besucheDatei, 'utf8'));
+      if (alt?.tage) besuche = alt;
+    }
+  } catch (e) { console.warn(`Besucherzählung neu begonnen: ${e.message}`); }
+  // sichtbare Spieler (Ausgeblendete fehlen im Paket)
+  const namen = () => new Map([...(paket.allzeit?.spieler ?? []), ...paket.season.spieler].map((s) => [normUuid(s.uuid), s.name]));
+  const speichereBesuche = () => {
+    writeFileSync(`${besucheDatei}.tmp`, JSON.stringify(besuche), { mode: 0o600 });
+    renameSync(`${besucheDatei}.tmp`, besucheDatei);
+  };
+  function merke(wer, art) {
+    try {
+      const n = namen();
+      zaehle(besuche, { uuid: wer.uuid ? normUuid(wer.uuid) : null, art, jetzt: jetzt(), namen: n });
+      raeume(besuche, jetzt(), n);
+      speichereBesuche();
+    } catch (e) { console.warn(`Besucherzählung: ${e.message}`); }
+  }
+  const istAdmin = (wer) => adminUuid !== null && Boolean(wer.uuid) && normUuid(wer.uuid) === adminUuid;
 
   // Zusatzliste für von Hand gewhitelistete Spieler: { "discord": ["id", { "discord": "id", "uuid": "…" }] }
   function zusatz() {
@@ -144,7 +171,9 @@ export async function starteZugang(opt) {
       return html(res, 502, 'Hakt gerade', 'Discord hat nicht geantwortet. Bitte gleich noch einmal.');
     }
     if (!frisch()) return html(res, 503, 'Pause', 'Die Statistik hat gerade keinen aktuellen Stand. Bitte später wiederkommen.', false);
-    if (!mitglied(id)) return html(res, 403, 'Kein Zutritt', 'Du stehst nicht auf der Gästeliste. Rein kommt nur, wer auf der Whitelist des Servers steht.', false);
+    const wer = mitglied(id);
+    if (!wer) return html(res, 403, 'Kein Zutritt', 'Du stehst nicht auf der Gästeliste. Rein kommt nur, wer auf der Whitelist des Servers steht.', false);
+    merke(wer, 'anmeldung');
     res.writeHead(303, { ...KOPFZEILEN, Location: '/', 'Set-Cookie': [keks(SITZUNG, neueSitzung(id), SITZUNG_MS / 1000), keks(STATE, '', 0)] });
     res.end();
   }
@@ -174,7 +203,12 @@ export async function starteZugang(opt) {
       return klartext(res, 401, 'Nicht angemeldet');
     }
     if (pfad === '/api/daten') return json(res, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season);
-    if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null });
+    if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null, ...(istAdmin(wer) ? { admin: true } : {}) });
+    if (pfad === '/api/besuche' && istAdmin(wer)) {
+      const n = namen();
+      raeume(besuche, jetzt(), n);
+      return json(res, bericht(besuche, jetzt(), n));
+    }
     const k = /^\/api\/kopf\/([0-9a-fA-F-]{32,36})\.png$/.exec(pfad);
     if (k) {
       const b64 = paket.koepfe[normUuid(k[1])];
@@ -182,6 +216,8 @@ export async function starteZugang(opt) {
       return antworte(res, 200, 'image/png', Buffer.from(b64, 'base64'), { 'Cache-Control': 'private, max-age=3600' });
     }
     if (pfad.startsWith('/api/')) return klartext(res, 404, 'Nicht gefunden');
+    // Seitenaufruf = die Seite wurde geladen (nicht das minütliche Nachladen der Daten)
+    if (req.method === 'GET' && (pfad === '/' || pfad === '/index.html')) merke(wer, 'aufruf');
     return datei(pfad, res);
   }
 
@@ -251,6 +287,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     paketDatei: join(daten, 'paket.json'), zusatzDatei: join(daten, 'zusatz-zugang.json'),
     host: env.HOST ?? '127.0.0.1', port: Number(env.PORT ?? 8080),
     uploadHost: env.UPLOAD_HOST ?? '127.0.0.1', uploadPort: Number(env.UPLOAD_PORT ?? 8081), erlaubteIp: env.ERLAUBTE_IP || undefined,
+    adminUuid: env.ADMIN_UUID || undefined,
   });
   console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
 }

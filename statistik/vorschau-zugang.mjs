@@ -19,7 +19,7 @@ writeFileSync(whitelist, JSON.stringify({ eintraege: [{ discord: DISCORD_ID, uui
 
 const z = await starteZugang({
   basisUrl: 'http://localhost:8092', clientId: 'vorschau', clientSecret: 'vorschau', sitzungsSchluessel: 'v'.repeat(32),
-  uploadSchluessel: 'vorschau-schluessel', paketDatei: join(ordner, 'paket.json'), zusatzDatei: join(ordner, 'zusatz.json'), port: 0, uploadPort: 0,
+  uploadSchluessel: 'vorschau-schluessel', paketDatei: join(ordner, 'paket.json'), zusatzDatei: join(ordner, 'zusatz.json'), port: 0, uploadPort: 0, adminUuid: ich.uuid,
   discord: async (url) => Response.json(url.endsWith('/users/@me') ? { id: DISCORD_ID } : { access_token: 'x' }),
 });
 const exporter = erzeugeExport({

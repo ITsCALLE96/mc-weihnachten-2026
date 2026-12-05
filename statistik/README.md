@@ -58,3 +58,10 @@ Get-Content -Raw statistik/betrieb/einrichten.sh | ssh root@192.168.178.200 "ssh
 - **Ausblenden per Discord-Knopf** („Statistik: ausblenden“, Community-Bot): Export und Bestenliste holen die Liste zusätzlich vom Bot, wenn `/opt/mc-statistik/sichtbarkeit-fern.json` (600) existiert: `{ "url": "https://<dashboard>/hooks/minecraft/ausgeblendet", "schluessel": "…" }` (Schlüssel = `MC_STATISTIK_KEY` des Bots). Beide Listen gelten zusammen. Fällt der Bot aus, gilt die zuletzt geholte Liste weiter; wurde sie seit dem Start nie geholt, wird nichts neu veröffentlicht (Hub, Discord und Website behalten den alten Stand). Fehlt die Datei, gilt nur `sichtbarkeit.json`.
 - **Season-Wechsel zum 27.11.:** Schritte in `server/statistik/README.md` und `server/vor-dem-start.md`. Danach zeigen Discord und Hub nur „Weihnachten 2026“, die Generalprobe bleibt im Archiv.
 - **Zusatzwerte:** `server:fortschritte` (Vanilla-Fortschritte ohne Rezepte, aus `players/advancements`) und `server:spenden` (Weihnachtsinsel, `plugins/Serverwahl/mission-stand.yml` → `gesamt-spender`). Für abgeschlossene Seasons zählen Spenden nur, wenn der Schnappschuss `<datum>/mission-stand.yml` enthält.
+
+## Besucherzählung (Pascal 05.12.)
+
+- Nur hinter der Anmeldung (`zugang.mjs`, `lib/besuche.mjs`): je Berliner Tag und Person Anmeldungen, Seitenaufrufe (einmal Seite laden, nicht das minütliche Nachladen) und „zuletzt da“. Keine IPs, Discord-IDs oder Browserdaten.
+- Gespeichert in `besuche.json` neben dem Paket, 30 Tage. Wer ausgeblendet ist (oder nie gespielt hat), zählt nur ohne Namen; wer sich später ausblendet, wird rückwirkend namenlos.
+- Tab „Besucher“ und `GET /api/besuche` nur für `ADMIN_UUID` aus der Umgebung, für alle anderen 404.
+- Der Datenschutzhinweis im Seitenfuß nennt die Zählung; derselbe Satz gehört in den Discord-Datenschutztext.

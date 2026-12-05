@@ -441,3 +441,6 @@ td .kat { display: block; font-size: 0.75rem; color: var(--schnee-gedimmt); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Besucher (nur Verwaltung) */
+.besucher-titel { margin: 28px 0 10px; }

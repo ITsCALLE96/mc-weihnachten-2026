@@ -1,6 +1,7 @@
 # Statistik-Website im eigenen LXC (eingerichtet von einrichten-web.sh).
 # Host-Netz: die Seite lauscht nur auf 127.0.0.1:8080 (davor Tailscale Funnel), der Empfang nur auf der LAN-Adresse :8081.
-# /opt/mc-web/web.env: BASIS_URL, DISCORD_CLIENT_ID, UPLOAD_HOST (LAN-Adresse des LXC), ERLAUBTE_IP (VM200).
+# /opt/mc-web/web.env: BASIS_URL, DISCORD_CLIENT_ID, UPLOAD_HOST (LAN-Adresse des LXC), ERLAUBTE_IP (VM200),
+# optional ADMIN_UUID (Minecraft-UUID, die den Tab „Besucher“ sieht; ohne sie sieht ihn niemand).
 name: mc-statistik-web
 services:
   web:

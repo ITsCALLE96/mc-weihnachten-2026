@@ -140,3 +140,48 @@ test('Empfang nur von der erlaubten Adresse', async (t) => {
   const { lade } = await aufbau(t, { erlaubteIp: '10.9.9.9' });
   assert.equal((await lade(paket())).status, 403);
 });
+
+test('Besucherzählung: nur die Verwaltung sieht sie, ohne IPs und Discord-IDs', async (t) => {
+  const BEA = '222222222222222222';
+  const V = '22222222-2222-4222-8222-222222222222';
+  const p = () => paket({
+    season: { server: {}, spieler: [{ uuid: U, name: 'Anna' }, { uuid: V, name: 'Bea' }] },
+    zugang: [{ discord: ANNA, uuid: U }, { discord: BEA, uuid: V }],
+  });
+  const { hol, lade, anmelden, ordner } = await aufbau(t, { adminUuid: U });
+  await lade(p());
+  const bea = (await anmelden(BEA)).cookie;
+  await hol('/', { cookie: bea });
+  await hol('/api/daten', { cookie: bea }); // das minütliche Nachladen zählt nicht
+  assert.equal((await hol('/api/besuche', { cookie: bea })).status, 404);
+  assert.deepEqual(await (await hol('/api/ich', { cookie: bea })).json(), { uuid: V });
+  assert.equal((await hol('/api/besuche')).status, 401);
+
+  const anna = (await anmelden(ANNA)).cookie;
+  await hol('/', { cookie: anna });
+  assert.deepEqual(await (await hol('/api/ich', { cookie: anna })).json(), { uuid: U, admin: true });
+  const antwort = await hol('/api/besuche', { cookie: anna });
+  assert.equal(antwort.status, 200);
+  const b = await antwort.json();
+  assert.deepEqual(b.personen.map((x) => [x.name, x.anmeldungen, x.aufrufe]).sort(), [['Anna', 1, 1], ['Bea', 1, 1]]);
+
+  const gespeichert = readFileSync(join(ordner, 'besuche.json'), 'utf8');
+  for (const verboten of [ANNA, BEA, '127.0.0.1', 'Bea', 'node']) assert.ok(!gespeichert.includes(verboten), verboten);
+});
+
+test('Besucherzählung: kaputte Datei stört weder Anmeldung noch Seite', async (t) => {
+  const { hol, lade, anmelden, ordner } = await aufbau(t, { adminUuid: U });
+  writeFileSync(join(ordner, 'besuche.json'), '{kaputt');
+  await lade(paket());
+  const { antwort, cookie } = await anmelden();
+  assert.equal(antwort.status, 303);
+  assert.equal((await hol('/', { cookie })).status, 200);
+  assert.equal((await (await hol('/api/besuche', { cookie })).json()).personen[0].name, 'Anna');
+});
+
+test('ohne eingetragene Verwaltung gibt es die Auswertung für niemanden', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t);
+  await lade(paket());
+  const { cookie } = await anmelden();
+  assert.equal((await hol('/api/besuche', { cookie })).status, 404);
+});

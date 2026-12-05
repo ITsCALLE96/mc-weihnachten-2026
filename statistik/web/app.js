@@ -777,6 +777,33 @@ function startSchnee(canvas) {
   requestAnimationFrame(schritt);
 }
 
+// ---------- Besucher (nur Verwaltung; der Server liefert die Zahlen sonst an niemanden) ----------
+
+const wann = (iso) => `${datumKurz.format(new Date(iso))} ${uhrzeit.format(new Date(iso))}`;
+
+async function ansichtBesucher() {
+  let b;
+  try {
+    const antwort = await fetch('/api/besuche', { cache: 'no-store' });
+    if (!antwort.ok) { location.hash = '#/'; return; }
+    b = await antwort.json();
+  } catch { location.hash = '#/'; return; }
+  if (!location.hash.startsWith('#/besucher')) return; // inzwischen weitergeklickt
+  setzeTitel('Besucher');
+  const personen = [...b.personen, ...(b.ohneName ? [{ name: 'Ohne Namen (ausgeblendet oder nie gespielt)', ...b.ohneName }] : [])];
+  const tabelle = (kopfzeile, zeilen) => (zeilen.length
+    ? `<div class="tabelle-huelle"><table><thead><tr>${kopfzeile.map((k) => `<th scope="col">${k}</th>`).join('')}</tr></thead>
+      <tbody>${zeilen.map((z) => `<tr>${z.map((w) => `<td>${esc(w)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+    : '<p class="lead">Noch kein Besuch gezählt.</p>');
+  main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
+    <div class="titel-zeile"><h1 class="titel">Besucher</h1><p>Letzte 30 Tage, nur für dich sichtbar. Ein Aufruf ist einmal Seite laden.</p></div>
+    <h2 class="besucher-titel">Wer war da</h2>
+    ${tabelle(['Name', 'Anmeldungen', 'Aufrufe', 'Zuletzt'], personen.map((p) => [p.name, fmt.anzahl(p.anmeldungen), fmt.anzahl(p.aufrufe), wann(p.zuletzt)]))}
+    <h2 class="besucher-titel">Pro Tag</h2>
+    ${tabelle(['Tag', 'Aufrufe', 'Anmeldungen', 'Personen'], b.tage.map((t) => [datumKurz.format(new Date(`${t.datum}T12:00:00`)), fmt.anzahl(t.aufrufe), fmt.anzahl(t.anmeldungen), `${t.personen}${t.ohneName ? ' + ohne Namen' : ''}`]))}
+  </div></section>`;
+}
+
 // ---------- Ablauf ----------
 
 function zeichne({ fokus = false } = {}) {
@@ -791,7 +818,8 @@ function zeichne({ fokus = false } = {}) {
     if (a === 'wert' && b) ansichtWertliste(b);
     else if (a) ansichtTitelliste(a);
     else ansichtListen();
-  } else if (bereich === 'tagebuch') { markiereNavi('tagebuch'); setzeTitel('Tagebuch'); ansichtTagebuch(a); }
+  } else if (bereich === 'besucher') { markiereNavi('besucher'); ansichtBesucher(); }
+  else if (bereich === 'tagebuch') { markiereNavi('tagebuch'); setzeTitel('Tagebuch'); ansichtTagebuch(a); }
   else { markiereNavi('uebersicht'); ansichtUebersicht(); }
   if (fokus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
 }
@@ -814,7 +842,7 @@ async function ladeIch() {
   } catch { return; /* lokale Vorschau ohne Anmeldung */ }
   const eigen = daten.spieler.find((s) => s.uuid === ich.uuid);
   document.querySelector('.navi').insertAdjacentHTML('beforeend',
-    `${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
+    `${ich.admin ? '<a href="#/besucher" data-navi="besucher">Besucher</a>' : ''}${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
 }
 
 // Neu zeichnen nur bei neuem Stand, und nicht unter den Fingern wegrendern
@@ -837,7 +865,7 @@ addEventListener('hashchange', () => { profilZustand.offen = null; profilZustand
 try {
   await laden();
   zeichne();
-  ladeIch();
+  ladeIch().then(() => { if (location.hash.startsWith('#/besucher')) markiereNavi('besucher'); });
   setInterval(nachladen, 60000);
 } catch (fehler) {
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
