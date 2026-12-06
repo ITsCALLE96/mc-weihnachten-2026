@@ -41,6 +41,17 @@ Hinter Velocity haben Hub und SMP für Xaero dieselbe Adresse und dieselbe Dimen
 Hub 26120101, SMP 26120501. **Nie ändern:** Eine neue ID heißt für jeden Bestandsspieler eine leere Karte, und LSS schickt schon gelieferte LOD-Daten nicht erneut, die Karte füllt sich dann nur durch Herumlaufen (Pascal 27.10.). Nach einem Wechsel bräuchte jeder Spieler einen Reset seines LSS-Client-Caches. Bereits vermischte Karten liegen im Client unter `xaero/*/Multiplayer_localhost`
 (bzw. der echten Adresse) und können einmal gelöscht werden. **Offen:** Client-Test.
 
+## Stille Mod-Übersicht (Pascal 06.12.)
+
+Nur zur Information, damit wir erkennen, was für Mods außerhalb unseres Packs genutzt werden (Regeln bleiben unverändert, kein Kick, keine Sperre, keine Meldung an Spieler). Klasse `ModKanaele.java`, Schalter `mod-kanaele` (Standard an).
+
+- Der Fabric-Client meldet beim Beitritt alle Kanäle an, die seine Mods empfangen können (`minecraft:register`), dazu kommt der Client-Brand. Fünf Sekunden nach dem Beitritt wird eine Zeile in `plugins/Serverwahl/mod-kanaele.log` geschrieben: Zeit, Name, UUID, Brand, erkannte Mods, unbekannte Kanäle, alle Kanäle. Kommen beim Verlassen weitere Kanäle dazu, folgt ein Nachtrag.
+- `plugins/Serverwahl/mod-uebersicht.txt` fasst das je Spieler zusammen (letzter Eintrag): erst die mit erkennbaren Mods außerhalb des Packs, dann die ohne Auffälligkeit.
+- Einordnung nach Namensraum (`ModKanaele.BEKANNT`): zum Beispiel `servux` → Litematica / MiniHUD / Tweakeroo (Servux), `syncmatica`, `wdl`. Namensräume unseres Packs und von Minecraft, Fabric und Proxy (`ModKanaele.PACK`) zählen nicht, alles andere steht unter „unbekannt“.
+- Belegt ist `servux:litematics`: Litematica 0.29.1 für 26.3 meldet diesen Empfänger bei jedem Beitritt auf einem fremden Server an, auch ohne Servux auf dem Server (Konstanten `servux`/`litematics` in `ServuxLitematicaHandler`, Quelle `sakura-ryoko/litematica`, `EntityDataManager.onWorldPre`). Für die übrigen Namensräume ist die Zuordnung nur nach Namen.
+- Datenschutz: nur Kanalnamen und Brand zum Spielernamen und zur UUID, keine IP. Die Dateien bleiben im Plugin-Ordner auf dem Server, die Statistik-Seite liest sie nicht.
+- Hub und SMP führen je eigene Dateien.
+
 ## Winterkalender (27.10.)
 
 `kalender:` setzt jede Minute `#tag insel_kalender` auf den Kalendertag (Zeitzone Europe/Berlin): vor `erster-tag` 0, dann 1–24, ab Tag 24 bis Silvester 24, im Januar 0.

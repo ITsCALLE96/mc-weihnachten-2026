@@ -18,3 +18,7 @@ teleport:
   spawn-abklingzeit-minuten: 30
   sethome-abklingzeit-minuten: 30
   sethome-spawn-abstand: 150
+
+# Stille Mod-Übersicht (Pascal 06.12.): beim Beitritt werden Kanäle und Client-Brand des Spielers in mod-kanaele.log und mod-uebersicht.txt
+# (Plugin-Ordner) notiert, nur zur Information. Kein Kick, keine Meldung, keine IP. false = aus
+mod-kanaele: true

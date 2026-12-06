@@ -96,6 +96,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private Teleport teleport;
     /** Welt-ID für Xaero, siehe XaeroWeltId */
     private XaeroWeltId xaero;
+    private ModKanaele modKanaele;
     private WinterRaeumen winterRaeumen;
     /** Tode in der Tab-Liste (Ziel „tode“), siehe laden() */
     private boolean todeInTab;
@@ -440,6 +441,12 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             getServer().getPluginManager().registerEvents(xaero, this);
         }
         xaero.laden(getConfig().getInt("xaero-welt-id", 0));
+        if (modKanaele == null) {
+            modKanaele = new ModKanaele(getDataFolder().toPath(), (aufgabe, ticks) -> getServer().getScheduler().runTaskLater(this, aufgabe, ticks),
+                    java.time.LocalDateTime::now, getLogger());
+            getServer().getPluginManager().registerEvents(modKanaele, this);
+        }
+        modKanaele.laden(getConfig().getBoolean("mod-kanaele", true));
         beitrittOrt = getConfig().getString("beitritt-ort", "").trim();
         // Regeln in der TAB-Liste (Leitung 30.10., Quelle server/REGELN.md): Zeilen als Liste, beim Beitritt und bei jedem Reload gesendet
         ConfigurationSection tab = getConfig().getConfigurationSection("tab-liste");
