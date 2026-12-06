@@ -3,6 +3,8 @@
 bedrock.port = 19132
 bedrock.motd1 = "Minecraft SMP"
 bedrock.motd2 = "Start am 27.11."
+# 06.12.: nethernet (Standard von Geyser 2.12) kennt keinen direkten Beitritt; "both" laesst RakNet auf UDP 19132 (Server hinzufuegen, BedrockConnect) und NetherNet zu
+bedrock.transport = both
 java.auth-type = floodgate
 remote.auth-type = floodgate
 metrics.enabled = false

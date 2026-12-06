@@ -13,6 +13,8 @@ Bedrock-Spieler kommen über einen Übersetzer (Geyser) auf denselben Server wie
 
    Speichern, antippen, beitreten.
 
+> **Hinweis (06.12.):** Dieser direkte Weg funktioniert erst nach dem Geyser-Update, das gerade vorbereitet wird (der Server nahm bisher nur die neue Verbindungsart an). Bis dahin kann der Beitritt fehlschlagen. Sobald es läuft, steht das hier.
+
 Im Spiel steht vor deinem Namen ein Punkt (z. B. `.Gamertag`). So erkennt der Server Bedrock-Spieler, das ist normal.
 
 **PlayStation, Xbox, Switch:** Konsolen können keine eigenen Server eintragen. Es gibt einen Umweg über eine geänderte DNS-Einstellung an der Konsole, der hat aber Nachteile beim Datenschutz. Frag bei Interesse im Discord nach, das entscheidet jeder (bzw. die Eltern) selbst.

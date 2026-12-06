@@ -31,7 +31,7 @@ bedrock:
   motd2: "Start am 27.11."
 remote:
   auth-type: floodgate
-# Geyser-Version 2.12 hat einen neuen Schlüssel transport (nethernet / both) – beim Einrichten nach den Kommentaren der erzeugten Datei setzen [?]
+  transport: both   # 06.12.: Standard nethernet lässt den direkten Beitritt (Server hinzufügen, BedrockConnect) nicht zu, beides ist nötig
 ```
 
 Werte im Repo (mit `server/konfig-setzen.py` in die erzeugten Dateien): `server/bedrock/floodgate-proxy-werte.txt` (`send-floodgate-data: true`, Statistik aus),
@@ -42,6 +42,12 @@ deshalb mit `--weich`, fehlende Schlüssel werden gemeldet). `username-prefix: "
 **Java 26.3 ausdrücklich geprüft (27.10.):** Die Geyser-Download-Seite nennt für 2.12.1 „Java 26.3, Bedrock 26.30–26.52“, also passt Geyser zu unseren Servern.
 Für Floodgate 2.2.5 steht keine ausdrückliche 26.3-Freigabe dabei [?] (im Testnetz prüfen).
 **Deutsch für Bedrock** (Hinweis Questbuch-Session): eigene Texte über Geyser `locales/overrides/de_de.json`.
+
+## Stand 06.12.: Direktweg erst mit Update und `transport: both`
+
+Auf dem Server stand seit 30.10. Geyser 2.12.1 Build 1273 (Bedrock bis 26.52) mit dem Standard `transport: nethernet`. Ein RakNet-Ping auf UDP 19132 blieb unbeantwortet, dadurch kam ein direkter Beitritt
+(„Server hinzufügen“, BedrockConnect auf der PlayStation) nicht an; ein PS5-Spieler mit Bedrock 1.26.63 scheiterte am 06.12. 18:39 (Fehlercode Terracotta, InitialConnection-149).
+Vorbereitet: Build 1318 (Bedrock 26.40–26.66) und `transport: both`, eingespielt per `run.ps1` zusammen mit der Mod-Übersicht. Erst danach geht der Direktweg. Prüfen: RakNet-Ping beantwortet, danach Beitritt mit Handy und PS5.
 
 ## Whitelist
 
