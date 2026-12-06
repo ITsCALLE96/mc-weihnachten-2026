@@ -50,6 +50,7 @@ Nur zur Information, damit wir erkennen, was für Mods außerhalb unseres Packs 
 - Einordnung nach Namensraum (`ModKanaele.BEKANNT`): zum Beispiel `servux` → Litematica / MiniHUD / Tweakeroo (Servux), `syncmatica`, `wdl`. Namensräume unseres Packs und von Minecraft, Fabric und Proxy (`ModKanaele.PACK`) zählen nicht, alles andere steht unter „unbekannt“.
 - Belegt ist `servux:litematics`: Litematica 0.29.1 für 26.3 meldet diesen Empfänger bei jedem Beitritt auf einem fremden Server an, auch ohne Servux auf dem Server (Konstanten `servux`/`litematics` in `ServuxLitematicaHandler`, Quelle `sakura-ryoko/litematica`, `EntityDataManager.onWorldPre`). Für die übrigen Namensräume ist die Zuordnung nur nach Namen.
 - Datenschutz: nur Kanalnamen und Brand zum Spielernamen und zur UUID, keine IP. Die Dateien bleiben im Plugin-Ordner auf dem Server, die Statistik-Seite liest sie nicht.
+- Aufbewahrung 30 Tage: Beim Start und bei jedem Eintrag fallen Zeilen älteren Datums aus dem Log, und damit auch Spieler, die so lange nicht da waren, aus der Übersicht.
 - Hub und SMP führen je eigene Dateien.
 
 ## Winterkalender (27.10.)

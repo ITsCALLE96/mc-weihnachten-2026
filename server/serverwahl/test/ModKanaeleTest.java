@@ -129,6 +129,29 @@ public final class ModKanaeleTest {
         ablaufen.run();
         pruefe("ausgeschaltet: kein Eintrag", zeilen(d).size(), 4);
 
+        // 30 Tage: alte Zeilen und Spieler, die so lange nicht da waren, fallen aus Log und Übersicht
+        LocalDateTime[] uhr = {LocalDateTime.of(2026, 12, 6, 15, 0, 0)};
+        Path d2 = Files.createTempDirectory("modkanaele2");
+        Files.write(d2.resolve(ModKanaele.LOG), List.of(
+                "2026-10-20 10:00:00 | Alt | " + UUID.randomUUID() + " | brand=fabric | erkannt: Litematica (servux:litematics) | unbekannt: - | alle(1): servux:litematics",
+                "2026-11-06 14:59:59 | Grenze | " + UUID.randomUUID() + " | brand=fabric | erkannt: - | unbekannt: - | alle(0): ",
+                "2026-11-06 15:00:00 | Knapp | " + UUID.randomUUID() + " | brand=fabric | erkannt: - | unbekannt: - | alle(0): ",
+                "kaputte Zeile"), StandardCharsets.UTF_8);
+        List<Runnable> sp2 = new ArrayList<>();
+        ModKanaele m2 = new ModKanaele(d2, (a2, t2) -> sp2.add(a2), () -> uhr[0], Logger.getAnonymousLogger());
+        m2.laden(true);
+        pruefe("Aufräumen beim Start ist eingeplant", sp2.size(), 1);
+        sp2.get(0).run();
+        List<String> z2 = zeilen(d2);
+        pruefe("30 Tage: nur ältere Zeilen weg, nicht lesbare bleibt", z2.stream().map(x -> x.contains(" | ") ? x.split(" \\| ")[1] : x).toList(), List.of("Knapp", "kaputte Zeile"));
+        String u2 = Files.readString(d2.resolve(ModKanaele.UEBERSICHT), StandardCharsets.UTF_8);
+        pruefe("Übersicht ohne den alten Spieler", u2.contains("Alt") || u2.contains("Grenze"), false);
+        pruefe("Übersicht mit dem knappen Spieler", u2.contains("Knapp"), true);
+        uhr[0] = uhr[0].plusDays(31);
+        m2.aufraeumen();
+        pruefe("31 Tage später: alles weg außer der kaputten Zeile", zeilen(d2), List.of("kaputte Zeile"));
+        pruefe("31 Tage später: Übersicht leer", Files.readString(d2.resolve(ModKanaele.UEBERSICHT), StandardCharsets.UTF_8).contains("Knapp"), false);
+
         if (fehler > 0) {
             throw new AssertionError(fehler + " Fehler");
         }

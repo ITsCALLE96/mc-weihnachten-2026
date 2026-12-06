@@ -68,6 +68,8 @@ final class ModKanaele implements Listener {
             "distanthorizons");
 
     private static final long NACH = 100L;
+    /** So lange bleiben Einträge; wer 30 Tage nicht da war, fällt aus Log und Übersicht */
+    static final int TAGE = 30;
     private static final DateTimeFormatter ZEIT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     static final String LOG = "mod-kanaele.log";
     static final String UEBERSICHT = "mod-uebersicht.txt";
@@ -96,6 +98,47 @@ final class ModKanaele implements Listener {
 
     void laden(boolean an) {
         this.an = an;
+        if (an && !aufgeraeumt) {
+            aufgeraeumt = true;
+            spaeter.accept(this::aufraeumen, NACH * 2);
+        }
+    }
+
+    private boolean aufgeraeumt;
+
+    /** Alte Einträge entfernen und die Übersicht neu schreiben (beim Start und bei jedem Eintrag) */
+    void aufraeumen() {
+        try {
+            Path f = ordner.resolve(LOG);
+            if (!Files.exists(f)) {
+                return;
+            }
+            List<String> alt = Files.readAllLines(f, StandardCharsets.UTF_8);
+            List<String> neu = kuerzen(alt, jetzt.get());
+            if (neu.size() != alt.size()) {
+                Files.write(f, neu, StandardCharsets.UTF_8);
+            }
+            Files.writeString(ordner.resolve(UEBERSICHT), uebersicht(neu), StandardCharsets.UTF_8);
+        } catch (IOException ex) {
+            log.warning("mod-kanaele: " + ex.getMessage());
+        }
+    }
+
+    /** Zeilen, deren Zeit (die ersten 19 Zeichen) länger als TAGE zurückliegt, fallen weg; nicht lesbare Zeilen bleiben */
+    static List<String> kuerzen(List<String> zeilen, LocalDateTime jetzt) {
+        LocalDateTime grenze = jetzt.minusDays(TAGE);
+        List<String> neu = new ArrayList<>();
+        for (String z : zeilen) {
+            try {
+                if (LocalDateTime.parse(z.substring(0, 19), ZEIT).isBefore(grenze)) {
+                    continue;
+                }
+            } catch (RuntimeException ex) {
+                // bleibt stehen
+            }
+            neu.add(z);
+        }
+        return neu;
     }
 
     static String namensraum(String kanal) {
@@ -166,11 +209,11 @@ final class ModKanaele implements Listener {
             Files.createDirectories(ordner);
             Files.writeString(ordner.resolve(LOG), zeile + System.lineSeparator(), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-            Files.writeString(ordner.resolve(UEBERSICHT), uebersicht(Files.readAllLines(ordner.resolve(LOG), StandardCharsets.UTF_8)),
-                    StandardCharsets.UTF_8);
         } catch (IOException ex) {
             log.warning("mod-kanaele: " + ex.getMessage());
+            return;
         }
+        aufraeumen();
     }
 
     /** Kurzübersicht je Spieler (jeweils der letzte Eintrag), erst die mit erkennbaren Mods außerhalb des Packs */
