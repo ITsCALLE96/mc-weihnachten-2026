@@ -47,7 +47,9 @@ Für Floodgate 2.2.5 steht keine ausdrückliche 26.3-Freigabe dabei [?] (im Test
 
 Auf dem Server stand seit 30.10. Geyser 2.12.1 Build 1273 (Bedrock bis 26.52) mit dem Standard `transport: nethernet`. Ein RakNet-Ping auf UDP 19132 blieb unbeantwortet, dadurch kam ein direkter Beitritt
 („Server hinzufügen“, BedrockConnect auf der PlayStation) nicht an; ein PS5-Spieler mit Bedrock 1.26.63 scheiterte am 06.12. 18:39 (Fehlercode Terracotta, InitialConnection-149).
-Vorbereitet: Build 1318 (Bedrock 26.40–26.66) und `transport: both`, eingespielt per `run.ps1` zusammen mit der Mod-Übersicht. Erst danach geht der Direktweg. Prüfen: RakNet-Ping beantwortet, danach Beitritt mit Handy und PS5.
+**Nachtrag (06.12., 19:04):** Nach dem Einspielen meldete Geyser „NetherNet will not start … both are set to 19132“: Bei `transport: both` brauchen RakNet und NetherNet je einen eigenen UDP-Port, `webrtc-port` stand auf 0 (= derselbe Port). Folge: auch das Signaling auf TCP 19132 lief nicht. Bedrock-Clients ab 26.60 verbinden laut Geyser nur noch über NetherNet (RakNet läuft nur für ältere Clients weiter), eine PS5 mit 1.26.63 kommt über RakNet also nicht rein. Fix: `webrtc-port: 19133`, ufw `19133/udp`, in der FritzBox UDP 19133 (und TCP 19132, falls nicht vorhanden) an VM200 weiterleiten. Prüfen: Log ohne „will not start“, UDP 19133 und TCP 19132 lauschen. Unsicher: ob BedrockConnect/DNS-Umleitung und Relay-Apps (BedrockTogether) schon NetherNet sprechen, das hängt an diesen Diensten.
+
+Vorbereitet (erster Schritt): Build 1318 (Bedrock 26.40–26.66) und `transport: both`, eingespielt per `run.ps1` zusammen mit der Mod-Übersicht. Erst danach geht der Direktweg. Prüfen: RakNet-Ping beantwortet, danach Beitritt mit Handy und PS5.
 
 ## Whitelist
 

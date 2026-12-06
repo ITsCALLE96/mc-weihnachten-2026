@@ -15,7 +15,7 @@ Später kommen weitere Server (zweites SMP, Testwelt, Minigames) einfach als neu
 | Paper-Backend `MinecraftTestwelt01` (optional, meist gestoppt) | TCP 25569 | `127.0.0.1` | nein |
 | Voice Chat Backend SMP | UDP 24455 | `127.0.0.1` | nein |
 | Voice Chat Backend Hub | UDP 24456 | `127.0.0.1` | nein |
-| Geyser (Bedrock, im Velocity-Prozess, entschieden 27.10.) | UDP 19132 (dazu TCP 19132) | `0.0.0.0` | **ja** (`../bedrock.md`) |
+| Geyser (Bedrock, im Velocity-Prozess, entschieden 27.10.) | UDP 19132 (dazu TCP 19132), seit 06.12. UDP **19133** (NetherNet/WebRTC) | `0.0.0.0` | **ja** (`../bedrock.md`) |
 | AMP-Web-UI, RCON | wie bisher | – | nein |
 
 **Ports festgelegt (Leitung 30.10.):** Auf VM200 belegen Minecraft101 25565 (RCON 25575) und MinecraftForeverWorld01 25566 (Voice Chat 24454, RCON 25575).
