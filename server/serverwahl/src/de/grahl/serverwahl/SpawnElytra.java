@@ -41,6 +41,9 @@ final class SpawnElytra implements Listener {
         void geben(Player p);
 
         void nehmen(Player p);
+
+        /** Die Questbuch-Aufgabe „Abflug!“ erkennt nur das Gleiten, beim Schweben wird sie von hier vergeben */
+        void quest(Player p);
     }
 
     /** endlich (3 Minuten), falls das Ende des Flugs einmal nicht ankommt; ein Flug dauert nur Sekunden */
@@ -64,6 +67,13 @@ final class SpawnElytra implements Listener {
 
             public void nehmen(Player p) {
                 p.removePotionEffect(PotionEffectType.SLOW_FALLING);
+            }
+
+            public void quest(Player p) {
+                org.bukkit.advancement.Advancement a = org.bukkit.Bukkit.getAdvancement(new org.bukkit.NamespacedKey("leitfaden", "ankommen/abflug"));
+                if (a != null) {
+                    p.getAdvancementProgress(a).awardCriteria("gleiten");
+                }
             }
         }, schritt -> new org.bukkit.scheduler.BukkitRunnable() {
             @Override
@@ -259,6 +269,7 @@ final class SpawnElytra implements Listener {
                 geschenkt.add(id);
                 schwebe.geben(p);
             }
+            schwebe.quest(p);
             p.sendActionBar(MM.deserialize(textStartBedrock));
             log(p, "Schwebeflug gestartet (Bedrock)");
             return;

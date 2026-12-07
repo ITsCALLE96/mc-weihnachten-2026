@@ -91,6 +91,7 @@ public final class SpawnElytraTest {
         Set<UUID> bedrock = new HashSet<>();
         Set<UUID> schwebt = new HashSet<>();
         List<String> effekte = new ArrayList<>();
+        List<UUID> quest = new ArrayList<>();
         List<BooleanSupplier> laufend = new ArrayList<>();
         SpawnElytra.Schwebe schwebe = new SpawnElytra.Schwebe() {
             public boolean hat(Player p) {
@@ -105,6 +106,10 @@ public final class SpawnElytraTest {
             public void nehmen(Player p) {
                 schwebt.remove(p.getUniqueId());
                 effekte.add("nehmen");
+            }
+
+            public void quest(Player p) {
+                quest.add(p.getUniqueId());
             }
         };
         SpawnElytra se = new SpawnElytra(p -> bedrock.contains(p.getUniqueId()), schwebe, laufend::add);
@@ -145,6 +150,7 @@ public final class SpawnElytraTest {
         se.starten(b.p);
         pruefe("Bedrock gleitet nicht", b.gleitet, false);
         pruefe("Bedrock bekommt sanften Fall", effekte, List.of("geben"));
+        pruefe("Bedrock: Abflug-Quest zählt auch ohne Gleiten (Java zählt über das Gleiten)", quest, List.of(b.uuid));
         pruefe("Hinweis Bedrock", b.hinweise, List.of("Schweben! Springen für einen Schub"));
         b.taste(se, true);
         laufend.removeIf(t -> !t.getAsBoolean());
