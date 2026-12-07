@@ -31,18 +31,20 @@ spawn-elytra:
   aktiv: true
   # Weihnachtsinsel am Nordweg und Brücke (Spawn & Welt 28.10.): sonst ~90 Blöcke Sturz. Kreis um die Insel, Kasten über der Brücke (x/z, je ab y)
   weitere-zonen:
-    - {mitte: "-1 -34", radius: 32, y-ab: 150}
-    - {von: "-4 -11", bis: "2 29", y-ab: 150}
+    - {mitte: "-17 -66", radius: 32, y-ab: 224}
+    - {von: "-20 -43", bis: "-14 -3", y-ab: 224}
   welt: world
-  mitte: "-1 47"
+  mitte: "-17 15"
   radius: 32
-  y-ab: 150
-  # Schub mit [F] wie Feuerwerksrakete Stufe 3 (Pascal 27.10.): Ticks, die er wirkt (Stufe 1 ≈ 20, 2 ≈ 30, 3 ≈ 45)
+  y-ab: 224
+  # Schub per Springen im Flug (beide Editionen) oder [F] (Java), wie Feuerwerksrakete Stufe 3 (Pascal 27.10.): Ticks, die er wirkt (Stufe 1 ≈ 20, 2 ≈ 30, 3 ≈ 45)
   schub-ticks: 45
   # Gleitflug startet ab dieser Fallhöhe (Blöcke), wenn darunter boden-frei Blöcke Luft sind (kleine Stufen auf der Insel lösen nicht aus)
   fall-ab: 2.5
   boden-frei: 4
-  text-start: "<gold>Gleiten! <gray>[F] für einen Schub"
+  text-start: "<gold>Gleiten! <gray>[F] oder Springen für einen Schub"
+  # Bedrock kann ohne Elytra nicht gleiten und schwebt mit sanftem Fall runter (07.12.)
+  text-start-bedrock: "<gold>Schweben! <gray>Springen für einen Schub"
   text-schub: "<gold>Schub!"
   # true schreibt jeden Zustandswechsel ins Server-Log (Fehlersuche)
   debug: false

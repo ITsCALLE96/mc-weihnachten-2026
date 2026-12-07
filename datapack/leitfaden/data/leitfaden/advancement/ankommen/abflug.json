@@ -33,7 +33,7 @@
       "",
       {
         "translate": "questbuch.ankommen.abflug.tun",
-        "fallback": "Just walk off the edge of the spawn island: the elytra opens by itself as you fall."
+        "fallback": "Just walk off the edge of the spawn island: the loan elytra carries you as you fall (Bedrock: you float)."
       },
       "\n",
       {
@@ -43,7 +43,7 @@
       },
       {
         "translate": "questbuch.ankommen.abflug.tipp",
-        "fallback": "Press F for a boost. The elytra is only on loan for this flight.",
+        "fallback": "Jump for one boost (Java: F works too). The elytra is only on loan for this flight.",
         "color": "gold"
       }
     ],

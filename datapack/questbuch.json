@@ -59,13 +59,13 @@
           },
           "de": {
             "titel": "Abflug!",
-            "tun": "Lauf auf der Spawn-Insel einfach über den Rand: Beim Fallen geht die Elytra von allein auf.",
-            "tipp": "Mit F gibst du Schub. Die Elytra ist nur für diesen Flug geliehen."
+            "tun": "Lauf auf der Spawn-Insel einfach über den Rand: Beim Fallen trägt dich die Leih-Elytra (Bedrock: du schwebst).",
+            "tipp": "Springen gibt einmal Schub (Java: auch F). Die Elytra ist nur für diesen Flug geliehen."
           },
           "en": {
             "titel": "Take-off!",
-            "tun": "Just walk off the edge of the spawn island: the elytra opens by itself as you fall.",
-            "tipp": "Press F for a boost. The elytra is only on loan for this flight."
+            "tun": "Just walk off the edge of the spawn island: the loan elytra carries you as you fall (Bedrock: you float).",
+            "tipp": "Jump for one boost (Java: F works too). The elytra is only on loan for this flight."
           }
         },
         {

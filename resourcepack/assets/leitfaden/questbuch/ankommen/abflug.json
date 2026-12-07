@@ -12,7 +12,7 @@
     {
       "text": {
         "translate": "questbuch.ankommen.abflug.schritt.2",
-        "fallback": "Just fall: the elytra opens by itself."
+        "fallback": "Just fall: the elytra opens by itself. On Bedrock you float."
       },
       "items": [
         "minecraft:elytra"
@@ -21,7 +21,7 @@
     {
       "text": {
         "translate": "questbuch.ankommen.abflug.schritt.3",
-        "fallback": "Press F for a boost and fly off."
+        "fallback": "Jump in mid-air for a boost. On Java, F works too."
       },
       "items": [
         "minecraft:firework_rocket"
