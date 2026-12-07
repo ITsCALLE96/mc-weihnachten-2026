@@ -29,9 +29,9 @@ bedrock:
   # MOTD in der Bedrock-Serverliste
   motd1: "Minecraft SMP"
   motd2: "Start am 27.11."
+  transport: nethernet   # 07.12.: Bedrock ab 26.60 verbindet nur noch über NetherNet; ältere RakNet-Clients und der RakNet-Ping gehen damit nicht
 remote:
   auth-type: floodgate
-  transport: both   # 06.12.: Standard nethernet lässt den direkten Beitritt (Server hinzufügen, BedrockConnect) nicht zu, beides ist nötig
 ```
 
 Werte im Repo (mit `server/konfig-setzen.py` in die erzeugten Dateien): `server/bedrock/floodgate-proxy-werte.txt` (`send-floodgate-data: true`, Statistik aus),
@@ -43,13 +43,18 @@ deshalb mit `--weich`, fehlende Schlüssel werden gemeldet). `username-prefix: "
 Für Floodgate 2.2.5 steht keine ausdrückliche 26.3-Freigabe dabei [?] (im Testnetz prüfen).
 **Deutsch für Bedrock** (Hinweis Questbuch-Session): eigene Texte über Geyser `locales/overrides/de_de.json`.
 
-## Stand 06.12.: Direktweg erst mit Update und `transport: both`
+## Stand 06./07.12.: Update und NetherNet
 
 Auf dem Server stand seit 30.10. Geyser 2.12.1 Build 1273 (Bedrock bis 26.52) mit dem Standard `transport: nethernet`. Ein RakNet-Ping auf UDP 19132 blieb unbeantwortet, dadurch kam ein direkter Beitritt
 („Server hinzufügen“, BedrockConnect auf der PlayStation) nicht an; ein PS5-Spieler mit Bedrock 1.26.63 scheiterte am 06.12. 18:39 (Fehlercode Terracotta, InitialConnection-149).
-**Nachtrag (06.12., 19:04):** Nach dem Einspielen meldete Geyser „NetherNet will not start … both are set to 19132“: Bei `transport: both` brauchen RakNet und NetherNet je einen eigenen UDP-Port, `webrtc-port` stand auf 0 (= derselbe Port). Folge: auch das Signaling auf TCP 19132 lief nicht. Bedrock-Clients ab 26.60 verbinden laut Geyser nur noch über NetherNet (RakNet läuft nur für ältere Clients weiter), eine PS5 mit 1.26.63 kommt über RakNet also nicht rein. Fix: `webrtc-port: 19133`, ufw `19133/udp`, in der FritzBox UDP 19133 (und TCP 19132, falls nicht vorhanden) an VM200 weiterleiten. Prüfen: Log ohne „will not start“, UDP 19133 und TCP 19132 lauschen. Unsicher: ob BedrockConnect/DNS-Umleitung und Relay-Apps (BedrockTogether) schon NetherNet sprechen, das hängt an diesen Diensten.
 
-Vorbereitet (erster Schritt): Build 1318 (Bedrock 26.40–26.66) und `transport: both`, eingespielt per `run.ps1` zusammen mit der Mod-Übersicht. Erst danach geht der Direktweg. Prüfen: RakNet-Ping beantwortet, danach Beitritt mit Handy und PS5.
+**Nachtrag (06.12., 19:04):** Nach dem Einspielen von Build 1318 mit `transport: both` meldete Geyser „NetherNet will not start … both are set to 19132“: RakNet und NetherNet brauchen dann je einen eigenen UDP-Port, `webrtc-port` stand auf 0 (= derselbe Port). Folge: auch das Signaling auf TCP 19132 lief nicht.
+
+**Neuer Ansatz (07.12., vorbereitet, noch nicht eingespielt):** `transport: nethernet` statt `both`, `webrtc-port: 0`, `signaling.mode: builtin`, `advertise-addresses: ["mc.grahl.cloud:19132", "192.168.178.78:19132"]`, zum Testen `nethernet-debug: true`. Kein zusätzlicher Port: TCP und UDP 19132 reichen. Die LAN-Adresse ist für Geräte im Heimnetz, von außen ist sie nicht erreichbar. Prüfen: Log „Built-in signaling started“, kein „will not start“, TCP 19132 lauscht, UDP 19132 offen. Mit nur NetherNet gehen ältere RakNet-Clients und der RakNet-Ping nicht mehr. Unsicher: ob BedrockConnect/DNS-Umleitung und Relay-Apps (BedrockTogether) NetherNet sprechen.
+
+**Hinweis AAAA/MyFritz (07.12., nichts geändert):** `mc.grahl.cloud` hat öffentlich neben der IPv4 auch einen IPv6-Eintrag (über den MyFritz-Namen), der nicht auf den Server zeigt. Die VM selbst löst nur IPv4 auf; das Einspielskript bricht ab, falls sie je eine IPv6 auflöst. Wenn Clients über IPv6 scheitern, ist das der erste Verdacht.
+
+Erster Schritt (eingespielt 06.12.): Build 1318 (Bedrock 26.40–26.66) und `transport: both`, zusammen mit der Mod-Übersicht.
 
 ## Whitelist
 
