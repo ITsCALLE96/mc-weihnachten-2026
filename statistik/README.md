@@ -71,3 +71,7 @@ Get-Content -Raw statistik/betrieb/einrichten.sh | ssh root@192.168.178.200 "ssh
 - Gespeichert in `besuche.json` neben dem Paket, 30 Tage. Wer ausgeblendet ist (oder nie gespielt hat), zählt nur ohne Namen; wer sich später ausblendet, wird rückwirkend namenlos.
 - Tab „Besucher“ und `GET /api/besuche` nur für `ADMIN_UUID` aus der Umgebung, für alle anderen 404.
 - Der Datenschutzhinweis im Seitenfuß nennt die Zählung; derselbe Satz gehört in den Discord-Datenschutztext.
+
+## Event-Chronik (07.12.)
+
+`chronik.mjs` schreibt Phasen, Missionsstufen (mit Gesamtzahl der Spenden) und „Erste“ ab der Eröffnung dauerhaft nach `<archiv>/<season>/chronik.json` (nur auf dem Server, enthält Namen und UUIDs). Läuft nachts nach dem Schnappschuss. Was einmal drinsteht, wird nicht mehr geändert.
