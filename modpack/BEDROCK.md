@@ -4,7 +4,7 @@ Bedrock-Spieler kommen über einen Übersetzer (Geyser) auf denselben Server wie
 
 ## So kommst du rein (3 Schritte)
 
-1. **Im Discord anmelden:** im Anmelde-Kanal auf den Knopf drücken und **Edition: Bedrock** wählen. Als Namen deinen **Xbox-Gamertag** eintragen, genau so geschrieben wie im Spiel. Erst danach stehst du auf der Whitelist.
+1. **Im Discord anmelden:** im Anmelde-Kanal auf den Knopf drücken und **Edition: Bedrock** wählen. Als Namen deinen **Xbox-Gamertag** eintragen, genau so geschrieben wie im Spiel. Erst danach stehst du auf der Whitelist. Auch wer schon mit Java angemeldet ist, braucht diese eigene Bedrock-Anmeldung. **Aber Achtung:** Ein Discord-Konto hat immer nur **eine** Anmeldung, die neue ersetzt die alte. Du willst Java und Bedrock behalten? Dann frag vorher im Discord.
 2. **Minecraft aktuell halten:** Bedrock immer auf die neueste Version updaten. Mit einer alten Version klappt der Beitritt nicht.
 3. **Server hinzufügen:** Spielen → **Server** → **Server hinzufügen**
    - Name: Weihnachtsprojekt
@@ -13,11 +13,11 @@ Bedrock-Spieler kommen über einen Übersetzer (Geyser) auf denselben Server wie
 
    Speichern, antippen, beitreten.
 
-> **Hinweis (06.12.):** Dieser direkte Weg funktioniert erst nach dem Geyser-Update, das gerade vorbereitet wird (der Server nahm bisher nur die neue Verbindungsart an). Bis dahin kann der Beitritt fehlschlagen. Sobald es läuft, steht das hier.
+> **Läuft (Stand 07.12.):** getestet mit Bedrock für Windows (1.26.65) und mit der PS5 über BedrockTogether.
 
 Im Spiel steht vor deinem Namen ein Punkt (z. B. `.Gamertag`). So erkennt der Server Bedrock-Spieler, das ist normal.
 
-**PlayStation, Xbox, Switch:** Konsolen können keine eigenen Server eintragen. Es gibt einen Umweg über eine geänderte DNS-Einstellung an der Konsole, der hat aber Nachteile beim Datenschutz. Frag bei Interesse im Discord nach, das entscheidet jeder (bzw. die Eltern) selbst.
+**PlayStation, Xbox, Switch:** Konsolen können keine eigenen Server eintragen. Mit der PS5 hat der Umweg über die Handy-App **BedrockTogether** geklappt (Handy und Konsole im selben WLAN, in der App `mc.grahl.cloud` und Port 19132 eintragen). Xbox und Switch sind nicht getestet. Anmelden musst du dich trotzdem wie in Schritt 1.
 
 ## Was geht
 
