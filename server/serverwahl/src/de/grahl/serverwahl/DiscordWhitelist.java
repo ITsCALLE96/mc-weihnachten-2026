@@ -55,6 +55,7 @@ import org.bukkit.plugin.Plugin;
  * Fällt jemand aus der Datei, wird er gekickt, sofern er nicht von Hand auf der Whitelist steht oder Op ist. Spielerdaten und Bauten bleiben.
  * Namensprüfung auf dem Server: Java über die Mojang-API, Bedrock über die GeyserMC-API (Gamertag → XUID → Floodgate-UUID).
  * Mehrere Discord-Server (Pascal 28.10.): Jeder Eintrag merkt sich die Guilds, die ihn freigeben; er fällt erst weg, wenn keine mehr übrig ist.
+ * Je Discord-Konto höchstens ein Java- und ein Bedrock-Konto (Pascal 07.12.); eine Anmeldung ersetzt nur den Eintrag derselben Edition.
  * Nur Guilds aus api.gilden werden angenommen.
  */
 final class DiscordWhitelist implements Listener {
@@ -267,20 +268,60 @@ final class DiscordWhitelist implements Listener {
         clans = c;
     }
 
-    /** Discord-ID → [uuid, name] aus der gemeinsamen Datei, null wenn nicht eingetragen (für Clans) */
-    String[] zuDiscord(String discord) {
+    /** Discord-ID → alle Konten [uuid, name] aus der gemeinsamen Datei, Java zuerst; leer wenn nicht eingetragen (für Clans) */
+    List<String[]> konten(String discord) {
         synchronized (schreibSperre) {
             try {
-                for (Eintrag e : lesen().eintraege) {
-                    if (discord.equals(e.discord)) {
-                        return new String[] {e.uuid, e.name};
-                    }
-                }
+                return alle(lesen(), discord).stream().map(e -> new String[] {e.uuid, e.name}).toList();
             } catch (IOException e) {
                 plugin.getLogger().warning("Clan/Team: Whitelist-Datei nicht lesbar: " + e.getMessage());
             }
         }
-        return null;
+        return List.of();
+    }
+
+    static String edition(Eintrag e) {
+        if (e.edition != null && !e.edition.isBlank()) {
+            return e.edition;
+        }
+        return e.name != null && e.name.startsWith(".") ? "bedrock" : "java";
+    }
+
+    /** Einträge einer Person, Java zuerst */
+    static List<Eintrag> alle(Datei d, String discord) {
+        return d.eintraege.stream().filter(e -> discord.equals(e.discord))
+                .sorted(java.util.Comparator.comparingInt(e -> edition(e).equals("java") ? 0 : 1)).toList();
+    }
+
+    /** Ergebnis einer Anmeldung: geschriebener Eintrag, neu angelegt?, ersetzter Name derselben Edition, Konto der anderen Edition */
+    record Ergebnis(Eintrag eintrag, boolean neu, String ersetzt, Eintrag andere) {
+    }
+
+    /** Eintrag der Edition anlegen oder ersetzen; der Eintrag der anderen Edition bleibt unberührt (Pascal 07.12.) */
+    static Ergebnis setzen(Datei d, String discord, String name, UUID uuid, String edition, String gilde) {
+        List<Eintrag> eigene = alle(d, discord);
+        Eintrag e = eigene.stream().filter(x -> edition(x).equals(edition)).findFirst().orElse(null);
+        Eintrag andere = eigene.stream().filter(x -> !edition(x).equals(edition)).findFirst().orElse(null);
+        boolean neu = e == null;
+        String ersetzt = neu || e.uuid.equals(uuid.toString()) ? null : e.name;
+        if (neu) {
+            e = new Eintrag();
+            e.discord = discord;
+            // Java steht vor Bedrock derselben Person: wer nur den ersten Treffer nimmt (Website), bekommt das Java-Konto
+            int vor = andere != null && edition.equals("java") ? d.eintraege.indexOf(andere) : -1;
+            if (vor < 0) {
+                d.eintraege.add(e);
+            } else {
+                d.eintraege.add(vor, e);
+            }
+        }
+        e.name = name;
+        e.uuid = uuid.toString();
+        e.edition = edition;
+        if (!e.gilden.contains(gilde)) {
+            e.gilden.add(gilde);
+        }
+        return new Ergebnis(e, neu, ersetzt, andere);
     }
 
     /** UUID → Discord-ID oder null (für Clans) */
@@ -394,37 +435,37 @@ final class DiscordWhitelist implements Listener {
     }
 
     /**
-     * Ein Discord-Konto hat genau ein MC-Konto, egal über welche Guild: Der letzte PUT gilt (anderer Name ersetzt den alten, die Freigaben der
-     * übrigen Guilds bleiben). Gehört das MC-Konto schon einem anderen Discord-Konto → 409.
+     * Je Discord-Konto ein Java- und ein Bedrock-Konto, egal über welche Guild: Der letzte PUT einer Edition gilt (anderer Name ersetzt den alten
+     * derselben Edition, die Freigaben der übrigen Guilds bleiben). Gehört das MC-Konto schon einem anderen Discord-Konto → 409.
      */
     private JsonObject eintragen(String discord, Konto k, String gilde) throws ApiFehler, IOException {
+        JsonObject o;
         synchronized (schreibSperre) {
             Datei d = lesen();
             if (belegtVonAnderem(k.uuid(), discord, d)) {
                 throw new ApiFehler(409, "belegt");
             }
-            Eintrag e = d.eintraege.stream().filter(a -> a.discord.equals(discord)).findFirst().orElse(null);
-            boolean neu = e == null;
-            if (neu) {
-                e = new Eintrag();
-                e.discord = discord;
-                d.eintraege.add(e);
-            } else if (!e.uuid.equals(k.uuid().toString())) {
-                plugin.getLogger().info("Discord-Whitelist: Discord " + discord + " wechselt von " + e.name + " zu " + k.name());
-            }
-            e.name = k.name();
-            e.uuid = k.uuid().toString();
-            e.edition = k.edition();
-            if (!e.gilden.contains(gilde)) {
-                e.gilden.add(gilde);
+            Ergebnis r = setzen(d, discord, k.name(), k.uuid(), k.edition(), gilde);
+            if (r.ersetzt() != null) {
+                plugin.getLogger().info("Discord-Whitelist: Discord " + discord + " wechselt von " + r.ersetzt() + " zu " + k.name());
             }
             schreiben(d);
             plugin.getLogger().info("Discord-Whitelist: +" + k.name() + " (" + k.edition() + ", Discord " + discord + ", Guild " + gilde + ")");
-            JsonObject o = kontoJson(k);
-            o.addProperty("neu", neu);
-            o.add("gilden", GSON.toJsonTree(e.gilden));
-            return o;
+            o = kontoJson(k);
+            o.addProperty("neu", r.neu());
+            o.add("gilden", GSON.toJsonTree(r.eintrag().gilden));
+            // für die Bot-Antwort: das Konto der anderen Edition bleibt eingetragen
+            o.addProperty("andere", r.andere() == null ? null : r.andere().name);
+            o.addProperty("andere_edition", r.andere() == null ? null : edition(r.andere()));
         }
+        if (clans != null && clans.aktiv()) {
+            try {
+                clans.angleichen(discord);   // das neue Konto kommt in den Clan der Person
+            } catch (RuntimeException ex) {
+                plugin.getLogger().warning("Clan/Team: Angleichen nach der Anmeldung fehlgeschlagen: " + ex);
+            }
+        }
+        return o;
     }
 
     /**

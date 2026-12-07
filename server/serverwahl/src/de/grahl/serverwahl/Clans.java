@@ -11,12 +11,14 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 import com.google.gson.JsonArray;
@@ -42,7 +44,8 @@ import org.bukkit.plugin.Plugin;
  * Clans in Selbstverwaltung über Discord (Pascal 01.11., Vertrag server/clans-api.md): Endpunkte /clans der Whitelist-API (nur Hub, gleicher
  * Zugang). Speicher ist LuckPerms: Gruppe clan-&lt;kürzel&gt; mit Präfix „&amp;&lt;farbe&gt;[KÜRZEL]“ (Priorität 100), Meta clan.name/farbe/leiter/gegruendet
  * und clan.einladung.&lt;uuid&gt; (Ablauf) an der Gruppe, Meta clan.seit am Mitglied. Die Anzeige (Tab, Chat, Kopf) macht Namen über den Präfix.
- * Discord-IDs ordnet die Whitelist-Datei Minecraft-Konten zu. Läuft im Thread der API (ein Thread, also nacheinander); LuckPerms-Aufrufe
+ * Discord-IDs ordnet die Whitelist-Datei Minecraft-Konten zu (je Person ein Java- und ein Bedrock-Konto, Pascal 07.12.): Clan-Mitgliedschaft,
+ * Austritt und Einladungen gelten für die Person, also für alle ihre Konten; Listen zeigen jede Person einmal. Läuft im Thread der API (ein Thread, also nacheinander); LuckPerms-Aufrufe
  * blockieren dort mit join(), Bukkit-Daten (bekannte Spielernamen) holt callSyncMethod vom Haupt-Thread.
  */
 final class Clans {
@@ -92,8 +95,8 @@ final class Clans {
 
     /** Zuordnung Discord ↔ Minecraft aus der Whitelist-Datei */
     interface Konten {
-        /** Discord-ID → [uuid, name] oder null */
-        String[] zuDiscord(String discord);
+        /** Discord-ID → alle Konten [uuid, name], Java zuerst; leer wenn nicht eingetragen */
+        List<String[]> alle(String discord);
 
         /** UUID → Discord-ID oder null */
         String discordVon(UUID uuid);
@@ -224,6 +227,86 @@ final class Clans {
     private record Mitglied(UUID uuid, String name, Instant seit) {
     }
 
+    /** je Person ein Konto (das erste ihrer Konten, das dabei ist), Reihenfolge nach dem ersten Auftreten; ohne Discord zählt jedes Konto */
+    static List<UUID> personen(List<UUID> konten, Function<UUID, String> discordVon, Function<String, List<UUID>> alle) {
+        Set<UUID> da = new HashSet<>(konten);
+        LinkedHashSet<UUID> ergebnis = new LinkedHashSet<>();
+        for (UUID u : konten) {
+            String d = discordVon.apply(u);
+            ergebnis.add(d == null ? u : alle.apply(d).stream().filter(da::contains).findFirst().orElse(u));
+        }
+        return new ArrayList<>(ergebnis);
+    }
+
+    private List<UUID> uuids(String discord) {
+        return konten.alle(discord).stream().map(k -> UUID.fromString(k[0])).toList();
+    }
+
+    private List<Mitglied> jePerson(List<Mitglied> m) {
+        List<UUID> wer = personen(m.stream().map(Mitglied::uuid).toList(), konten::discordVon, this::uuids);
+        return wer.stream().map(u -> m.stream().filter(x -> x.uuid().equals(u)).findFirst().orElseThrow()).toList();
+    }
+
+    /** Clan der Person: der erste, in dem eines ihrer Konten ist */
+    private Group clanVonPerson(List<UUID> us) {
+        for (UUID u : us) {
+            Group g = clanVon(u);
+            if (g != null) {
+                return g;
+            }
+        }
+        return null;
+    }
+
+    /** ist eines der Konten die Leitung? */
+    private static boolean leitet(Group g, List<UUID> us) {
+        String l = meta(g, M_LEITER);
+        return l != null && us.stream().anyMatch(u -> u.toString().equals(l));
+    }
+
+    private static boolean eingeladen(Group g, List<UUID> us, Instant jetzt) {
+        return us.stream().anyMatch(u -> {
+            String bis = meta(g, M_EINLADUNG + u);
+            return bis != null && istGueltig(bis, jetzt);
+        });
+    }
+
+    /** Einladungen aller Konten entfernen; true, wenn eine da war */
+    private boolean einladungenWeg(Group g, List<UUID> us) {
+        boolean da = false;
+        for (UUID u : us) {
+            if (meta(g, M_EINLADUNG + u) != null) {
+                metaSetzen(g, M_EINLADUNG + u, null);
+                da = true;
+            }
+        }
+        if (da) {
+            gruppeAendern(g);
+        }
+        return da;
+    }
+
+    /** Konten derselben Person ohne Clan in den Clan der Person nehmen (z. B. Bedrock nachträglich angemeldet) */
+    synchronized void angleichen(String discord) {
+        if (!aktiv) {
+            return;
+        }
+        List<UUID> us = uuids(discord);
+        if (us.size() < 2) {
+            return;
+        }
+        Group g = clanVonPerson(us);
+        if (g == null) {
+            return;
+        }
+        for (UUID u : us) {
+            if (clanVon(u) == null) {
+                eintreten(u, g);
+                plugin.getLogger().info("Clan/Team: zweites Konto in " + kuerzelVon(g) + " aufgenommen");
+            }
+        }
+    }
+
     private static String meta(Group g, String key) {
         return g.getNodes(NodeType.META).stream().filter(n -> n.getMetaKey().equals(key)).map(MetaNode::getMetaValue).findFirst().orElse(null);
     }
@@ -297,14 +380,18 @@ final class Clans {
     }
 
     private JsonObject clanJson(Group g) {
-        List<Mitglied> m = mitglieder(g);
+        List<Mitglied> alleKonten = mitglieder(g);
+        List<Mitglied> m = jePerson(alleKonten);
         JsonObject o = new JsonObject();
         o.addProperty("kuerzel", kuerzelVon(g));
         o.addProperty("name", meta(g, M_NAME));
         o.addProperty("farbe", meta(g, M_FARBE));
         o.addProperty("gegruendet", meta(g, M_GEGRUENDET));
         String leiter = meta(g, M_LEITER);
-        Mitglied l = m.stream().filter(x -> x.uuid().toString().equals(leiter)).findFirst().orElse(null);
+        String leiterDiscord = alleKonten.stream().filter(x -> x.uuid().toString().equals(leiter)).findFirst()
+                .map(x -> konten.discordVon(x.uuid())).orElse(null);
+        Mitglied l = m.stream().filter(x -> x.uuid().toString().equals(leiter)
+                || leiterDiscord != null && leiterDiscord.equals(konten.discordVon(x.uuid()))).findFirst().orElse(null);
         o.add("leiter", l == null ? JsonNull.INSTANCE : person(l.uuid(), l.name()));
         JsonArray a = new JsonArray();
         for (Mitglied x : m) {
@@ -366,13 +453,13 @@ final class Clans {
     }
 
     /** nach einem Austritt: Leitung nachrücken lassen oder auflösen; liefert [neuer Leiter UUID oder null, aufgelöst] */
-    private Object[] nachAustritt(Group g, UUID weg) {
-        List<Mitglied> rest = mitglieder(g).stream().filter(x -> !x.uuid().equals(weg)).toList();
+    private Object[] nachAustritt(Group g, List<UUID> weg) {
+        List<Mitglied> rest = jePerson(mitglieder(g).stream().filter(x -> !weg.contains(x.uuid())).toList());
         if (rest.isEmpty()) {
             aufloesen(g);
             return new Object[] {null, true};
         }
-        if (weg.toString().equals(meta(g, M_LEITER))) {
+        if (leitet(g, weg)) {
             UUID neu = rest.get(0).uuid();
             metaSetzen(g, M_LEITER, neu.toString());
             gruppeAendern(g);
@@ -383,9 +470,10 @@ final class Clans {
 
     private List<String> aufloesen(Group g) {
         List<String> namen = new ArrayList<>();
-        for (Mitglied m : mitglieder(g)) {
+        List<Mitglied> alle = mitglieder(g);
+        jePerson(alle).forEach(m -> namen.add(m.name()));
+        for (Mitglied m : alle) {
             austreten(m.uuid(), g);
-            namen.add(m.name());
         }
         lp.getGroupManager().deleteGroup(g).join();
         plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + " aufgelöst" + (namen.isEmpty() ? "" : " (" + String.join(", ", namen) + ")"));
@@ -394,12 +482,14 @@ final class Clans {
 
     // ---------- API ----------
 
+    /** erstes Konto der Person (Java vor Bedrock); gleicht dabei ein neues zweites Konto an den Clan an */
     private String[] konto(String discord) throws DiscordWhitelist.ApiFehler {
-        String[] k = konten.zuDiscord(discord);
-        if (k == null) {
+        List<String[]> k = konten.alle(discord);
+        if (k.isEmpty()) {
             throw new DiscordWhitelist.ApiFehler(404, "konto");
         }
-        return k;
+        angleichen(discord);
+        return k.get(0);
     }
 
     private static String von(String s) throws DiscordWhitelist.ApiFehler {
@@ -488,17 +578,18 @@ final class Clans {
             return new Antwort(200, o);
         }
         if (methode.equals("GET") && n == 3 && teile[1].equals("von")) {
-            String[] k = konto(von(teile[2]));
-            UUID u = UUID.fromString(k[0]);
-            Group g = clanVon(u);
+            String d = von(teile[2]);
+            konto(d);
+            List<UUID> us = uuids(d);
+            Group g = clanVonPerson(us);
             JsonObject o = new JsonObject();
             o.add("clan", g == null ? JsonNull.INSTANCE : clanJson(g));
             JsonArray e = new JsonArray();
             Instant jetzt = Instant.now();
             for (Group c : clanGruppen()) {
-                String bis = meta(c, M_EINLADUNG + u);
+                String bis = us.stream().map(u -> meta(c, M_EINLADUNG + u)).filter(x -> x != null && istGueltig(x, jetzt)).findFirst().orElse(null);
                 try {
-                    if (bis != null && Instant.parse(bis).isAfter(jetzt)) {
+                    if (bis != null) {
                         JsonObject x = new JsonObject();
                         x.addProperty("kuerzel", kuerzelVon(c));
                         x.addProperty("name", meta(c, M_NAME));
@@ -515,24 +606,23 @@ final class Clans {
         }
         if (methode.equals("DELETE") && n == 3 && teile[1].equals("von")) {
             // DSGVO-Löschen (Leitung 01.11.): Person aus ihrem Clan (Nachfolge/Auflösung wie beim Austritt) und aus allen offenen Einladungen
-            String[] k = konto(von(teile[2]));
-            UUID u = UUID.fromString(k[0]);
-            Group g = clanVon(u);
+            String d = von(teile[2]);
+            String[] k = konto(d);
+            List<UUID> us = uuids(d);
+            Group g = clanVonPerson(us);
             JsonObject o = new JsonObject();
             o.addProperty("clan", g == null ? null : kuerzelVon(g));
             boolean weg = false;
             String neuerLeiter = null;
             if (g != null) {
-                austreten(u, g);
-                Object[] folge = nachAustritt(g, u);
+                us.forEach(u -> austreten(u, g));
+                Object[] folge = nachAustritt(g, us);
                 weg = (Boolean) folge[1];
                 neuerLeiter = folge[0] == null ? null : konten.discordVon((UUID) folge[0]);
             }
             int einladungen = 0;
             for (Group c : clanGruppen()) {
-                if (meta(c, M_EINLADUNG + u) != null) {
-                    metaSetzen(c, M_EINLADUNG + u, null);
-                    gruppeAendern(c);
+                if (einladungenWeg(c, us)) {
                     einladungen++;
                 }
             }
@@ -550,7 +640,7 @@ final class Clans {
             String[] k = konto(d);
             UUID u = UUID.fromString(k[0]);
             String kuerzel = pruefen(feld(rumpf, "kuerzel"), feld(rumpf, "name"), feld(rumpf, "farbe"));
-            Group alt = clanVon(u);
+            Group alt = clanVonPerson(uuids(d));
             if (alt != null) {
                 DiscordWhitelist.ApiFehler f = new DiscordWhitelist.ApiFehler(409, "im-clan");
                 f.extra.addProperty("clan", kuerzelVon(alt));
@@ -564,7 +654,7 @@ final class Clans {
             metaSetzen(g, M_LEITER, u.toString());
             metaSetzen(g, M_GEGRUENDET, Instant.now().toString());
             gruppeAendern(g);
-            eintreten(u, g);
+            uuids(d).forEach(x -> eintreten(x, g));
             plugin.getLogger().info("Clan/Team: +" + kuerzel + " von " + k[1]);
             return new Antwort(201, clanJson(g));
         }
@@ -572,7 +662,8 @@ final class Clans {
             Group g = gruppeHolen(teile[1]);
             if (methode.equals("POST") && n == 3) {
                 String d = von(feld(rumpf, "von"));
-                if (!konto(d)[0].equals(meta(g, M_LEITER))) {
+                konto(d);
+                if (!leitet(g, uuids(d))) {
                     throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
                 }
                 String an = von(feld(rumpf, "an"));
@@ -580,17 +671,19 @@ final class Clans {
                     throw new DiscordWhitelist.ApiFehler(400, "selbst");
                 }
                 String[] ziel = konto(an);
-                Group dessen = clanVon(UUID.fromString(ziel[0]));
+                List<UUID> zielKonten = uuids(an);
+                Group dessen = clanVonPerson(zielKonten);
                 if (dessen != null && dessen.getName().equals(g.getName())) {
                     throw new DiscordWhitelist.ApiFehler(409, "schon-mitglied");
                 }
                 Instant jetztE = Instant.now();
                 long offen = g.getNodes(NodeType.META).stream().filter(x -> x.getMetaKey().startsWith(M_EINLADUNG)
-                        && !x.getMetaKey().equals(M_EINLADUNG + ziel[0]) && istGueltig(x.getMetaValue(), jetztE)).count();
+                        && zielKonten.stream().noneMatch(z -> x.getMetaKey().equals(M_EINLADUNG + z)) && istGueltig(x.getMetaValue(), jetztE)).count();
                 if (offen >= MAX_EINLADUNGEN) {
                     throw new DiscordWhitelist.ApiFehler(409, "einladungen-voll");
                 }
                 Instant bis = Instant.now().plus(Duration.ofDays(einladungTage));
+                einladungenWeg(g, zielKonten);
                 metaSetzen(g, M_EINLADUNG + ziel[0], bis.toString());
                 gruppeAendern(g);
                 plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + " lädt " + ziel[1] + " ein");
@@ -608,16 +701,12 @@ final class Clans {
             if (methode.equals("DELETE") && n == 4) {
                 String d = von(q.get("von"));
                 String ziel = von(teile[3]);
-                String[] wer = konto(d);
-                boolean darf = d.equals(ziel) || wer[0].equals(meta(g, M_LEITER));
+                konto(d);
+                boolean darf = d.equals(ziel) || leitet(g, uuids(d));
                 if (!darf) {
                     throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
                 }
-                String[] z = konten.zuDiscord(ziel);
-                if (z != null) {
-                    metaSetzen(g, M_EINLADUNG + z[0], null);
-                    gruppeAendern(g);
-                }
+                einladungenWeg(g, uuids(ziel));
                 return new Antwort(200, new JsonObject());
             }
         }
@@ -626,30 +715,22 @@ final class Clans {
             if (methode.equals("POST") && n == 3) {
                 String d = von(feld(rumpf, "von"));
                 String[] k = konto(d);
-                UUID u = UUID.fromString(k[0]);
-                String bis = meta(g, M_EINLADUNG + u);
-                boolean gueltig;
-                try {
-                    gueltig = bis != null && Instant.parse(bis).isAfter(Instant.now());
-                } catch (RuntimeException e) {
-                    gueltig = false;
-                }
-                if (!gueltig) {
+                List<UUID> us = uuids(d);
+                if (!eingeladen(g, us, Instant.now())) {
                     throw new DiscordWhitelist.ApiFehler(403, "keine-einladung");
                 }
-                Group alt = clanVon(u);
+                Group alt = clanVonPerson(us);
                 String verlassen = null;
                 String aufgeloest = null;
                 if (alt != null && !alt.getName().equals(g.getName())) {
                     verlassen = kuerzelVon(alt);
-                    austreten(u, alt);
-                    if ((Boolean) nachAustritt(alt, u)[1]) {
+                    us.forEach(u -> austreten(u, alt));
+                    if ((Boolean) nachAustritt(alt, us)[1]) {
                         aufgeloest = verlassen;
                     }
                 }
-                metaSetzen(g, M_EINLADUNG + u, null);
-                gruppeAendern(g);
-                eintreten(u, g);
+                einladungenWeg(g, us);
+                us.forEach(u -> eintreten(u, g));
                 plugin.getLogger().info("Clan/Team: " + k[1] + " → " + kuerzelVon(g) + (verlassen == null ? "" : " (vorher " + verlassen + ")"));
                 JsonObject o = new JsonObject();
                 o.add("clan", clanJson(g));
@@ -660,18 +741,18 @@ final class Clans {
             if (methode.equals("DELETE") && n == 4) {
                 String d = von(q.get("von"));
                 String ziel = von(teile[3]);
-                String[] wer = konto(d);
+                konto(d);
                 String[] z = konto(ziel);
                 boolean selbst = d.equals(ziel);
-                if (!selbst && !wer[0].equals(meta(g, M_LEITER))) {
+                if (!selbst && !leitet(g, uuids(d))) {
                     throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
                 }
-                UUID zu = UUID.fromString(z[0]);
-                Group dessen = clanVon(zu);
+                List<UUID> zu = uuids(ziel);
+                Group dessen = clanVonPerson(zu);
                 if (dessen == null || !dessen.getName().equals(g.getName())) {
                     throw new DiscordWhitelist.ApiFehler(404, "kein-mitglied");
                 }
-                austreten(zu, g);
+                zu.forEach(u -> austreten(u, g));
                 Object[] folge = nachAustritt(g, zu);
                 plugin.getLogger().info("Clan/Team: " + z[1] + (selbst ? " verlässt " : " fliegt aus ") + kuerzelVon(g));
                 JsonObject o = new JsonObject();
@@ -686,11 +767,13 @@ final class Clans {
         if (methode.equals("PUT") && n == 3 && teile[2].equals("leiter")) {
             Group g = gruppeHolen(teile[1]);
             String d = von(feld(rumpf, "von"));
-            if (!konto(d)[0].equals(meta(g, M_LEITER))) {
+            konto(d);
+            if (!leitet(g, uuids(d))) {
                 throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
             }
-            String[] z = konto(von(feld(rumpf, "an")));
-            Group dessen = clanVon(UUID.fromString(z[0]));
+            String an = von(feld(rumpf, "an"));
+            String[] z = konto(an);
+            Group dessen = clanVonPerson(uuids(an));
             if (dessen == null || !dessen.getName().equals(g.getName())) {
                 throw new DiscordWhitelist.ApiFehler(404, "kein-mitglied");
             }
@@ -703,8 +786,8 @@ final class Clans {
             Group g = gruppeHolen(teile[1]);
             String k = kuerzelVon(g);
             String wer = q.get("von");
-            String[] admin = wer == null || !wer.matches("\\d{5,25}") ? null : konten.zuDiscord(wer);
-            plugin.getLogger().info("Clan/Team: " + k + " gelöscht von " + (admin != null ? admin[1] + " (Discord " + wer + ")" : wer == null ? "?" : "Discord " + wer));
+            List<String[]> admin = wer == null || !wer.matches("\\d{5,25}") ? List.of() : konten.alle(wer);
+            plugin.getLogger().info("Clan/Team: " + k + " gelöscht von " + (!admin.isEmpty() ? admin.get(0)[1] + " (Discord " + wer + ")" : wer == null ? "?" : "Discord " + wer));
             List<String> namen = aufloesen(g);
             JsonObject o = new JsonObject();
             o.addProperty("aufgeloest", k);

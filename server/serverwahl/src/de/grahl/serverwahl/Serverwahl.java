@@ -391,8 +391,8 @@ public final class Serverwahl extends JavaPlugin implements Listener {
             DiscordWhitelist dw = discordWhitelist;
             clans = new Clans(this, new Clans.Konten() {
                 @Override
-                public String[] zuDiscord(String discord) {
-                    return dw.zuDiscord(discord);
+                public java.util.List<String[]> alle(String discord) {
+                    return dw.konten(discord);
                 }
 
                 @Override
