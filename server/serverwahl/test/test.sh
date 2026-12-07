@@ -31,3 +31,4 @@ rm -rf "$hier/build/test" && mkdir -p "$hier/build/test"
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.XaeroWeltIdTest
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.ModKanaeleTest
 "${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.ZweiKontenTest
+"${javac%c}" -cp "$hier/build/test$t$cp" de.grahl.serverwahl.SpawnElytraTest

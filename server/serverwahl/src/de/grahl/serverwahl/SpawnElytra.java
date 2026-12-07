@@ -3,6 +3,9 @@ package de.grahl.serverwahl;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 
@@ -14,22 +17,80 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityToggleGlideEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 /**
  * Einmal-Elytra am Spawn (Pascal 27.10.): Wer in der Zone (Kreis um die Insel, ab einer Höhe) stand und von der Insel springt, gleitet
  * im freien Fall automatisch ohne Item (Pascal 28.10., vorher Doppelsprung), F (Hand tauschen) gibt einmal Schub wie eine Feuerwerksrakete (Stufe 3, Pascal 27.10.). Nach der Landung ist sie weg,
  * Fallschaden gibt es in dem Flug keinen. Nur Überleben und Abenteuer; Ops im Kreativmodus fliegen normal.
+ * <p>Beide Editionen (Pascal 07.12.): Den Schub gibt es auch per Springen im Flug. Bedrock kennt das Gleiten ohne Elytra nicht, dort
+ * schwebt man mit sanftem Fall runter, bis man landet.
  */
 @SuppressWarnings("deprecation") // isOnGround kommt vom Client, reicht hier (nur Flugende, kein Schutz)
 final class SpawnElytra implements Listener {
 
-    private final org.bukkit.plugin.Plugin plugin;
+    /** Sanfter Fall für Bedrock; eigene Schnittstelle, damit sich der Ablauf ohne Server testen lässt */
+    interface Schwebe {
+        boolean hat(Player p);
+
+        void geben(Player p);
+
+        void nehmen(Player p);
+    }
+
+    /** endlich (3 Minuten), falls das Ende des Flugs einmal nicht ankommt; ein Flug dauert nur Sekunden */
+    private static final int SCHWEBE_TICKS = 3600;
+
+    private org.bukkit.plugin.Plugin plugin;
+    private final Predicate<Player> bedrock;
+    private final Schwebe schwebe;
+    /** führt den Schub jeden Tick aus, bis er false liefert */
+    private final Consumer<BooleanSupplier> takt;
 
     SpawnElytra(org.bukkit.plugin.Plugin plugin) {
+        this(SpawnElytra::istBedrock, new Schwebe() {
+            public boolean hat(Player p) {
+                return p.hasPotionEffect(PotionEffectType.SLOW_FALLING);
+            }
+
+            public void geben(Player p) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, SCHWEBE_TICKS, 0, false, false, true));
+            }
+
+            public void nehmen(Player p) {
+                p.removePotionEffect(PotionEffectType.SLOW_FALLING);
+            }
+        }, schritt -> new org.bukkit.scheduler.BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!schritt.getAsBoolean()) {
+                    cancel();
+                }
+            }
+        }.runTaskTimer(plugin, 0L, 1L));
         this.plugin = plugin;
+    }
+
+    SpawnElytra(Predicate<Player> bedrock, Schwebe schwebe, Consumer<BooleanSupplier> takt) {
+        this.bedrock = bedrock;
+        this.schwebe = schwebe;
+        this.takt = takt;
+    }
+
+    /** Floodgate fragen (kennt auch verknüpfte Konten); ohne Floodgate zählt die Form der Bedrock-UUID */
+    private static boolean istBedrock(Player p) {
+        try {
+            Class<?> api = Class.forName("org.geysermc.floodgate.api.FloodgateApi");
+            Object instanz = api.getMethod("getInstance").invoke(null);
+            return (Boolean) api.getMethod("isFloodgatePlayer", UUID.class).invoke(instanz, p.getUniqueId());
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return p.getUniqueId().getMostSignificantBits() == 0;
+        }
     }
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
@@ -58,12 +119,15 @@ final class SpawnElytra implements Listener {
     /** Dauer des Schubs in Ticks: Rakete Stufe 1/2/3 brennt ~20/30/40–51 Ticks */
     private int schubTicks;
     private String textStart;
+    private String textStartBedrock;
     private String textSchub;
     /** Zustandswechsel ins Server-Log (Fehlersuche) */
     private boolean debug;
 
     /** im Gleitflug der Spawn-Elytra */
     private final Set<UUID> fliegend = new HashSet<>();
+    /** hat den sanften Fall von uns bekommen (ein eigener Trank bleibt unberührt) */
+    private final Set<UUID> geschenkt = new HashSet<>();
     /** Schub in diesem Flug schon verbraucht */
     private final Set<UUID> geschoben = new HashSet<>();
     /** stand in der Zone auf dem Boden: der nächste freie Fall startet den Gleitflug */
@@ -104,7 +168,8 @@ final class SpawnElytra implements Listener {
         schubTicks = c.getInt("schub-ticks", 45);
         fallAb = c.getDouble("fall-ab", 2.5);
         bodenFrei = c.getInt("boden-frei", 4);
-        textStart = c.getString("text-start", "<gold>Gleiten! <gray>[F] für einen Schub");
+        textStart = c.getString("text-start", "<gold>Gleiten! <gray>[F] oder Springen für einen Schub");
+        textStartBedrock = c.getString("text-start-bedrock", "<gold>Schweben! <gray>Springen für einen Schub");
         textSchub = c.getString("text-schub", "<gold>Schub!");
         debug = c.getBoolean("debug", false);
     }
@@ -185,10 +250,19 @@ final class SpawnElytra implements Listener {
         return true;
     }
 
-    private void starten(Player p) {
+    void starten(Player p) {
         UUID id = p.getUniqueId();
         bereit.remove(id);
         fliegend.add(id);
+        if (bedrock.test(p)) {
+            if (!schwebe.hat(p)) {
+                geschenkt.add(id);
+                schwebe.geben(p);
+            }
+            p.sendActionBar(MM.deserialize(textStartBedrock));
+            log(p, "Schwebeflug gestartet (Bedrock)");
+            return;
+        }
         p.setGliding(true);
         p.sendActionBar(MM.deserialize(textStart));
         log(p, "Gleitflug gestartet (gliding " + p.isGliding() + ")");
@@ -202,6 +276,7 @@ final class SpawnElytra implements Listener {
         }
     }
 
+    /** Java: F (Hand tauschen) */
     @EventHandler(ignoreCancelled = true)
     public void beimSchub(PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
@@ -210,23 +285,41 @@ final class SpawnElytra implements Listener {
             return;
         }
         e.setCancelled(true);
+        schieben(p);
+    }
+
+    /** Beide Editionen: Springen im Flug. Nur frisch gedrückt, die vom Absprung noch gehaltene Taste zählt nicht */
+    @EventHandler
+    public void beimSpringen(PlayerInputEvent e) {
+        Player p = e.getPlayer();
+        UUID id = p.getUniqueId();
+        // während des Ereignisses ist getCurrentInput noch der Stand davor
+        if (!fliegend.contains(id) || geschoben.contains(id) || !e.getInput().isJump() || p.getCurrentInput().isJump()) {
+            return;
+        }
+        if (!bedrock.test(p) && !p.isGliding()) {
+            return;
+        }
+        schieben(p);
+    }
+
+    private void schieben(Player p) {
+        UUID id = p.getUniqueId();
+        boolean schwebend = bedrock.test(p);
         geschoben.add(id);
         p.sendActionBar(MM.deserialize(textSchub));
+        log(p, "Schub");
         // wie FireworkRocketEntity beim Gleiten: jeden Tick v += d·0,1 + (d·1,5 − v)·0,5, solange die Rakete brennt
-        new org.bukkit.scheduler.BukkitRunnable() {
-            private int rest = schubTicks;
-
-            @Override
-            public void run() {
-                if (rest-- <= 0 || !p.isOnline() || !p.isGliding() || !fliegend.contains(id)) {
-                    cancel();
-                    return;
-                }
-                org.bukkit.util.Vector d = p.getLocation().getDirection();
-                org.bukkit.util.Vector v = p.getVelocity();
-                p.setVelocity(v.add(d.clone().multiply(0.1).add(d.multiply(1.5).subtract(v).multiply(0.5))));
+        int[] rest = {schubTicks};
+        takt.accept(() -> {
+            if (rest[0]-- <= 0 || !p.isOnline() || !fliegend.contains(id) || !schwebend && !p.isGliding()) {
+                return false;
             }
-        }.runTaskTimer(plugin, 0L, 1L);
+            org.bukkit.util.Vector d = p.getLocation().getDirection();
+            org.bukkit.util.Vector v = p.getVelocity();
+            p.setVelocity(v.add(d.clone().multiply(0.1).add(d.multiply(1.5).subtract(v).multiply(0.5))));
+            return true;
+        });
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -244,6 +337,7 @@ final class SpawnElytra implements Listener {
     @EventHandler
     public void beimVerlassen(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
+        sanftenFallNehmen(e.getPlayer());
         bereit.remove(id);
         fliegend.remove(id);
         geschoben.remove(id);
@@ -262,12 +356,19 @@ final class SpawnElytra implements Listener {
         }
     }
 
-    private void beenden(Player p) {
+    private void sanftenFallNehmen(Player p) {
+        if (geschenkt.remove(p.getUniqueId())) {
+            schwebe.nehmen(p);
+        }
+    }
+
+    void beenden(Player p) {
         log(p, "Flug beendet");
         if (fliegend.remove(p.getUniqueId())) {
             gelandet.put(p.getUniqueId(), System.currentTimeMillis());
         }
         geschoben.remove(p.getUniqueId());
+        sanftenFallNehmen(p);
         p.setGliding(false);
     }
 }
