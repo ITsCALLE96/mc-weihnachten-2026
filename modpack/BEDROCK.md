@@ -23,6 +23,8 @@ Im Spiel steht vor deinem Namen ein Punkt (z. B. `.Gamertag`). So erkennt der Se
 
 Gleiten gibt es auf Bedrock nicht, da hilft auch kein Flügelschlagen: Du **schwebst** gemütlich runter. **Springen** gibt dir in der Luft einmal Schub in Blickrichtung. Hinsehen, wo du hinwillst, dann drücken.
 
+> **Getestet (07.12.):** Bedrock schwebt und bekommt den Schub per Springen. Mit Java gehen F und Springen.
+
 ## Was geht
 
 - Ganz normal spielen: bauen, abbauen, handeln, kämpfen, in derselben Welt wie die Java-Spieler
