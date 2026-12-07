@@ -21,7 +21,7 @@ Spaß und Gesprächsstoff in der Gruppe: Bestenlisten mit witzigen Titeln, Spiel
 ## Capabilities and Constraints
 
 - Daten nur aus Vanilla-Dateien und Server-Logs, kein Plugin; Vertrag: `DATENFORMAT.md`
-- Standardmäßig alle sichtbar, Widerspruch per Klick im Discord (Community-Bot), Discord verlassen ⇒ ausgeblendet; Ausgeblendete fehlen überall
+- Standardmäßig alle sichtbar, Widerspruch per Klick im Discord (Community-Bot), Discord verlassen ⇒ ausgeblendet; Ausgeblendete fehlen mit Namen überall und zählen nur anonym in den Server-Summen
 - Keine Drittanbieter-Ressourcen im Browser (Schrift, Köpfe, alles selbst ausgeliefert)
 - Servername ist noch Platzhalter („Weihnachtsserver“), an einer Stelle änderbar
 - Fertig zum Start Sa 05.12.2026

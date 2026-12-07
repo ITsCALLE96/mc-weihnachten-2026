@@ -514,9 +514,9 @@ function ansichtWertliste(k) {
 
 function tagesSaeulen(tage, uuid) {
   // In „Allzeit“ liegen Wochen ohne Server zwischen den Seasons – leere Tage weglassen
-  if (ansicht === 'allzeit') tage = tage.filter((t) => Object.keys(t.min).length);
+  if (ansicht === 'allzeit') tage = tage.filter((t) => Object.keys(t.min).length || (!uuid && t.anonym));
   if (!tage.length) return '<p class="leer">Noch keine Spielzeit.</p>';
-  const werte = tage.map((t) => (uuid ? t.min[uuid] ?? 0 : Object.values(t.min).reduce((a, b) => a + b, 0)));
+  const werte = tage.map((t) => (uuid ? t.min[uuid] ?? 0 : Object.values(t.min).reduce((a, b) => a + b, t.anonym ?? 0)));
   const max = Math.max(1, ...werte);
   const saeulen = tage.map((t, i) => {
     const d = new Date(`${t.datum}T12:00:00`);

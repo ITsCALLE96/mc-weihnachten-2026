@@ -1,5 +1,6 @@
 // Auswertung: Statistiken + Logereignisse → JSON aus DATENFORMAT.md (/api/daten).
-// Datenschutz: ausgeblendete Spieler (sichtbar(uuid) === false) tauchen nirgends auf.
+// Datenschutz: ausgeblendete Spieler (sichtbar(uuid) === false) tauchen nirgends auf; zaehltMit(uuid) lässt sie
+// anonym in Server-Summen und Tageskurve mitzählen.
 import { WERT, BESTENLISTEN, SPRUECHE, platzEinsText, FAKTEN } from './titel.mjs';
 import { fmt, nachEinheit } from './format.mjs';
 import { isoBerlin } from './zeit.mjs';
@@ -110,7 +111,7 @@ export function versteckteNamenRegex(namen, sichtbar) {
 
 // --- Hauptfunktion ---------------------------------------------------------------------
 
-export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sichtbar, sprache, optionen = {}, jetzt, laeuft = true, vorher = null }) {
+export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sichtbar, zaehltMit = sichtbar, sprache, optionen = {}, jetzt, laeuft = true, vorher = null }) {
   const statistiken = mitTodesarten(roheStatistiken, ereignisse);
   const hilfe = erzeugeHilfe(sprache);
   const versteckt = versteckteNamenRegex(namen, sichtbar);
@@ -148,8 +149,10 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
     s.w = {};
     for (const n of wNamen) s.w[n] = WERT[n](s.werte, hilfe) || 0;
   }
+  // Server-Summen: alle Mitzählenden, auch ohne Namen. gesamt.spieler bleibt die Zahl der sichtbaren.
+  const summanden = [...statistiken].filter(([u]) => zaehltMit(u)).map(([, werte]) => ({ werte }));
   const gesamt = { spieler: spieler.length };
-  for (const n of wNamen) gesamt[n] = spieler.reduce((sum, s) => sum + s.w[n], 0);
+  for (const n of wNamen) gesamt[n] = summanden.reduce((sum, s) => sum + (WERT[n](s.werte, hilfe) || 0), 0);
 
   // Ränge je WERT-Name
   const rang = {}; // wertName → [{ uuid, wert }] absteigend
@@ -206,7 +209,15 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
   }
 
   // Tage und Sitzungen
-  const tage = tageAusSitzungen(sitzungen, { jetzt });
+  // je Tag: Minuten der Sichtbaren je Spieler, alle übrigen Mitzählenden nur als eine Zahl „anonym“
+  const tage = tageAusSitzungen(alleSitzungen.filter((s) => sichtbar(s.uuid) || zaehltMit(s.uuid)), { jetzt }).map(({ datum, min }) => {
+    const offen = {};
+    let anonym = 0;
+    for (const [u, m] of Object.entries(min)) {
+      if (sichtbar(u)) offen[u] = m; else anonym += m;
+    }
+    return { datum, min: offen, ...(anonym ? { anonym } : {}) };
+  });
   const sitzungenAus = sitzungen
     .filter((s) => (s.ende ?? jetzt) >= jetzt - TAGE_30)
     .map((s) => ({ uuid: s.uuid, start: isoBerlin(s.start), ende: s.ende === null ? null : isoBerlin(s.ende) }));
@@ -245,7 +256,7 @@ export function werteAus({ statistiken: roheStatistiken, namen, ereignisse, sich
       ...(optionen.testmodus ? { testmodus: true } : {}),
     },
     gesamt,
-    zusammen: baueZusammen(gesamt, spieler),
+    zusammen: baueZusammen(gesamt, summanden),
     spieler: spieler.map(({ uuid, name, online: o, erstesMal, zuletzt, werte }) => ({ uuid, name, online: o, erstesMal, zuletzt, werte })),
     bestenlisten,
     sprueche,

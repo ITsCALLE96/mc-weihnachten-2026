@@ -180,6 +180,7 @@ export class Instanz {
       namen,
       ereignisse,
       sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
+      zaehltMit: (u) => this.sichtbarkeit.zaehltMit(u, jetzt0),
       sprache: this.sprache,
       optionen: { ...this.optionen, season: this.season(), seasons, ansicht },
       jetzt,

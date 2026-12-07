@@ -22,6 +22,9 @@ services:
       # Liste des Discord-Knopfs „Statistik: ausblenden“; fehlt die Datei, gilt nur die lokale Liste
       - --sichtbarkeit-fern
       - /zustand/sichtbarkeit-fern.json
+      # wer schon vor der neuen Regel ausgeblendet war; fehlt die Datei, zählen Ausgeblendete wie früher nicht mit
+      - --altfaelle
+      - /zustand/altfaelle.json
       - --sprache
       - daten/sprache.json
       - --whitelist

@@ -20,7 +20,7 @@ Zusätzlich zu den Vanilla-Werten: `server:fortschritte` (erledigte `minecraft:`
 
 ## Datenschutz (harte Regel)
 
-Ausgeblendete Spieler verlassen den Dienst **nie**: nicht in `spieler`, nicht in Summen, Bestenlisten, Fakten, Tagen, Sitzungen, `online`, Ereignissen, Kopfbildern. Ereignisse, deren Text den Namen eines ausgeblendeten Spielers enthält (z. B. als Mörder), werden verworfen. `usercache.json` wird nie ausgeliefert. Test: Prüfskript sucht Name und UUID jedes ausgeblendeten Spielers in allen Antworten.
+Ausgeblendete Spieler verlassen den Dienst **nie**: nicht in `spieler`, Bestenlisten, Sitzungen, `online`, Ereignissen, Kopfbildern. Nur in Server-Summen (`gesamt`, `zusammen`, Summen-Fakten) und in `tage[].anonym` zählen sie ohne Namen mit (`--altfaelle`; wer vorher schon ausgeblendet war, erst ab dem 31.12.). Im Archiv ersetzt `anonymisieren.mjs` ihre UUID durch eine Zufalls-ID. Ereignisse, deren Text den Namen eines ausgeblendeten Spielers enthält (z. B. als Mörder), werden verworfen. `usercache.json` wird nie ausgeliefert. Test: Prüfskript sucht Name und UUID jedes ausgeblendeten Spielers in allen Antworten.
 
 ## Seasons
 
@@ -52,15 +52,15 @@ Eine Season = eine Welt; Pascal startet und beendet sie von Hand (`testlauf` ab 
 ```
 
 - Werte immer **roh** (Ticks, cm, Zehntel-Schaden); die Seite formatiert. Einheiten: `zeit` = Ticks (20/s), `strecke` = cm, `schaden` = Zehntelpunkte (÷10 = halbe Herzen, ÷20 = Herzen), sonst Anzahl
-- `gesamt`: Summen über sichtbare Spieler, Feldnamen = Namen aus `WERT` in `lib/titel.mjs`
-- `zusammen` (`lib/gesamt.mjs`): `[{ id, titel, zahl, text }]`, fertig formatierte Server-Summen mit Vergleich, nur Werte > 0; Ausgeblendete zählen auch nicht anonym mit
+- `gesamt`: Summen über alle Mitzählenden (auch Ausgeblendete, ohne Namen; `gesamt.spieler` = nur sichtbare), Feldnamen = Namen aus `WERT` in `lib/titel.mjs`
+- `zusammen` (`lib/gesamt.mjs`): `[{ id, titel, zahl, text }]`, fertig formatierte Server-Summen mit Vergleich, nur Werte > 0; Ausgeblendete zählen ohne Namen mit
 - `bestenlisten`: Definitionen aus `lib/titel.mjs`, Top 10, nur Werte > 0, Listen ohne Einträge weglassen. `gruppe` = `haupt` (die 8 aus dem Hub) | `mehr` | `spass`, neue Spaß-Titel zusätzlich mit `spruch`; jede Liste trägt `zaehlt` („So wird gezählt“, Zeile auf der Listenseite)
 - `ehrungen` (`lib/ehrungen.mjs`): `[{ id, titel, uuid, text }]`, `id` = `held` (Zuwachs seit dem Schnappschuss von vor 7 Tagen, nur Ansicht „Diese Season“) | `fotofinish` | `silber` | `allrounder` | `einzelstueck` (ab 3 Spielern, höchstens 3 je Person)
 - Abzeichen (`lib/ausreisser.mjs`), ebenfalls in `ehrungen` mit zusätzlichem Feld `liste`: `ausreisser` (Platz 1 hat mindestens doppelt so viel wie Platz 2 und mindestens den Abstand `ab` mehr, ab 3 sichtbaren Spielern; die Liste trägt dann auch `ausreisser: { uuid, titel, text }`, und `sprueche` lässt diese Liste für die Person weg) | `schnaps` (genau 69, 420, 666 oder 1000 in einer Anzahl-Liste, auf jedem Platz)
 - `server:tod_lava`, `server:tod_sturz`: aus den Todesmeldungen im Log gezählt, also nur so weit zurück, wie Logs vorhanden sind
 - `sprueche`: je Spieler höchste erreichte Schwelle aus `SPRUECHE`, plus `PLATZ_EINS` für jeden ersten Platz; sortiert: Platz 1 zuerst, dann nach Rang; höchstens 8
 - `fakten`: alle `FAKTEN`, die nicht `null` liefern
-- `tage`: Spielminuten pro Tag (Europe/Berlin) aus den Sitzungen, alle Tage der Season (bei `allzeit` aller Seasons)
+- `tage`: Spielminuten pro Tag (Europe/Berlin) aus den Sitzungen, alle Tage der Season (bei `allzeit` aller Seasons); `anonym` = Minuten aller Mitzählenden ohne Namen, fehlt wenn 0
 - `sitzungen`: aus den Logs (Join/Quit; Server-Stopp oder Logende ohne Quit beendet offene Sitzungen), letzte 30 Tage
 - `ereignisse`: neueste zuerst, höchstens 50; Tode und Fortschritte deutsch über `sprache.json` (englische Logzeile → `death.*`/`advancements.*.title` aus `en_us` → `de_de`)
 - `namen`: deutsche Namen nur für Schlüssel, die vorkommen (Item/Block/Entity/Stat aus `sprache.json`)

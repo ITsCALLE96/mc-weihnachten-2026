@@ -1,6 +1,6 @@
 // „Was wir alle zusammen geschafft haben“: Server-Summen mit frechem Vergleich.
-// Eingabe sind nur sichtbare Spieler. Ausgeblendete zählen bewusst auch nicht anonym mit: bei so wenigen Spielern
-// ließe sich ihr Anteil sonst aus „Summe minus sichtbare Werte“ ausrechnen.
+// Eingabe sind alle Mitzählenden, auch Ausgeblendete ohne Namen. Dass sich ihr Anteil bei wenigen aus „Summe minus
+// sichtbare Werte“ ausrechnen lässt, ist bewusst in Kauf genommen (Entscheidung 07.12.).
 import { anzahl, strecke, zeit } from './format.mjs';
 
 // Luftlinie in km, aufsteigend
@@ -44,7 +44,7 @@ const SUMMEN = [
     (n) => (n >= 11 ? `Genug für ${anzahl(ganz(n / 11))} Fußballmannschaften im Jenseits. Anpfiff!` : 'Erstaunlich lebendig, dieser Haufen.')],
 ];
 
-// gesamt: Summen je WERT-Name, spieler: [{ werte }] (nur sichtbare)
+// gesamt: Summen je WERT-Name, spieler: [{ werte }] (alle Mitzählenden)
 export function baueZusammen(gesamt, spieler) {
   let hergestellt = 0;
   for (const s of spieler) for (const [k, v] of Object.entries(s.werte)) if (k.startsWith('crafted:')) hergestellt += v;
