@@ -19,7 +19,7 @@ fliegt erst von der Whitelist, wenn **keine** Guild ihn mehr freigibt. Erlaubte 
 | Zugang Bot → VM200 | **kleiner HTTP-Endpunkt in serverwahl auf dem Hub**, nur LAN, nur von LXC 202, mit eigenem Schlüssel, darf **nur** die Whitelist ändern | RCON hieße: volles Konsolenrecht für den Bot, Passwort im Klartext über das Netz. Der Endpunkt kann nichts außer Whitelist |
 | Namensprüfung | **auf dem Server** (serverwahl): Java über die Mojang-API, Bedrock über die GeyserMC-API (XUID) | eine Stelle, die die UUIDs kennt; der Bot zeigt nur das Ergebnis an |
 | Quelle der Wahrheit | **Discord** (Rolle „Minecraft“ + Anmeldung im Bot). Der Bot gleicht regelmäßig den vollständigen Stand ab | übersteht verpasste Ereignisse, Bot-Neustarts und Server-Neustarts |
-| Mehrere Guilds (Pascal 28.10.) | Jeder Eintrag trägt die Liste `gilden`; Anlegen, Entfernen und Abgleich laufen je Guild. **Ein Discord-Konto = genau ein MC-Konto**, über alle Guilds: der **letzte** `PUT` gilt (Namenswechsel ersetzt das alte Konto, die Freigaben bleiben). Ist das MC-Konto schon an ein **anderes** Discord-Konto vergeben → `409 belegt` | Der Bot kennt keine anderen Guilds; der Server führt die Freigaben zusammen. 409 statt Übernahme, damit niemand fremde Konten kapert |
+| Mehrere Guilds (Pascal 28.10.) | Jeder Eintrag trägt die Liste `gilden`; Anlegen, Entfernen und Abgleich laufen je Guild. **Je Discord-Konto ein Java- und ein Bedrock-Konto** (Pascal 07.12.), über alle Guilds: je Edition gilt der **letzte** `PUT` (Namenswechsel ersetzt das alte Konto dieser Edition, die Freigaben bleiben). Java steht in der Datei vor Bedrock derselben Person. Ist das MC-Konto schon an ein **anderes** Discord-Konto vergeben → `409 belegt` | Der Bot kennt keine anderen Guilds; der Server führt die Freigaben zusammen. 409 statt Übernahme, damit niemand fremde Konten kapert |
 | Entschieden (Leitung 28.10.) | Rolle „Minecraft“, Kanal `#minecraft-anmeldung` (beides per Bot-Config umbenennbar); alle Spieler über Discord, nur Pascal und Tester von Hand; Firewall per `nft`/`ufw` auf VM200 (Proxmox-Firewall bleibt unberührt); kein TLS im LAN | |
 
 ## 1. Server-Seite (serverwahl, Hub und SMP)
@@ -38,7 +38,7 @@ fliegt erst von der Whitelist, wenn **keine** Guild ihn mehr freigibt. Erlaubte 
   - Spielerdaten, Bauten, LuckPerms-Daten bleiben beim Entfernen erhalten (nur die Whitelist ändert sich)
 - Bedrock: Floodgate-UUID aus der XUID: `00000000-0000-0000-` + XUID als 16-stellige Hex-Zahl (`0009…`), Name mit Floodgate-Präfix `.` (Standard,
   `username-prefix` unverändert). Vanilla `whitelist add` geht für Bedrock nicht (sucht bei Mojang), deshalb über die UUID
-- Ein Discord-Konto hat **höchstens ein** Minecraft-Konto, egal über welche Guild. Ein neuer `PUT` ersetzt Name/UUID (alter Name fliegt von der Whitelist),
+- Ein Discord-Konto hat **höchstens ein Java- und ein Bedrock-Konto**, egal über welche Guild. Ein neuer `PUT` ersetzt Name/UUID nur in derselben Edition (alter Name fliegt von der Whitelist),
   die Freigaben der übrigen Guilds bleiben am Eintrag
 - Ein Eintrag fällt erst weg, wenn seine Liste `gilden` leer ist (letzte Guild hat `DELETE` geschickt oder ihn beim Abgleich nicht mehr gemeldet)
 - Ein Minecraft-Konto gehört höchstens einem Discord-Konto: Ist die UUID schon vergeben, lehnt der Server ab (`belegt`)
@@ -60,7 +60,7 @@ fliegt erst von der Whitelist, wenn **keine** Guild ihn mehr freigibt. Erlaubte 
 |---|---|---|
 | `GET /pruefen?name=<name>&edition=java\|bedrock[&discord=<id>]` | – | `200` `{ "name", "uuid", "edition", "kopf": "<Bild-URL Skin-Kopf>", "belegt": true/false }` für den Bestätigungsschritt; mit `discord=` zählt das eigene, schon eingetragene Konto nicht als belegt (Anmeldung über die zweite Guild). Fehler wie bei `PUT` (`404`, `400`, `503`). Ändert nichts |
 | `GET /whitelist[?guild=<id>]` | – | `200` `{ "eintraege": [ … ] }` (wie die Datei; mit `guild` nur die Einträge, die diese Guild freigibt) |
-| `PUT /whitelist/<discordId>` | `{ "name": "Steve", "edition": "java", "guild": "<id>" }` oder `{ "name": "Gamertag", "edition": "bedrock", "guild": "<id>" }` | `200` `{ "name", "uuid", "edition", "neu": true/false, "gilden": [ … ] }` (Guild wird zum Eintrag hinzugefügt) · `404 {"fehler":"unbekannt"}` (Name gibt es nicht) · `409 {"fehler":"belegt"}` · `400 {"fehler":"name"}` (Format) · `400/403 {"fehler":"guild"}` · `503 {"fehler":"mojang"}` (API nicht erreichbar, später erneut) |
+| `PUT /whitelist/<discordId>` | `{ "name": "Steve", "edition": "java", "guild": "<id>" }` oder `{ "name": "Gamertag", "edition": "bedrock", "guild": "<id>" }` | `200` `{ "name", "uuid", "edition", "neu": true/false, "gilden": [ … ], "andere": "<Name>"\|null, "andere_edition": "java"\|"bedrock"\|null }` (Guild wird zum Eintrag hinzugefügt; `andere` = das Konto der anderen Edition, das erhalten bleibt) · `404 {"fehler":"unbekannt"}` (Name gibt es nicht) · `409 {"fehler":"belegt"}` · `400 {"fehler":"name"}` (Format) · `400/403 {"fehler":"guild"}` · `503 {"fehler":"mojang"}` (API nicht erreichbar, später erneut) |
 | `DELETE /whitelist/<discordId>?guild=<id>` | – | `200` `{ "entfernt": [ <Namen, die ganz von der Whitelist flogen> ] }`. Nimmt nur die Freigabe dieser Guild weg; leer, solange eine andere Guild den Spieler noch freigibt. Idempotent. Ohne `guild` → `400` |
 | `PUT /whitelist` (Abgleich je Guild) | `{ "guild": "<id>", "discord": ["<id>", …] }` = alle Discord-IDs, die in **dieser** Guild **jetzt** die Rolle haben | `200` `{ "entfernt": [ … ] }`. Nimmt dieser Guild die Freigabe bei allen Einträgen, deren Discord-ID fehlt; Einträge anderer Guilds bleiben unberührt. Legt nichts an |
 
@@ -90,7 +90,7 @@ Namensformat: Java `^[A-Za-z0-9_]{3,16}$`; Bedrock 1–16 Zeichen, Buchstaben/Zi
   der Hinweis „einmal kurz mit dem Server verbinden, dann erneut“
 - **Erst nach „Ja“:** `PUT /whitelist/<discordId>`; bei `200` vergibt der Bot die **Rolle „Minecraft“** und bestätigt („Du stehst auf der Whitelist,
   Adresse mc.grahl.cloud“). Scheitert der `PUT` (Server aus), **keine** Rolle vergeben, Meldung „gerade nicht erreichbar, bitte später erneut“
-- **Erneut anmelden** (anderer Name, Wechsel Java ↔ Bedrock): derselbe Knopf, der neue Eintrag ersetzt den alten
+- **Erneut anmelden**: derselbe Knopf. Ein neuer Name ersetzt nur den Eintrag derselben Edition; die andere Edition bleibt, die Bot-Antwort sagt das
 - **Schon über eine andere Guild eingetragen:** Der Spieler meldet sich in der zweiten Guild trotzdem an (eigene Rolle dort); der `PUT` mit dieser Guild
   ergänzt nur die Freigabe. Anderer MC-Name als bisher = Kontowechsel für alle Guilds (letzter Stand gilt)
 - **Rolle weg / Discord verlassen:** `DELETE /whitelist/<discordId>?guild=<id>` (Ereignisse Mitglied geändert / entfernt). Entfernt jemand nur die Rolle von

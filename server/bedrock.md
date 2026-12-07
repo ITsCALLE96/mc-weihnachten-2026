@@ -52,7 +52,9 @@ Auf dem Server stand seit 30.10. Geyser 2.12.1 Build 1273 (Bedrock bis 26.52) mi
 
 **Eingespielt und erfolgreich (07.12., ab 08:16):** `transport: nethernet` statt `both`, `webrtc-port: 0`, `signaling.mode: builtin`, `advertise-addresses: ["mc.grahl.cloud:19132", "192.168.178.78:19132"]`, `nethernet-debug` nur für den Test an. Windows-Bedrock 1.26.65 und PS5 über BedrockTogether kommen über NetherNet rein. Kein zusätzlicher Port. Die LAN-Adresse ist für Geräte im Heimnetz. Prüfen nach einem Neustart: Log „Built-in signaling started“, kein „will not start“, TCP 19132 lauscht. UDP 19132 ist **kein** Prüfpunkt, NetherNet öffnet UDP erst je Verbindung. Ältere RakNet-Clients und der RakNet-Ping gehen damit nicht. Nicht getestet: Handy, BedrockConnect/DNS-Umleitung, Xbox, Switch.
 
-**Anmeldung:** Bedrock-Spieler brauchen eine Discord-Anmeldung mit Edition Bedrock (`DiscordWhitelist.java`, gemeinsame Datei `discord.json`). Je Discord-Konto gibt es nur einen Eintrag: die Bedrock-Anmeldung **ersetzt** die Java-Anmeldung (und umgekehrt). Ops kommen auch ohne Eintrag rein.
+**Anmeldung:** Bedrock-Spieler brauchen eine Discord-Anmeldung mit Edition Bedrock (`DiscordWhitelist.java`, gemeinsame Datei `discord.json`). Je Discord-Konto gibt es einen Java- **und** einen Bedrock-Eintrag (07.12.): eine neue Anmeldung ersetzt nur den Eintrag derselben Edition. Ops kommen auch ohne Eintrag rein.
+
+**Spawn-Elytra (07.12.):** Bedrock kann ohne Elytra-Item nicht gleiten. Floodgate-Spieler bekommen beim Start sanften Fall bis zur Landung, der Schub geht per Springen; die Quest „Abflug!“ vergibt das Plugin.
 
 **Hinweis AAAA/MyFritz (07.12., nichts geändert):** `mc.grahl.cloud` hat öffentlich neben der IPv4 auch einen IPv6-Eintrag (über den MyFritz-Namen), der nicht auf den Server zeigt. Die VM selbst löst nur IPv4 auf; das Einspielskript bricht ab, falls sie je eine IPv6 auflöst. Wenn Clients über IPv6 scheitern, ist das der erste Verdacht.
 

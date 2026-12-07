@@ -4,7 +4,7 @@ Bedrock-Spieler kommen über einen Übersetzer (Geyser) auf denselben Server wie
 
 ## So kommst du rein (3 Schritte)
 
-1. **Im Discord anmelden:** im Anmelde-Kanal auf den Knopf drücken und **Edition: Bedrock** wählen. Als Namen deinen **Xbox-Gamertag** eintragen, genau so geschrieben wie im Spiel. Erst danach stehst du auf der Whitelist. Auch wer schon mit Java angemeldet ist, braucht diese eigene Bedrock-Anmeldung. **Aber Achtung:** Ein Discord-Konto hat immer nur **eine** Anmeldung, die neue ersetzt die alte. Du willst Java und Bedrock behalten? Dann frag vorher im Discord.
+1. **Im Discord anmelden:** im Anmelde-Kanal auf den Knopf drücken und **Edition: Bedrock** wählen. Als Namen deinen **Xbox-Gamertag** eintragen, genau so geschrieben wie im Spiel. Erst danach stehst du auf der Whitelist. Auch wer schon mit Java angemeldet ist, braucht diese eigene Bedrock-Anmeldung. Dein Java-Konto fliegt dabei nicht raus: Je Discord-Konto darfst du **ein Java- und ein Bedrock-Konto** haben. Meldest du dich neu an, ersetzt das nur das Konto derselben Edition.
 2. **Minecraft aktuell halten:** Bedrock immer auf die neueste Version updaten. Mit einer alten Version klappt der Beitritt nicht.
 3. **Server hinzufügen:** Spielen → **Server** → **Server hinzufügen**
    - Name: Weihnachtsprojekt
@@ -18,6 +18,10 @@ Bedrock-Spieler kommen über einen Übersetzer (Geyser) auf denselben Server wie
 Im Spiel steht vor deinem Namen ein Punkt (z. B. `.Gamertag`). So erkennt der Server Bedrock-Spieler, das ist normal.
 
 **PlayStation, Xbox, Switch:** Konsolen können keine eigenen Server eintragen. Mit der PS5 hat der Umweg über die Handy-App **BedrockTogether** geklappt (Handy und Konsole im selben WLAN, in der App `mc.grahl.cloud` und Port 19132 eintragen). Xbox und Switch sind nicht getestet. Anmelden musst du dich trotzdem wie in Schritt 1.
+
+## Von der Spawn-Insel springen
+
+Gleiten gibt es auf Bedrock nicht, da hilft auch kein Flügelschlagen: Du **schwebst** gemütlich runter. **Springen** gibt dir in der Luft einmal Schub in Blickrichtung. Hinsehen, wo du hinwillst, dann drücken.
 
 ## Was geht
 
@@ -37,5 +41,7 @@ Im Spiel steht vor deinem Namen ein Punkt (z. B. `.Gamertag`). So erkennt der Se
 | **Weite Sicht** | Die ferne Landschaft vom Server ist eine Java-Mod. Du siehst nur deine normale Sichtweite |
 | **Weihnachts-Optik** | Das Weihnachts-Resourcepack gibt es nur für Java. Deko, Mützen, Winterbilder, Weihnachtsmann-Händler siehst du als normale Gegenstände bzw. Vanilla-Aussehen (z. B. Papier statt Deko-Kugel) |
 | **Shader, Zoom, Komfort-Mods** | alles Java-Mods |
+
+**Gegenstand in die Zweithand?** Falls der Tausch-Knopf streikt: `/geyser offhand` tippen, das ist die Notlösung.
 
 Spielvorteile hat dadurch niemand: Was die Java-Spieler extra haben, ist Optik und Komfort.

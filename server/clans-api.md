@@ -22,6 +22,7 @@ erscheint und nach dem Austritt wieder verschwindet.
   aktualisiert der Server die Anzeige sofort (Hub und SMP).
 - **Wer ist wer:** Der Bot schickt immer **Discord-IDs**. Der Server ordnet sie über die Whitelist-Datei dem Minecraft-Konto zu (Discord-ID → UUID).
   Wer nicht über Discord auf der Whitelist steht, kann keinen Clan gründen, eingeladen werden oder beitreten (`404 konto`).
+  Seit 07.12. kann eine Person zwei Konten haben (Java und Bedrock): Gründen, Beitritt, Austritt, Rauswurf und Leitung gelten für beide, in den Antworten steht jede Person einmal (mit dem Java-Konto).
 - **Rechte prüft der Server:** Wer handelt, steht im Feld `von` (Discord-ID). Nur der Leiter darf einladen, rauswerfen und die Leitung abgeben.
   Austreten darf jeder für sich. Der Bot muss `von` aus dem Discord-Ereignis nehmen (wer den Knopf gedrückt hat), nie aus einer Eingabe.
 - **Eine Sperre für alles:** Alle Clan-Anfragen laufen im Plugin nacheinander (gemeinsame Sperre), damit sich Beitritt/Rauswurf, zwei Gründungen

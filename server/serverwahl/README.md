@@ -26,8 +26,7 @@ Auf dem SMP stellt dasselbe Plugin `/hub` (Alias `/lobby`) bereit. `/server <nam
 `../plugin-konfig/smp/`). Menü: nur der Hub (Pascal 27.10.). Für andere Fälle gibt es `hier: true` (Eintrag angezeigt, nicht anklickbar). Die echte Ender-Kiste geht nicht auf.
 Position −1/156/47 (Podestmitte, Spawn & Welt).
 
-**Spawn-Elytra** (`SpawnElytra.java`, ersetzt das frühere Plugin „Spawn Elytra“): In der Zone `spawn-elytra` (Kreis Mitte −1/47, Radius 28, ab y 150 (Standfläche) =
-WorldGuard-Oval) wird bereit, wer dort auf dem Boden stand; springt er von der Insel, startet im freien Fall automatisch ein Gleitflug ohne Item (ab `fall-ab: 2.5` Blöcken Fallhöhe, wenn `boden-frei: 4` Blöcke darunter Luft sind; Pascal 28.10., vorher Doppelsprung), `[F]` (Hand tauschen) gibt einmal Schub wie eine Feuerwerksrakete Stufe 3 (`schub-ticks: 45`, Pascal 27.10.). Nach der Landung oder im Wasser ist sie weg,
+**Spawn-Elytra** (`SpawnElytra.java`, ersetzt das frühere Plugin „Spawn Elytra“): In den Zonen unter `spawn-elytra` (Kreise und Kasten, Werte in `../plugin-konfig/smp/`) wird bereit, wer dort auf dem Boden stand; springt er von der Insel, startet im freien Fall automatisch ein Gleitflug ohne Item (ab `fall-ab: 2.5` Blöcken Fallhöhe, wenn `boden-frei: 4` Blöcke darunter Luft sind; Pascal 28.10., vorher Doppelsprung), Springen im Flug oder `[F]` (Hand tauschen, nur Java) gibt einmal Schub wie eine Feuerwerksrakete Stufe 3 (`schub-ticks: 45`, Pascal 27.10.). Bedrock (Floodgate) kann so nicht gleiten und schwebt mit sanftem Fall bis zur Landung (07.12.), die Quest „Abflug!“ vergibt das Plugin. Nach der Landung oder im Wasser ist sie weg,
 kein Fallschaden in dem Flug. Nur Überleben/Abenteuer. Pascals Test 27.10.: Gleitflug läuft, GrimAC meldet nichts.
 
 **Portale** (`portale:`, begehbare Quader → Velocity, echte Portalblöcke darin teleportieren nicht) bleiben im Plugin, auf dem SMP derzeit leer.
