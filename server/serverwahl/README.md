@@ -248,3 +248,5 @@ Termine mit `event: nether|end` zeigen ab 24 h vorher in der Tab-Liste direkt un
 `update-hinweis:` (nur SMP-Config): `aktiv`, `version`, `zeilen` (MiniMessage). Wer schon einmal da war, bekommt die Zeilen 5 s nach dem nächsten
 Beitritt genau einmal (gemerkt je Spieler in den Spielerdaten, Schlüssel `serverwahl:update_hinweis`); ganz neue Spieler werden still abgehakt.
 Neues Update: `version` und `zeilen` ändern, `/serverwahl reload`, kein Neustart.
+
+**Enderdrache** (`DrachenStaerke.java`, Config `drache:`, nur SMP, Pascal 07.12.): `basis` 200 Lebenspunkte + `je-spieler` 100 je weiterem Spieler im End (Zuschauer zählen nicht), ohne Obergrenze, steigt mit Nachzüglern, sinkt nie, Gesundheit anteilig. Braucht in `spigot.yml` `settings.attribute.maxHealth.max: 10000.0`, sonst ist bei 1024 Schluss.

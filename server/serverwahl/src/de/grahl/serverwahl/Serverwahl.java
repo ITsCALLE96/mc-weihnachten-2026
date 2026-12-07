@@ -81,6 +81,8 @@ public final class Serverwahl extends JavaPlugin implements Listener {
     private final List<Portal> portale = new ArrayList<>();
     private final Map<java.util.UUID, Long> portalZuletzt = new HashMap<>();
     private final SpawnElytra spawnElytra = new SpawnElytra(this);
+    private final DrachenStaerke drache = new DrachenStaerke(getLogger(),
+            d -> d.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH));
     private final WetterRhythmus wetter = new WetterRhythmus(this);
     private final EisSperre eisSperre = new EisSperre();
     private final WinterGenerierung winterGenerierung = new WinterGenerierung();
@@ -183,6 +185,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(winterGenerierung, this);
         getServer().getPluginManager().registerEvents(neujahr, this);
         getServer().getPluginManager().registerEvents(dorfRabatt, this);
+        getServer().getScheduler().runTaskTimer(this, () -> drache.takt(Bukkit.getWorlds()), 100L, 20L);
         // Hub: einmal pro Sekunde schauen, ob das Datapack die Eröffnung ausgelöst hat. Legt die Datei nur an, löscht sie nie
         // (eine zurückgesetzte Hub-Welt soll das SMP nicht wieder schließen; schließen nur per /serverwahl schliessen)
         getServer().getScheduler().runTaskTimer(this, () -> {
@@ -298,6 +301,7 @@ public final class Serverwahl extends JavaPlugin implements Listener {
         eroeffnungsBefehle = er == null ? List.of() : er.getStringList("befehle");
         portaleSperren = getConfig().getBoolean("portale-sperren", false);
         spawnElytra.laden(getConfig().getConfigurationSection("spawn-elytra"));
+        drache.laden(getConfig().getConfigurationSection("drache"));
         wetter.laden(getConfig().getConfigurationSection("wetter-rhythmus"));
         eisSperre.laden(getConfig().getConfigurationSection("eis-sperre"));
         winterGenerierung.laden(getConfig().getConfigurationSection("winter-generierung"));

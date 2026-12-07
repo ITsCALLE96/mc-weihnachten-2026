@@ -337,3 +337,10 @@ update-hinweis:
 weihnachtsbaum:
   aktiv: true
   max-je-spieler: 3
+# Enderdrache (Pascal 07.12.): basis + je-spieler je weiterem Spieler im End, ohne Obergrenze, sinkt nie. Nur SMP.
+# Braucht spigot.yml settings.attribute.maxHealth.max: 10000.0 (Standard 1024 reicht nur bis 9 Spieler)
+drache:
+  aktiv: true
+  basis: 200
+  je-spieler: 100
+  text: "<light_purple>Der Drache wird stärker: <white><leben></white> Lebenspunkte"
