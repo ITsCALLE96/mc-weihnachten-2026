@@ -249,4 +249,6 @@ clans:
   aktiv: true
   einladung-tage: 7
   woerter-datei: clans-woerter.txt
+  # Discord-IDs der Admins für Admin-Aktionen (admin=1). Leer = der Bot (Schlüssel + IP) ist vertrauenswürdig und prüft is_admin() selbst.
+  admins: []
   sperrliste: [ADMIN, ADMINS, MOD, MODS, MODERATOR, SERVER, OWNER, STAFF, TEAM, SUPPORT, HELPER, CONSOLE, KONSOLE, OP, DEV, GM, C96, CREW, SYSTEM, MOJANG, MINECRAFT]

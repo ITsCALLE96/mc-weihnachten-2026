@@ -1,5 +1,7 @@
 # Clans in Selbstverwaltung über Discord – API-Vertrag (Server-Seite, 01.11., von der Bot-Session abgenickt mit 4 Ergänzungen)
 
+**Team-System 2.0 (09.12.):** Rollen Leiter/Mod/Mitglied, Name und Farbe nachträglich ändern, Mods ernennen, Auflösen durch den Leiter und eine Admin-Steuerung. Die neuen Regeln stehen im Abschnitt „Team-System 2.0“ weiter unten; wo die Tabellen unten noch „nur Leiter“ sagen, gilt dort die neue Rollenmatrix.
+
 Sichtbare Texte (Meldungen im Spiel, Bot, Log) nennen es **„Clan/Team“** (Pascal 01.11.); API-Pfade (`/clans`) und LuckPerms-Gruppen (`clan-<name>`) bleiben.
 
 Pascal 01.11. (über die Leitung): Jeder gründet seinen Clan selbst über Discord und ist damit Leiter. Beitritt nur auf Einladung des Leiters, der
@@ -22,8 +24,8 @@ erscheint und nach dem Austritt wieder verschwindet.
   aktualisiert der Server die Anzeige sofort (Hub und SMP).
 - **Wer ist wer:** Der Bot schickt immer **Discord-IDs**. Der Server ordnet sie über die Whitelist-Datei dem Minecraft-Konto zu (Discord-ID → UUID).
   Wer nicht über Discord auf der Whitelist steht, kann keinen Clan gründen, eingeladen werden oder beitreten (`404 konto`).
-  Seit 07.12. kann eine Person zwei Konten haben (Java und Bedrock): Gründen, Beitritt, Austritt, Rauswurf und Leitung gelten für beide, in den Antworten steht jede Person einmal (mit dem Java-Konto).
-- **Rechte prüft der Server:** Wer handelt, steht im Feld `von` (Discord-ID). Nur der Leiter darf einladen, rauswerfen und die Leitung abgeben.
+  Seit 07.12. kann eine Person zwei Konten haben (Java und Bedrock): Gründen, Beitritt, Austritt, Rauswurf und Leitung gelten für beide, in den Antworten steht jede Person einmal (mit dem Java-Konto). Dasselbe gilt für die Rollen: Wer Mod ist, ist es mit beiden Konten.
+- **Rechte prüft der Server:** Wer handelt, steht im Feld `von` (Discord-ID). Einladen, rauswerfen, Leitung abgeben usw. je nach Rolle (siehe „Team-System 2.0“).
   Austreten darf jeder für sich. Der Bot muss `von` aus dem Discord-Ereignis nehmen (wer den Knopf gedrückt hat), nie aus einer Eingabe.
 - **Eine Sperre für alles:** Alle Clan-Anfragen laufen im Plugin nacheinander (gemeinsame Sperre), damit sich Beitritt/Rauswurf, zwei Gründungen
   mit gleicher Grundform oder Leitung abgeben/Austritt nicht überschneiden.
@@ -44,7 +46,7 @@ erscheint und nach dem Austritt wieder verschwindet.
 | Ein Clan je Spieler | wer gründet, darf in keinem Clan sein (erst austreten) | `409 im-clan` mit `"clan": "<KÜRZEL>"` |
 | Einladung | gilt 7 Tage, je Clan und Spieler eine; eine erneute Einladung ersetzt die alte ohne Fehler. Sich selbst einladen geht nicht. Höchstens 20 offene Einladungen je Clan (die ersetzte zählt nicht doppelt) | `400 selbst` · `409 einladungen-voll` |
 | Beitritt | nur mit gültiger Einladung. Ist der Spieler in einem anderen Clan, wechselt er (verlässt den alten, siehe Austritt) | `403 keine-einladung` |
-| Austritt des Leiters | Bleiben Mitglieder, übernimmt das am längsten dabei befindliche Mitglied die Leitung. Ist niemand mehr da, löst sich der Clan auf | – |
+| Austritt des Leiters | Bleiben Mitglieder, übernimmt der dienstälteste **Mod**, sonst das dienstälteste Mitglied die Leitung. Ist niemand mehr da, löst sich der Clan auf | – |
 | Leerer Clan | wird sofort aufgelöst (Gruppe gelöscht) | – |
 
 Grundform = wie bei der Nick-Prüfung (`Namen.grundform`): klein, `ä→a ö→o ü→u ß→ss`, Akzente weg, `0→o`, `1 l ! |→i`, `3→e`, `4 @→a`, `5 $→s`, `7→t`, sonst nur Buchstaben und Ziffern.
@@ -69,26 +71,53 @@ Felder mit `null` sind in den Antworten immer vorhanden (nicht weggelassen). `di
 | `GET /clans/von/<discordId>` | – | `200 {"clan": <Clan> \| null, "einladungen": [ {"kuerzel","name","farbe","bis"} ]}` – eigener Clan und offene Einladungen, für das persönliche Menü im Bot · `404 konto` |
 | `GET /clans/pruefen?kuerzel=…&name=…&farbe=…` | – | `200 {"ok": true, "kuerzel": "NORD", "name": "<normiert>"}` oder dieselben Fehler wie `POST /clans` (ohne `im-clan`). Ändert nichts, für sofortige Rückmeldung im Formular |
 | `POST /clans` | `{"von": "<discordId>", "kuerzel": "NORD", "name": "Die Nordmänner", "farbe": "dark_aqua"}` | `201 <Clan>` – Gründer ist Leiter und erstes Mitglied · `400 kuerzel\|name\|farbe` · `409 kuerzel-vergeben` · `409 im-clan` · `422 gesperrt` · `404 konto` |
-| `POST /clans/<KÜRZEL>/einladungen` | `{"von": "<Leiter>", "an": "<discordId>"}` | `200 {"an": {"discord","name"}, "bis": "…", "kuerzel", "name", "farbe"}` (Clan-Daten für die Einladungsnachricht) · `400 selbst` · `403 kein-leiter` · `404 clan` · `404 konto` (der Eingeladene) · `409 schon-mitglied` · `409 einladungen-voll` |
-| `DELETE /clans/<KÜRZEL>/einladungen/<discordId>?von=<id>` | – | `200 {}` – Einladung zurückziehen (Leiter) oder ablehnen (der Eingeladene selbst). Idempotent · `403 kein-recht` · `404 clan` |
+| `POST /clans/<KÜRZEL>/einladungen` | `{"von": "<Leiter, Mod oder Admin>", "an": "<discordId>"}` | `200 {"an": {"discord","name"}, "bis": "…", "kuerzel", "name", "farbe"}` (Clan-Daten für die Einladungsnachricht) · `400 selbst` · `403 kein-recht` · `404 clan` · `404 konto` (der Eingeladene) · `409 schon-mitglied` · `409 einladungen-voll` |
+| `DELETE /clans/<KÜRZEL>/einladungen/<discordId>?von=<id>` | – | `200 {}` – Einladung zurückziehen (Leiter, Mod, Admin) oder ablehnen (der Eingeladene selbst). Idempotent · `403 kein-recht` · `404 clan` |
 | `POST /clans/<KÜRZEL>/mitglieder` | `{"von": "<discordId>"}` (der Eingeladene selbst) | `200 {"clan": <Clan>, "verlassen": "<altes KÜRZEL>" \| null, "aufgeloest": "<altes KÜRZEL>" \| null}` · `403 keine-einladung` (fehlt oder abgelaufen) · `404 clan` · `404 konto` |
-| `DELETE /clans/<KÜRZEL>/mitglieder/<discordId>?von=<id>` | – | `von` = Ziel: **Austritt**; `von` = Leiter: **Rauswurf** (sich selbst rauswerfen = Austritt). `200 {"clan": <Clan> \| null, "neuer_leiter": "<discordId>" \| null, "aufgeloest": true/false}` · `403 kein-recht` · `404 clan` · `404 kein-mitglied` |
-| `PUT /clans/<KÜRZEL>/leiter` | `{"von": "<Leiter>", "an": "<discordId eines Mitglieds>"}` | `200 <Clan>` · `403 kein-leiter` · `404 kein-mitglied` |
+| `DELETE /clans/<KÜRZEL>/mitglieder/<discordId>?von=<id>` | – | `von` = Ziel: **Austritt**; `von` = Leiter: **Rauswurf** aller anderen, `von` = Mod: Rauswurf nur normaler Mitglieder (sonst `403 kein-recht`), `admin=1`: jeden (sich selbst rauswerfen = Austritt). `200 {"clan": <Clan> \| null, "neuer_leiter": "<discordId>" \| null, "aufgeloest": true/false}` · `403 kein-recht` · `404 clan` · `404 kein-mitglied` |
+| `PUT /clans/<KÜRZEL>/leiter` | `{"von": "<Leiter oder Admin>", "an": "<discordId eines Mitglieds>"}` | `200 <Clan>` – der neue Leiter ist kein Mod mehr, der alte wird Mitglied · `403 kein-leiter` · `404 kein-mitglied` |
 | `DELETE /clans/von/<discordId>` | – | **DSGVO-Löschen** (Leitung 01.11.): nimmt die Person aus ihrem Clan (Nachfolge bzw. Auflösung wie beim Austritt) und aus allen offenen Einladungen. `200 {"clan": "<KÜRZEL>" \| null, "neuer_leiter": "<discordId>" \| null, "aufgeloest": true/false, "einladungen_entfernt": <n>}` · `404 konto`. Der Bot ruft das **vor** dem Austragen von der Whitelist auf (danach kennt der Server die Discord-ID nicht mehr). Ein reiner Whitelist-Entzug lässt die Mitgliedschaft bestehen |
-| `DELETE /clans/<KÜRZEL>?admin=1&von=<discordId>` | – | `200 {"aufgeloest": "<KÜRZEL>", "mitglieder": [Namen]}` – Pascals Lösch-Knopf (Moderation). Der Bot ruft das nur für Pascal auf und prüft das selbst; `von` steht nur im Server-Log („NORD gelöscht von …“), ohne Rechteprüfung. Löst den Clan sofort auf, alle verlieren den Tag · `404 clan` |
+| `DELETE /clans/<KÜRZEL>?von=<discordId>[&admin=1]` | – | `200 {"aufgeloest": "<KÜRZEL>", "mitglieder": [Namen]}` – **Auflösen** durch den Leiter (`von` = Leiter, sonst `403 kein-leiter`) oder durch einen Admin (`admin=1`, dann ist `von` Pflicht: `400 von`). Löst den Clan sofort auf, alle verlieren den Tag · `404 clan` |
 
 Zugangsfehler wie bei der Whitelist: `403 ip`, `401 schluessel`, `429 zu viele`, `404 pfad`, `400 json`. Fehlt `von` oder ist es keine Discord-ID → `400 von`.
+
+## Team-System 2.0 (09.12.) – Rollen, Ändern, Admin
+
+**Drei feste Rollen** (keine frei einstellbaren): **Leiter** (genau einer), **Mod** (beliebig viele), **Mitglied**. Jedes Mitglied im Clan-JSON trägt `"rolle": "leiter" | "mod" | "mitglied"`. Speicher: Meta `clan.mod.<uuid>` = Ernennungszeit an der Gruppe (kein Mod-Eintrag fürs Mitglied selbst). Bestehende Clans brauchen keine Migration: Leiter bleiben Leiter, alle anderen sind Mitglieder.
+
+| Aktion | Leiter | Mod | Mitglied | Admin (`admin`) |
+|---|---|---|---|---|
+| ansehen, austreten | ja | ja | ja | – |
+| einladen, Einladung zurückziehen | ja | ja | nein | ja |
+| normale Mitglieder rauswerfen | ja | ja | nein | ja |
+| Mods und den Leiter rauswerfen | Mods ja | nein | nein | ja |
+| Name und Farbe ändern | ja | ja | nein | ja |
+| Mod ernennen/absetzen, Leitung abgeben, auflösen | ja | nein | nein | ja |
+| Kürzel ändern, jemanden ohne Einladung aufnehmen | nein | nein | nein | ja |
+
+Fehler bei fehlendem Recht: `403 kein-recht` (Einladen, Rauswerfen, PATCH), `403 kein-leiter` (Mods, Leitung, Auflösen), `403 kein-admin` (Admin-Liste, siehe unten). Wer einen Clan nur durch Austritt verlässt, verliert auch die Mod-Rolle. **Nachfolge** beim Austritt des Leiters: dienstältester Mod, sonst dienstältestes Mitglied.
+
+| Methode, Pfad | Rumpf / Query | Antwort |
+|---|---|---|
+| `PUT /clans/<K>/mods/<discordId>` | `{"von": "<Leiter>"}` | `200 <Clan>` – zum Mod ernennen (idempotent) · `403 kein-leiter` · `404 kein-mitglied` · `400 ist-leiter` |
+| `DELETE /clans/<K>/mods/<discordId>?von=<Leiter>` | – | `200 <Clan>` – Mod absetzen (idempotent) · gleiche Fehler |
+| `PATCH /clans/<K>` | `{"von": "<Leiter/Mod/Admin>", "name"?: "…", "farbe"?: "…", "kuerzel"?: "…"}` | `200 <Clan>` (mit neuem Kürzel, falls geändert). Name/Farbe: dieselben Regeln wie bei der Gründung (normiert, Wortliste, Amts-Nachahmung) · `400 name\|farbe\|kuerzel\|leer` · `409 kuerzel-vergeben` · `422 gesperrt` · `403 kein-recht` (Mitglied; **Kürzel nur Admin**) |
+| `POST /clans/<K>/mitglieder` mit `{"von": "<Admin>", "an": "<discordId>", "admin": true}` | – | `200` wie beim Beitritt, aber **ohne Einladung**. Die Whitelist-Pflicht bleibt: `404 konto`, wenn die Person nicht angemeldet ist. Ein vorheriger Clan wird wie beim Wechsel verlassen |
+
+**Kürzel-Umzug (nur Admin):** `PATCH` mit `kuerzel` legt die LuckPerms-Gruppe `clan-<neu>` an (alle `clan.*`-Metas samt Einladungen und Mods, neuer Präfix `&<farbe>[NEU]`), hängt alle Mitglieder um (`clan.seit` bleibt) und löscht die alte Gruppe. Dieselbe Prüfung wie bei der Gründung (Format, Sperrliste, Wortliste, Nachahmung, doppelt – der Clan selbst zählt nicht).
+
+**Admin-Kennzeichnung:** Admin-Aktionen sind `admin=1` (Query) bzw. `"admin": true` (Rumpf) **und** eine gültige Discord-ID in `von` (sonst `400 von`). Der Server prüft `von` gegen `clans.admins` (Liste von Discord-IDs in der Hub-`config.yml`), wenn sie gefüllt ist (`403 kein-admin`); ist sie leer, vertraut er dem Bot (Quell-IP + Bearer) und der Bot lässt nur `is_admin()` durch. Eine Admin-Aktion braucht kein Minecraft-Konto des Admins. Jede Admin-Aktion steht im Server-Log als `Clan/Team: [ADMIN Discord <id>] …` und im Admin-Kanal des Bots („Admin-Aktion von …“). Ohne `admin` gilt immer die Rolle des Handelnden; die Kennzeichnung kann also nie Rechte „zufällig“ erweitern.
 
 ## Für die Bot-Session (Ablauf, Vorschlag)
 
 - Bedienung über Panels und Knöpfe, keine Slash-Befehle. Timeout nach `POST /clans` → `GET /clans/von/<id>` zeigt, ob die Gründung durch ist.
-  Farbe als Auswahl der 14 Werte. Name/Farbe nachträglich ändern (`PATCH`) gibt es vorerst nicht.
+  Farbe als Auswahl der 14 Werte. Name/Farbe nachträglich ändern geht seit 09.12. per `PATCH`.
 - Einstieg ohne Slash-Befehle: eine feste Nachricht mit Knopf „Clan“. Der Bot fragt `GET /clans/von/<id>` und zeigt dem Spieler ephemer passend:
   „Clan gründen“ (Modal: Kürzel, Name, Farbe als Auswahl), offene Einladungen mit „Beitreten“/„Ablehnen“, im eigenen Clan „Austreten“, als Leiter
   „Einladen“ (Mitgliederauswahl in Discord), „Rauswerfen“, „Leitung abgeben“.
 - **Einladung:** Der Bot schickt dem Eingeladenen eine DM (oder ephemer beim nächsten Klick) mit „Beitreten“ → `POST /clans/<K>/mitglieder` mit `von` =
   wer den Knopf drückt. Ohne gültige Einladung lehnt der Server ab, auch wenn jemand den Knopf weiterleitet.
-- **Gründung:** nach `201` eine Info an Pascal (DM oder Mod-Kanal) mit Kürzel, Name, Farbe, Leiter und Knopf „Löschen“ → `DELETE /clans/<K>?admin=1`.
+- **Gründung:** nach `201` eine Info in den Admin-Kanal mit Kürzel, Name, Farbe, Leiter und den Knöpfen „Steuern“ (Admin-Steuerung dieses Teams) und „Löschen“ → `DELETE /clans/<K>?admin=1&von=<id>`.
 - Der Bot speichert nichts Eigenes über Clans; der Server ist die Quelle. Fehlercodes in verständliche Sätze übersetzen (`kuerzel-vergeben`
   → „Das Kürzel ist schon vergeben“, `gesperrt`/`beleidigung` → „Dieses Kürzel ist nicht erlaubt“ ohne Details, …).
 

@@ -78,6 +78,11 @@ final class Clans {
     private static final String M_GEGRUENDET = "clan.gegruendet";
     private static final String M_EINLADUNG = "clan.einladung.";
     private static final String M_SEIT = "clan.seit";
+    /** Mods (Team-System 2.0, 09.12.): clan.mod.&lt;uuid&gt; = Zeitpunkt der Ernennung, an der Gruppe */
+    private static final String M_MOD = "clan.mod.";
+    static final String LEITER = "leiter";
+    static final String MOD = "mod";
+    static final String MITGLIED = "mitglied";
     /** höchstens so viele offene Einladungen je Clan (Bot-Session 01.11.) */
     static final int MAX_EINLADUNGEN = 20;
 
@@ -109,6 +114,8 @@ final class Clans {
     private int einladungTage = 7;
     private List<String> sperrliste = List.of();
     private List<String> beleidigungen = List.of();
+    /** Discord-IDs der Admins; leer = der Bot (Schlüssel + IP) ist vertrauenswürdig und prüft is_admin() selbst */
+    private Set<String> admins = Set.of();
 
     Clans(Plugin plugin, Konten konten) {
         this.plugin = plugin;
@@ -128,6 +135,7 @@ final class Clans {
             return;
         }
         einladungTage = Math.max(1, c.getInt("einladung-tage", 7));
+        admins = new HashSet<>(c.getStringList("admins"));
         List<String> s = new ArrayList<>(nickSperrliste);
         c.getStringList("sperrliste").forEach(w -> s.add(Namen.grundform(w)));
         sperrliste = s;
@@ -222,6 +230,31 @@ final class Clans {
         return "&" + FARBEN.get(farbe) + "[" + kuerzel + "]";
     }
 
+    // ---------- Rollen (Team-System 2.0, statisch, für den Test) ----------
+
+    /** Leiter und Mods dürfen einladen, Einladungen zurückziehen und Name/Farbe ändern */
+    static boolean darfVerwalten(String rolle) {
+        return LEITER.equals(rolle) || MOD.equals(rolle);
+    }
+
+    /** Wer darf wen rauswerfen (Austritt ist etwas anderes): Leiter alle anderen, Mod nur normale Mitglieder, Mitglied niemanden */
+    static boolean darfRauswerfen(String akteur, String ziel) {
+        if (LEITER.equals(akteur)) {
+            return !LEITER.equals(ziel);
+        }
+        return MOD.equals(akteur) && MITGLIED.equals(ziel);
+    }
+
+    /** Nachfolger des Leiters: dienstältester Mod, sonst dienstältestes Mitglied. Liste ohne den Abgehenden, nach Dienstalter sortiert; null bei leerer Liste */
+    static UUID nachfolger(List<UUID> nachDienstalter, Set<UUID> mods) {
+        for (UUID u : nachDienstalter) {
+            if (mods.contains(u)) {
+                return u;
+            }
+        }
+        return nachDienstalter.isEmpty() ? null : nachDienstalter.get(0);
+    }
+
     // ---------- Lesen ----------
 
     private record Mitglied(UUID uuid, String name, Instant seit) {
@@ -311,6 +344,40 @@ final class Clans {
         return g.getNodes(NodeType.META).stream().filter(n -> n.getMetaKey().equals(key)).map(MetaNode::getMetaValue).findFirst().orElse(null);
     }
 
+    private static Set<UUID> mods(Group g) {
+        Set<UUID> s = new HashSet<>();
+        for (MetaNode n : g.getNodes(NodeType.META)) {
+            if (n.getMetaKey().startsWith(M_MOD)) {
+                try {
+                    s.add(UUID.fromString(n.getMetaKey().substring(M_MOD.length())));
+                } catch (IllegalArgumentException ignoriert) {
+                    // kaputter Eintrag
+                }
+            }
+        }
+        return s;
+    }
+
+    /** Rolle einer Person im Clan (gilt für alle ihre Konten): leiter, mod oder mitglied */
+    private static String rolleVon(Group g, List<UUID> us) {
+        if (leitet(g, us)) {
+            return LEITER;
+        }
+        return us.stream().anyMatch(u -> meta(g, M_MOD + u) != null) ? MOD : MITGLIED;
+    }
+
+    /** alle Konten der Person, zu der dieses Konto gehört (ohne Discord nur es selbst) */
+    private List<UUID> personKonten(UUID u) {
+        String d = konten.discordVon(u);
+        List<UUID> us = d == null ? List.of() : uuids(d);
+        return us.contains(u) ? us : List.of(u);
+    }
+
+    /** Mod-Eintrag bei allen Konten entfernen (speichert nicht) */
+    private static void modWeg(Group g, List<UUID> us) {
+        us.forEach(u -> metaSetzen(g, M_MOD + u, null));
+    }
+
     private List<Group> clanGruppen() {
         lp.getGroupManager().loadAllGroups().join();
         return lp.getGroupManager().getLoadedGroups().stream().filter(g -> g.getName().startsWith(GRUPPE))
@@ -397,6 +464,7 @@ final class Clans {
         for (Mitglied x : m) {
             JsonObject p = person(x.uuid(), x.name());
             p.addProperty("seit", x.seit().equals(Instant.EPOCH) ? null : x.seit().toString());
+            p.addProperty("rolle", rolleVon(g, personKonten(x.uuid())));
             a.add(p);
         }
         o.add("mitglieder", a);
@@ -450,6 +518,10 @@ final class Clans {
             user.data().clear(NodeType.INHERITANCE.predicate(n -> n.getGroupName().equals(g.getName())));
             user.data().clear(NodeType.META.predicate(n -> n.getMetaKey().equals(M_SEIT)));
         }).join();
+        if (meta(g, M_MOD + u) != null) {
+            metaSetzen(g, M_MOD + u, null);
+            gruppeAendern(g);
+        }
     }
 
     /** nach einem Austritt: Leitung nachrücken lassen oder auflösen; liefert [neuer Leiter UUID oder null, aufgelöst] */
@@ -460,7 +532,10 @@ final class Clans {
             return new Object[] {null, true};
         }
         if (leitet(g, weg)) {
-            UUID neu = rest.get(0).uuid();
+            Set<UUID> mods = new HashSet<>();
+            rest.stream().map(Mitglied::uuid).filter(u -> MOD.equals(rolleVon(g, personKonten(u)))).forEach(mods::add);
+            UUID neu = nachfolger(rest.stream().map(Mitglied::uuid).toList(), mods);
+            modWeg(g, personKonten(neu));
             metaSetzen(g, M_LEITER, neu.toString());
             gruppeAendern(g);
             return new Object[] {neu, false};
@@ -511,6 +586,11 @@ final class Clans {
 
     /** volle Prüfung wie bei der Gründung (ohne „im-clan“); liefert das normierte Kürzel */
     private String pruefen(String kuerzelRoh, String name, String farbe) throws DiscordWhitelist.ApiFehler {
+        return pruefen(kuerzelRoh, name, farbe, null);
+    }
+
+    /** wie oben; {@code ausser} = eigene Gruppe, die beim „Kürzel vergeben?“ nicht zählt (Kürzel-Umzug durch einen Admin) */
+    private String pruefen(String kuerzelRoh, String name, String farbe, Group ausser) throws DiscordWhitelist.ApiFehler {
         String k = kuerzelRoh == null ? null : kuerzelRoh.strip().toUpperCase(Locale.ROOT);
         String n = nameNormieren(name);
         String fehler = formatFehler(k, n, farbe);
@@ -527,7 +607,7 @@ final class Clans {
         }
         String form = Namen.grundform(k);
         for (Group g : clanGruppen()) {
-            if (Namen.grundform(kuerzelVon(g)).equals(form)) {
+            if (Namen.grundform(kuerzelVon(g)).equals(form) && (ausser == null || !g.getName().equals(ausser.getName()))) {
                 throw new DiscordWhitelist.ApiFehler(409, "kuerzel-vergeben");
             }
         }
@@ -553,6 +633,105 @@ final class Clans {
             throw gesperrt("nachahmung");
         }
         return k;
+    }
+
+    // ---------- Wer handelt? (Rollen, Admin) ----------
+
+    /** Wer handelt: Admin (ohne Konto nötig) oder ein Konto mit Rolle im Clan (null = nicht im Clan) */
+    private record Akteur(boolean admin, String[] konto, String rolle) {
+        boolean verwaltet() {
+            return admin || darfVerwalten(rolle);
+        }
+    }
+
+    /**
+     * Admin-Kennzeichnung (09.12.): {@code admin=1} (Query) bzw. {@code "admin": true} (Rumpf) und dann PFLICHT eine Discord-ID in {@code von}.
+     * Ist {@code clans.admins} in der Konfiguration gefüllt, muss die ID dort stehen (sonst 403 kein-admin). Ohne Liste vertraut der Server dem
+     * Bot (Schlüssel + IP); der Bot lässt nur is_admin() durch und das Admin-Protokoll steht im Admin-Kanal und im Server-Log.
+     */
+    private boolean istAdmin(Map<String, String> q, JsonObject rumpf, String von) throws DiscordWhitelist.ApiFehler {
+        boolean flag = "1".equals(q.get("admin")) || (rumpf != null && rumpf.has("admin") && rumpf.get("admin").isJsonPrimitive()
+                && rumpf.get("admin").getAsJsonPrimitive().isBoolean() && rumpf.get("admin").getAsBoolean());
+        if (!flag) {
+            return false;
+        }
+        von(von);
+        if (!admins.isEmpty() && !admins.contains(von)) {
+            throw new DiscordWhitelist.ApiFehler(403, "kein-admin");
+        }
+        return true;
+    }
+
+    private Akteur akteur(Group g, String von, boolean admin) throws DiscordWhitelist.ApiFehler {
+        von(von);
+        if (admin) {
+            return new Akteur(true, null, null);
+        }
+        String[] k = konto(von);
+        List<UUID> us = uuids(von);
+        Group eigener = clanVonPerson(us);
+        String rolle = eigener != null && eigener.getName().equals(g.getName()) ? rolleVon(g, us) : null;
+        return new Akteur(false, k, rolle);
+    }
+
+    private void adminLog(Akteur a, String von, String text) {
+        if (a.admin()) {
+            plugin.getLogger().info("Clan/Team: [ADMIN Discord " + von + "] " + text);
+        }
+    }
+
+    /** alle Konten der Person, wenn sie in diesem Clan ist; sonst 404 kein-mitglied */
+    private List<UUID> mitgliedVon(Group g, String discord) throws DiscordWhitelist.ApiFehler {
+        konto(von(discord));
+        List<UUID> us = uuids(discord);
+        Group dessen = clanVonPerson(us);
+        if (dessen == null || !dessen.getName().equals(g.getName())) {
+            throw new DiscordWhitelist.ApiFehler(404, "kein-mitglied");
+        }
+        return us;
+    }
+
+    /** Beitritt ausführen (Einladung oder Admin) mit allen Konten der Person: alten Clan verlassen, eintreten, Antwort bauen */
+    private Antwort beitreten(Group g, List<UUID> us, String name, String hinweis) {
+        Group alt = clanVonPerson(us);
+        String verlassen = null;
+        String aufgeloest = null;
+        if (alt != null && !alt.getName().equals(g.getName())) {
+            verlassen = kuerzelVon(alt);
+            us.forEach(u -> austreten(u, alt));
+            if ((Boolean) nachAustritt(alt, us)[1]) {
+                aufgeloest = verlassen;
+            }
+        }
+        einladungenWeg(g, us);
+        us.forEach(u -> eintreten(u, g));
+        plugin.getLogger().info("Clan/Team: " + name + " → " + kuerzelVon(g) + (verlassen == null ? "" : " (vorher " + verlassen + ")") + hinweis);
+        JsonObject o = new JsonObject();
+        o.add("clan", clanJson(g));
+        o.addProperty("verlassen", verlassen);
+        o.addProperty("aufgeloest", aufgeloest);
+        return new Antwort(200, o);
+    }
+
+    /** Kürzel ändern (nur Admin): neue Gruppe mit allen Metas und neuem Präfix, Mitglieder umziehen, alte Gruppe löschen */
+    private Group kuerzelAendern(Group alt, String neu) {
+        List<Mitglied> m = mitglieder(alt);
+        Group g = lp.getGroupManager().createAndLoadGroup(gruppe(neu)).join();
+        for (MetaNode n : alt.getNodes(NodeType.META)) {
+            if (n.getMetaKey().startsWith("clan.") && !n.getMetaKey().equals(M_SEIT)) {
+                metaSetzen(g, n.getMetaKey(), n.getMetaValue());
+            }
+        }
+        g.data().add(PrefixNode.builder(praefix(neu, meta(g, M_FARBE)), 100).build());
+        gruppeAendern(g);
+        for (Mitglied x : m) {
+            lp.getUserManager().modifyUser(x.uuid(), user -> {
+                user.data().clear(NodeType.INHERITANCE.predicate(n -> n.getGroupName().equals(alt.getName())));
+                user.data().add(InheritanceNode.builder(g.getName()).build());
+            }).join();
+        }
+        lp.getGroupManager().deleteGroup(alt).join();
+        return g;
     }
 
     /** alle Anfragen nacheinander (Bot-Session 01.11.: Beitritt/Rauswurf, Gründungen mit gleicher Grundform, Leitung/Austritt dürfen sich nicht überschneiden) */
@@ -662,9 +841,9 @@ final class Clans {
             Group g = gruppeHolen(teile[1]);
             if (methode.equals("POST") && n == 3) {
                 String d = von(feld(rumpf, "von"));
-                konto(d);
-                if (!leitet(g, uuids(d))) {
-                    throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
+                Akteur wer = akteur(g, d, istAdmin(q, rumpf, d));
+                if (!wer.verwaltet()) {
+                    throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
                 }
                 String an = von(feld(rumpf, "an"));
                 if (an.equals(d)) {
@@ -687,6 +866,7 @@ final class Clans {
                 metaSetzen(g, M_EINLADUNG + ziel[0], bis.toString());
                 gruppeAendern(g);
                 plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + " lädt " + ziel[1] + " ein");
+                adminLog(wer, d, kuerzelVon(g) + ": Einladung an " + ziel[1]);
                 JsonObject o = new JsonObject();
                 JsonObject p = new JsonObject();
                 p.addProperty("discord", an);
@@ -701,12 +881,13 @@ final class Clans {
             if (methode.equals("DELETE") && n == 4) {
                 String d = von(q.get("von"));
                 String ziel = von(teile[3]);
-                konto(d);
-                boolean darf = d.equals(ziel) || leitet(g, uuids(d));
-                if (!darf) {
+                Akteur wer = akteur(g, d, istAdmin(q, null, d));
+                if (!(d.equals(ziel) || wer.verwaltet())) {
                     throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
                 }
-                einladungenWeg(g, uuids(ziel));
+                if (einladungenWeg(g, uuids(ziel))) {
+                    adminLog(wer, d, kuerzelVon(g) + ": Einladung an " + konten.alle(ziel).get(0)[1] + " zurückgezogen");
+                }
                 return new Antwort(200, new JsonObject());
             }
         }
@@ -714,44 +895,37 @@ final class Clans {
             Group g = gruppeHolen(teile[1]);
             if (methode.equals("POST") && n == 3) {
                 String d = von(feld(rumpf, "von"));
+                if (istAdmin(q, rumpf, d)) {
+                    // Admin nimmt direkt auf (ohne Einladung; Whitelist-Pflicht bleibt über konto())
+                    String an = von(feld(rumpf, "an"));
+                    String[] ziel = konto(an);
+                    return beitreten(g, uuids(an), ziel[1], " [ADMIN Discord " + d + "]");
+                }
                 String[] k = konto(d);
                 List<UUID> us = uuids(d);
                 if (!eingeladen(g, us, Instant.now())) {
                     throw new DiscordWhitelist.ApiFehler(403, "keine-einladung");
                 }
-                Group alt = clanVonPerson(us);
-                String verlassen = null;
-                String aufgeloest = null;
-                if (alt != null && !alt.getName().equals(g.getName())) {
-                    verlassen = kuerzelVon(alt);
-                    us.forEach(u -> austreten(u, alt));
-                    if ((Boolean) nachAustritt(alt, us)[1]) {
-                        aufgeloest = verlassen;
-                    }
-                }
-                einladungenWeg(g, us);
-                us.forEach(u -> eintreten(u, g));
-                plugin.getLogger().info("Clan/Team: " + k[1] + " → " + kuerzelVon(g) + (verlassen == null ? "" : " (vorher " + verlassen + ")"));
-                JsonObject o = new JsonObject();
-                o.add("clan", clanJson(g));
-                o.addProperty("verlassen", verlassen);
-                o.addProperty("aufgeloest", aufgeloest);
-                return new Antwort(200, o);
+                return beitreten(g, us, k[1], "");
             }
             if (methode.equals("DELETE") && n == 4) {
                 String d = von(q.get("von"));
                 String ziel = von(teile[3]);
-                konto(d);
+                Akteur wer = akteur(g, d, istAdmin(q, null, d));
                 String[] z = konto(ziel);
-                boolean selbst = d.equals(ziel);
-                if (!selbst && !leitet(g, uuids(d))) {
-                    throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
-                }
+                boolean selbst = d.equals(ziel) && !wer.admin();
                 List<UUID> zu = uuids(ziel);
                 Group dessen = clanVonPerson(zu);
                 if (dessen == null || !dessen.getName().equals(g.getName())) {
+                    if (!selbst && !wer.verwaltet()) {
+                        throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
+                    }
                     throw new DiscordWhitelist.ApiFehler(404, "kein-mitglied");
                 }
+                if (!selbst && !wer.admin() && !darfRauswerfen(wer.rolle(), rolleVon(g, zu))) {
+                    throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
+                }
+                adminLog(wer, d, kuerzelVon(g) + ": " + z[1] + " rausgeworfen");
                 zu.forEach(u -> austreten(u, g));
                 Object[] folge = nachAustritt(g, zu);
                 plugin.getLogger().info("Clan/Team: " + z[1] + (selbst ? " verlässt " : " fliegt aus ") + kuerzelVon(g));
@@ -767,33 +941,102 @@ final class Clans {
         if (methode.equals("PUT") && n == 3 && teile[2].equals("leiter")) {
             Group g = gruppeHolen(teile[1]);
             String d = von(feld(rumpf, "von"));
-            konto(d);
-            if (!leitet(g, uuids(d))) {
+            Akteur wer = akteur(g, d, istAdmin(q, rumpf, d));
+            if (!wer.admin() && !LEITER.equals(wer.rolle())) {
                 throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
             }
-            String an = von(feld(rumpf, "an"));
-            String[] z = konto(an);
-            Group dessen = clanVonPerson(uuids(an));
-            if (dessen == null || !dessen.getName().equals(g.getName())) {
-                throw new DiscordWhitelist.ApiFehler(404, "kein-mitglied");
-            }
-            metaSetzen(g, M_LEITER, z[0]);
+            List<UUID> neu = mitgliedVon(g, feld(rumpf, "an"));
+            modWeg(g, neu);   // wer Leiter wird, ist kein Mod mehr; der alte Leiter wird normales Mitglied
+            metaSetzen(g, M_LEITER, neu.get(0).toString());
             gruppeAendern(g);
-            plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + " Leitung → " + z[1]);
+            plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + " Leitung → " + konto(feld(rumpf, "an"))[1]);
+            adminLog(wer, d, kuerzelVon(g) + ": Leitung gesetzt");
             return new Antwort(200, clanJson(g));
         }
-        if (methode.equals("DELETE") && n == 2 && "1".equals(q.get("admin"))) {
+        if (n == 4 && teile[2].equals("mods") && (methode.equals("PUT") || methode.equals("DELETE"))) {
+            // Mod ernennen/absetzen: nur Leiter (oder Admin)
             Group g = gruppeHolen(teile[1]);
+            boolean ernennen = methode.equals("PUT");
+            String d = von(ernennen ? feld(rumpf, "von") : q.get("von"));
+            Akteur wer = akteur(g, d, istAdmin(q, ernennen ? rumpf : null, d));
+            if (!wer.admin() && !LEITER.equals(wer.rolle())) {
+                throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
+            }
+            List<UUID> ziel = mitgliedVon(g, teile[3]);
+            if (leitet(g, ziel)) {
+                throw new DiscordWhitelist.ApiFehler(400, "ist-leiter");
+            }
+            modWeg(g, ziel);
+            if (ernennen) {
+                metaSetzen(g, M_MOD + ziel.get(0), Instant.now().toString());
+            }
+            gruppeAendern(g);
+            String zname = konto(teile[3])[1];
+            plugin.getLogger().info("Clan/Team: " + kuerzelVon(g) + ": " + zname + (ernennen ? " ist jetzt Mod" : " ist kein Mod mehr"));
+            adminLog(wer, d, kuerzelVon(g) + ": " + zname + (ernennen ? " zum Mod ernannt" : " als Mod abgesetzt"));
+            return new Antwort(200, clanJson(g));
+        }
+        if (methode.equals("PATCH") && n == 2) {
+            // Name/Farbe: Leiter, Mod oder Admin; Kürzel: nur Admin
+            Group g = gruppeHolen(teile[1]);
+            String d = von(feld(rumpf, "von"));
+            Akteur wer = akteur(g, d, istAdmin(q, rumpf, d));
+            if (!wer.verwaltet()) {
+                throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
+            }
+            String neuName = feld(rumpf, "name");
+            String neuFarbe = feld(rumpf, "farbe");
+            String neuKuerzel = feld(rumpf, "kuerzel");
+            if (neuName == null && neuFarbe == null && neuKuerzel == null) {
+                throw new DiscordWhitelist.ApiFehler(400, "leer");
+            }
+            if (neuKuerzel != null && !wer.admin()) {
+                throw new DiscordWhitelist.ApiFehler(403, "kein-recht");
+            }
+            String alt = kuerzelVon(g);
+            String name = neuName == null ? meta(g, M_NAME) : nameNormieren(neuName);
+            String farbe = neuFarbe == null ? meta(g, M_FARBE) : neuFarbe;
+            String fehler = formatFehler(alt, name, farbe);
+            if (fehler != null) {
+                throw new DiscordWhitelist.ApiFehler(400, fehler);
+            }
+            if (neuName != null) {
+                String grund = nameGrund(name, beleidigungen);
+                if (grund != null) {
+                    throw gesperrt(grund);
+                }
+            }
+            if (neuKuerzel != null && !neuKuerzel.strip().toUpperCase(Locale.ROOT).equals(alt)) {
+                String k = pruefen(neuKuerzel, name, farbe, g);   // volle Prüfung wie bei der Gründung
+                g = kuerzelAendern(g, k);
+            }
             String k = kuerzelVon(g);
-            String wer = q.get("von");
-            List<String[]> admin = wer == null || !wer.matches("\\d{5,25}") ? List.of() : konten.alle(wer);
-            plugin.getLogger().info("Clan/Team: " + k + " gelöscht von " + (!admin.isEmpty() ? admin.get(0)[1] + " (Discord " + wer + ")" : wer == null ? "?" : "Discord " + wer));
+            metaSetzen(g, M_NAME, name);
+            metaSetzen(g, M_FARBE, farbe);
+            g.data().clear(NodeType.PREFIX.predicate(x -> x.getPriority() == 100));
+            g.data().add(PrefixNode.builder(praefix(k, farbe), 100).build());
+            gruppeAendern(g);
+            plugin.getLogger().info("Clan/Team: " + alt + " geändert → " + k + " / " + name + " / " + farbe);
+            adminLog(wer, d, alt + " geändert → " + k + " / " + name + " / " + farbe);
+            return new Antwort(200, clanJson(g));
+        }
+        if (methode.equals("DELETE") && n == 2) {
+            // Auflösen: Admin (admin=1, von Pflicht) oder der Leiter selbst
+            Group g = gruppeHolen(teile[1]);
+            String d = von(q.get("von"));
+            Akteur wer = akteur(g, d, istAdmin(q, null, d));
+            if (!wer.admin() && !LEITER.equals(wer.rolle())) {
+                throw new DiscordWhitelist.ApiFehler(403, "kein-leiter");
+            }
+            String k = kuerzelVon(g);
+            plugin.getLogger().info("Clan/Team: " + k + " gelöscht von " + (wer.admin() ? "Admin Discord " + d : wer.konto()[1]));
             List<String> namen = aufloesen(g);
+            adminLog(wer, d, k + " gelöscht (" + String.join(", ", namen) + ")");
             JsonObject o = new JsonObject();
             o.addProperty("aufgeloest", k);
-            JsonArray a = new JsonArray();
-            namen.forEach(a::add);
-            o.add("mitglieder", a);
+            JsonArray a2 = new JsonArray();
+            namen.forEach(a2::add);
+            o.add("mitglieder", a2);
             return new Antwort(200, o);
         }
         throw new DiscordWhitelist.ApiFehler(404, "pfad");

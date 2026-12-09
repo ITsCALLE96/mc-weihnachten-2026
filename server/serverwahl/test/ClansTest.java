@@ -68,6 +68,31 @@ public final class ClansTest {
         pruefe("gestapelter Präfix: TEST lila", net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().serialize(st.children().get(0)).contains("§5[TEST]"));
         pruefe("Gruppe", Clans.gruppe("NORD").equals("clan-nord"));
         pruefe("Präfix", Clans.praefix("NORD", "dark_aqua").equals("&3[NORD]"));
+        // Team-System 2.0 (09.12.): Rollen
+        pruefe("Leiter darf verwalten", Clans.darfVerwalten(Clans.LEITER));
+        pruefe("Mod darf verwalten", Clans.darfVerwalten(Clans.MOD));
+        pruefe("Mitglied darf nicht verwalten", !Clans.darfVerwalten(Clans.MITGLIED));
+        pruefe("Nicht-Mitglied (null) darf nicht verwalten", !Clans.darfVerwalten(null));
+        pruefe("Leiter wirft Mod raus", Clans.darfRauswerfen(Clans.LEITER, Clans.MOD));
+        pruefe("Leiter wirft Mitglied raus", Clans.darfRauswerfen(Clans.LEITER, Clans.MITGLIED));
+        pruefe("Leiter wirft sich nicht raus", !Clans.darfRauswerfen(Clans.LEITER, Clans.LEITER));
+        pruefe("Mod wirft Mitglied raus", Clans.darfRauswerfen(Clans.MOD, Clans.MITGLIED));
+        pruefe("Mod wirft Mod nicht raus", !Clans.darfRauswerfen(Clans.MOD, Clans.MOD));
+        pruefe("Mod wirft Leiter nicht raus", !Clans.darfRauswerfen(Clans.MOD, Clans.LEITER));
+        pruefe("Mitglied wirft niemanden raus", !Clans.darfRauswerfen(Clans.MITGLIED, Clans.MITGLIED));
+        pruefe("Fremder wirft niemanden raus", !Clans.darfRauswerfen(null, Clans.MITGLIED));
+        java.util.UUID a = new java.util.UUID(0, 1);
+        java.util.UUID b = new java.util.UUID(0, 2);
+        java.util.UUID c = new java.util.UUID(0, 3);
+        pruefe("Nachfolger: dienstältester Mod vor dem dienstältesten Mitglied", c.equals(Clans.nachfolger(List.of(a, b, c), java.util.Set.of(c))));
+        pruefe("Nachfolger: mehrere Mods → der dienstälteste", b.equals(Clans.nachfolger(List.of(a, b, c), java.util.Set.of(b, c))));
+        pruefe("Nachfolger: ohne Mod das dienstälteste Mitglied", a.equals(Clans.nachfolger(List.of(a, b, c), java.util.Set.of())));
+        pruefe("Nachfolger: niemand übrig", Clans.nachfolger(List.of(), java.util.Set.of(a)) == null);
+        pruefe("Nachfolger: Mod aus anderem Clan zählt nicht", a.equals(Clans.nachfolger(List.of(a, b), java.util.Set.of(c))));
+        pruefe("Name ändern: gültig", Clans.formatFehler("NORD", Clans.nameNormieren(" Neue  Nordmänner "), "gold") == null);
+        pruefe("Name ändern: Formatcode abgelehnt", "name".equals(Clans.formatFehler("NORD", "&4Rot", "gold")));
+        pruefe("Farbe ändern: schwarz abgelehnt", "farbe".equals(Clans.formatFehler("NORD", "Name", "black")));
+        pruefe("Präfix nach Kürzel-Umzug", Clans.praefix("SUED", "gold").equals("&6[SUED]") && Clans.gruppe("SUED").equals("clan-sued"));
         System.out.println(fehler == 0 ? "Clans: alles OK" : "Clans: " + fehler + " Fehler");
         if (fehler > 0) {
             System.exit(1);

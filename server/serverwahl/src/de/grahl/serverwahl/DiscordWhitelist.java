@@ -418,7 +418,7 @@ final class DiscordWhitelist implements Listener {
                     if (clans == null || !clans.aktiv()) {
                         throw new ApiFehler(503, "clans");
                     }
-                    JsonObject r = methode.equals("POST") || methode.equals("PUT") ? rumpf(x) : null;
+                    JsonObject r = methode.equals("POST") || methode.equals("PUT") || methode.equals("PATCH") ? rumpf(x) : null;
                     Clans.Antwort a = clans.anfrage(methode, pfad, q, r);
                     antwort(x, a.status(), a.json());
                 } else {
