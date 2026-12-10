@@ -185,3 +185,34 @@ test('ohne eingetragene Verwaltung gibt es die Auswertung für niemanden', async
   const { cookie } = await anmelden();
   assert.equal((await hol('/api/besuche', { cookie })).status, 404);
 });
+
+const BEA = '222222222222222222';
+const V = '22222222-2222-4222-8222-222222222222';
+const mitVerlauf = () => {
+  const stand = { server: {}, spieler: [{ uuid: U, name: 'Anna' }, { uuid: V, name: 'Bea' }], verlauf: { tage: ['2026-11-29'] } };
+  return paket({ season: stand, allzeit: stand, zugang: [{ discord: ANNA, uuid: U }, { discord: BEA, uuid: V }] });
+};
+const daten = async (hol, cookie) => [await (await hol('/api/daten', { cookie })).json(), await (await hol('/api/daten?ansicht=allzeit', { cookie })).json()];
+
+test('Verlauf: solange nicht freigeschaltet bekommt ihn nur die Verwaltung, als Vorschau markiert', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t, { adminUuid: U });
+  await lade(mitVerlauf());
+  for (const d of await daten(hol, (await anmelden(BEA)).cookie)) {
+    assert.equal(d.verlauf, undefined);
+    assert.equal(d.spieler.length, 2);
+  }
+  for (const d of await daten(hol, (await anmelden(ANNA)).cookie)) assert.deepEqual(d.verlauf, { tage: ['2026-11-29'], vorschau: true });
+});
+
+test('Verlauf: ohne eingetragene Verwaltung bekommt ihn niemand', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t);
+  await lade(mitVerlauf());
+  for (const d of await daten(hol, (await anmelden(ANNA)).cookie)) assert.equal(d.verlauf, undefined);
+});
+
+test('Verlauf: mit dem Schalter sehen ihn alle Angemeldeten', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t, { adminUuid: U, verlaufOeffentlich: true });
+  await lade(mitVerlauf());
+  for (const d of await daten(hol, (await anmelden(BEA)).cookie)) assert.deepEqual(d.verlauf, { tage: ['2026-11-29'] });
+  assert.equal((await hol('/api/daten')).status, 401);
+});

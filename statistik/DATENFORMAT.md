@@ -67,6 +67,19 @@ Eine Season = eine Welt; Pascal startet und beendet sie von Hand (`testlauf` ab 
 - `ereignisse`: neueste zuerst, höchstens 50; Tode und Fortschritte deutsch über `sprache.json` (englische Logzeile → `death.*`/`advancements.*.title` aus `en_us` → `de_de`)
 - `namen`: deutsche Namen nur für Schlüssel, die vorkommen (Item/Block/Entity/Stat aus `sprache.json`)
 
+### `verlauf` (Dashboard auf der Startseite)
+
+`null` ohne bekannte Eröffnung. Hinter der Anmeldung nur für die Verwaltung (dann mit `vorschau: true`), mit `VERLAUF_OEFFENTLICH=1` für alle. Immer die laufende Season, auch in der Ansicht „Allzeit“.
+
+```
+{ tage: ["2026-11-29", …bis heute],
+  werte: [{ id, titel, einheit }],                       // die großen Acht
+  spieler: { "<uuid>": { "<wert-id>": [Zahl|null, …] } },  // je Tag ein Wert, null = keine Zahlen
+  ereignisse: [ { tag, art: "erster", uuids, satz },
+                { tag, art: "erfolg", uuids, erfolge: [Titel] },
+                { tag, art: "spende", uuids, menge } ] }
+```
+
 ## `GET /api/live` (Server-Sent Events)
 
 `event: ereignis` (Form wie in `ereignisse`), `event: online` (`{ "online": ["uuid"] }`), `event: daten` (leer – Seite lädt `/api/daten` neu; gesendet, wenn sich Statistikdateien ändern, höchstens alle 30 s). Quelle: `logs/latest.log` mitlesen (Abfrage jede Sekunde, Rotation erkennen).

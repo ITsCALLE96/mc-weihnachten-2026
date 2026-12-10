@@ -102,6 +102,14 @@ export async function starteZugang(opt) {
   }
   const istAdmin = (wer) => adminUuid !== null && Boolean(wer.uuid) && normUuid(wer.uuid) === adminUuid;
 
+  // Der Verlauf auf der Startseite bleibt eine Vorschau für die Verwaltung, bis VERLAUF_OEFFENTLICH=1 gesetzt ist.
+  // Hier gefiltert und nicht erst im Browser: Alle anderen bekommen die Zahlen gar nicht.
+  const fuer = (wer, stand) => {
+    if (opt.verlaufOeffentlich || !stand.verlauf) return stand;
+    const { verlauf, ...rest } = stand;
+    return istAdmin(wer) ? { ...rest, verlauf: { ...verlauf, vorschau: true } } : rest;
+  };
+
   // Zusatzliste für von Hand gewhitelistete Spieler: { "discord": ["id", { "discord": "id", "uuid": "…" }] }
   function zusatz() {
     try {
@@ -202,7 +210,7 @@ export async function starteZugang(opt) {
       if (pfad === '/') return html(res, 200, 'Nur für Mitspieler', 'Hier stehen die Statistiken unseres Servers. Rein kommt, wer auf der Whitelist steht.');
       return klartext(res, 401, 'Nicht angemeldet');
     }
-    if (pfad === '/api/daten') return json(res, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season);
+    if (pfad === '/api/daten') return json(res, fuer(wer, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season));
     if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null, ...(istAdmin(wer) ? { admin: true } : {}) });
     if (pfad === '/api/besuche' && istAdmin(wer)) {
       const n = namen();
@@ -288,6 +296,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     host: env.HOST ?? '127.0.0.1', port: Number(env.PORT ?? 8080),
     uploadHost: env.UPLOAD_HOST ?? '127.0.0.1', uploadPort: Number(env.UPLOAD_PORT ?? 8081), erlaubteIp: env.ERLAUBTE_IP || undefined,
     adminUuid: env.ADMIN_UUID || undefined,
+    verlaufOeffentlich: env.VERLAUF_OEFFENTLICH === '1',
   });
   console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
 }

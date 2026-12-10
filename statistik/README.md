@@ -83,6 +83,15 @@ Eigene Seite `#/momente` und die vier letzten auf der Startseite: eine erzählen
 - Ausgeblendete fehlen wie überall, der nächste Sichtbare rückt nach.
 - Rechnet der Export auf VM200, die Anzeige liegt im LXC: Änderungen brauchen beide.
 
+## Verlaufs-Dashboard (10.12.)
+
+Ganz oben auf der Startseite: großer Graph mit einer Linie je Spieler (Tage seit der Eröffnung), darunter ein Zeitstrahl mit ersten Malen, Erfolgen und Spenden. Filter für Spieler, Werte, Ereignisarten und Zeitraum; kleine Graphen wählen den großen Wert; Tabelle zum Aufklappen.
+
+- Werte: die großen Acht, jeweils Stand am Ende des Tages. Quelle sind die Nacht-Sicherungen (Sicherung vom Tag D = Ende D-1), heute der aktuelle Stand. Es wird nichts zusätzlich gespeichert: die Sicherung jeder Nacht ist der Tageswert. Fehlt eine, bleibt eine Lücke.
+- Nur Tage, keine Uhrzeiten, keine Koordinaten; Ausgeblendete fehlen ganz.
+- **Sichtbarkeit:** `/api/daten` schickt `verlauf` nur an `ADMIN_UUID` (dort mit Hinweis „Vorschau“). Alle Angemeldeten sehen ihn erst mit `VERLAUF_OEFFENTLICH=1` in `/opt/mc-web/web.env` und neu erzeugtem Web-Container.
+- Code: `lib/verlauf.mjs` (Daten), `web/verlauf.js` (Filter/Achse/Farben, getestet), `web/verlauf-ansicht.js` (Zeichnen).
+
 ## Event-Chronik (07.12.)
 
 `chronik.mjs` schreibt Phasen, Missionsstufen (mit Gesamtzahl der Spenden) und „Erste“ ab der Eröffnung dauerhaft nach `<archiv>/<season>/chronik.json` (nur auf dem Server, enthält Namen und UUIDs). Läuft nachts nach dem Schnappschuss. Was einmal drinsteht, wird nicht mehr geändert.

@@ -133,7 +133,10 @@ function aufbau({ chronik = true, ausgeblendet = [] } = {}) {
   writeFileSync(join(stats, `${A}.json`), stat(0));
   writeFileSync(join(stats, `${B}.json`), stat(1));
   for (const [datum, n] of [['2026-12-07', 0], ['2026-12-08', 1]]) {
-    writeFileSync(join(season, 'schnappschuesse', `${datum}.tar.gz`), gzipSync(schreibeTar([{ pfad: `${datum}/players/stats/${B}.json`, inhalt: stat(n) }])));
+    writeFileSync(join(season, 'schnappschuesse', `${datum}.tar.gz`), gzipSync(schreibeTar([
+      { pfad: `${datum}/players/stats/${B}.json`, inhalt: stat(n) },
+      { pfad: `${datum}/players/advancements/${B}.json`, inhalt: JSON.stringify({ 'minecraft:story/mine_stone': { done: true, criteria: { x: '2026-12-06 10:00:00 +0100' } } }) },
+    ])));
   }
   if (chronik) writeFileSync(join(season, 'chronik.json'), JSON.stringify({ eintraege: [{ schluessel: 'phase:start', art: 'phase', zeit: '2026-11-29T17:29:30+01:00' }] }));
   const sicht = join(wurzel, 'sichtbarkeit.json');
@@ -158,4 +161,19 @@ test('Daten: ausgeblendete Spieler stehen auch hier nirgends', async () => {
 
 test('Daten: ohne bekannte Eröffnung gibt es den Bereich nicht (sonst zählten Aufbau-Tests)', async () => {
   assert.equal((await aufbau({ chronik: false }).daten()).zuerst, null);
+});
+
+test('Daten: „verlauf“ mit Tageswerten aus den Nacht-Sicherungen, samt Erfolgen-Zahl, und den ersten Malen', async () => {
+  const { verlauf } = await aufbau().daten();
+  const tag = (d) => verlauf.tage.indexOf(d);
+  assert.equal(verlauf.tage[0], '2026-11-29');
+  assert.equal(verlauf.spieler[B].spielzeit[tag('2026-12-06')], 100);
+  assert.equal(verlauf.spieler[B].fortschritte[tag('2026-12-06')], 1);
+  assert.equal(verlauf.spieler[B].spielzeit[tag('2026-12-04')], null);
+  assert.ok(verlauf.ereignisse.some((e) => e.art === 'erster' && e.uuids[0] === A));
+});
+
+test('Daten: „verlauf“ ohne Ausgeblendete, ohne Eröffnung gar nicht', async () => {
+  assert.ok(!JSON.stringify((await aufbau({ ausgeblendet: [A] }).daten()).verlauf).includes(A));
+  assert.equal((await aufbau({ chronik: false }).daten()).verlauf, null);
 });

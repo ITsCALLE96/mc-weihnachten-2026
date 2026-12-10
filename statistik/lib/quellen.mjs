@@ -10,6 +10,7 @@ import { berlinDatum, addiereTage, isoBerlin } from './zeit.mjs';
 import { normUuid } from './sichtbarkeit.mjs';
 import { leseFortschritte, leseFortschrittDateien, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
 import { baueZuerst, baueOffen } from './zuerst.mjs';
+import { baueVerlauf } from './verlauf.mjs';
 import { leseLive, mitLive } from './livewerte.mjs';
 import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, schnappschussTage, seasonSignatur, summiereStatistiken } from './seasons.mjs';
 
@@ -55,7 +56,10 @@ export class Instanz {
       let e = this.sicherungCache.get(k);
       if (!e || e.sig !== sig) {
         let statistiken = new Map();
-        try { statistiken = schnappschussBis(ordner, datum).statistiken; } catch { /* kaputter Schnappschuss */ }
+        try {
+          const s = schnappschussBis(ordner, datum);
+          statistiken = ergaenzeWerte(s.statistiken, { fortschritte: s.fortschritte, spenden: s.spenden });
+        } catch { /* kaputter Schnappschuss */ }
         e = { sig, wert: { datum, statistiken } };
         this.sicherungCache.set(k, e);
       }
@@ -79,6 +83,22 @@ export class Instanz {
       eintraege: baueZuerst({ ...grundlage, sichtbar: (u) => this.sichtbarkeit.istSichtbar(u) }),
       offen: baueOffen(grundlage),
     };
+  }
+
+  // Verlauf für die Startseite (verlauf.mjs), baut auf den Momenten von zuerst() auf
+  verlauf(jetzt, momente, statistiken) {
+    const start = this.eroeffnung();
+    if (start === null) return null;
+    return baueVerlauf({
+      sicherungen: this.sicherungen(),
+      statistiken,
+      fortschritte: leseFortschrittDateien(this.welt),
+      momente,
+      start,
+      jetzt,
+      sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
+      sprache: this.sprache,
+    });
   }
 
   season() {
@@ -202,6 +222,7 @@ export class Instanz {
     // Online-Spieler: Live-Werte aus dem laufenden SMP (sonst bis zu 5 Minuten alt)
     const live = leseLive(this.instanz, { jetzt: jetzt0 });
     let statistiken = mitLive(ergaenzeWerte(leseStatistiken(this.welt), { fortschritte: leseFortschritte(this.welt), spenden: leseSpenden(this.instanz) }), live);
+    const laufend = statistiken;
     let namen = this.namenKarte(rohAktuell);
     for (const [u, l] of live) if (l.name && !namen.has(u)) namen.set(u, l.name);
     const seasons = this.seasonListe();
@@ -234,6 +255,7 @@ export class Instanz {
       vorher: ansicht === 'season' ? this.vorWoche(jetzt) : null,
     });
     wert.zuerst = this.zuerst(jetzt);
+    wert.verlauf = this.verlauf(jetzt, wert.zuerst?.eintraege ?? [], laufend);
     this.cache.set(ansicht, { zeit: jetzt0, wert });
     return wert;
   }

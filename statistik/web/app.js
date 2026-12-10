@@ -5,6 +5,7 @@
 import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } from './sortieren.js';
 import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
 import { wannText, satzHtml } from './zuerst.js';
+import { zeigeVerlauf } from './verlauf-ansicht.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -216,6 +217,7 @@ function ansichtUebersicht() {
   const s = daten.server;
   const zusammen = daten.zusammen ?? [];
   main.innerHTML = `
+    ${daten.verlauf ? '<section class="band band-dunkel verlauf" aria-label="Verlauf" data-verlauf></section>' : ''}
     <section class="himmel">
       <canvas class="schnee" aria-hidden="true"></canvas>
       <div class="himmel-text">
@@ -309,7 +311,15 @@ function ansichtUebersicht() {
   zeigeOnline();
   zeigeEreignisse();
   zeigeFakt();
+  zeigeVerlaufJetzt();
   startSchnee(main.querySelector('.schnee'));
+}
+
+// nur da, wenn der Server den Verlauf mitschickt (bis zur Freigabe nur an die Verwaltung)
+function zeigeVerlaufJetzt() {
+  const wurzel = main.querySelector('[data-verlauf]');
+  if (!wurzel || !daten.verlauf) return;
+  zeigeVerlauf(wurzel, { verlauf: daten.verlauf, name: (u) => spielerVon(u)?.name ?? 'Unbekannt', fmtWert: fmt.wert, ich: ich?.uuid });
 }
 
 const gruppe = (name) => daten.bestenlisten.filter((l) => l.gruppe === name);
@@ -1048,7 +1058,7 @@ addEventListener('hashchange', () => { profilZustand.offen = null; profilZustand
 try {
   await laden();
   zeichne();
-  ladeIch().then(() => { if (location.hash.startsWith('#/besucher')) markiereNavi('besucher'); });
+  ladeIch().then(() => { if (location.hash.startsWith('#/besucher')) markiereNavi('besucher'); zeigeVerlaufJetzt(); });
   setInterval(nachladen, 60000);
 } catch (fehler) {
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
