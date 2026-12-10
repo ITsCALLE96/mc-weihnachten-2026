@@ -1,5 +1,5 @@
 # Export für die Statistik-Website, dauerhafter Dienst auf VM200 (eingerichtet von einrichten-export.sh).
-# Liest SMP, Archiv, Whitelist, LuckPerms und Sichtbarkeit nur; schreibt nur den Kopf-Zwischenspeicher. Kein offener Port.
+# Liest SMP, Archiv, Whitelist, LuckPerms, Sicherungszeiten und Sichtbarkeit nur; schreibt nur in den Zwischenspeicher. Kein offener Port.
 # STATISTIK_ZIEL = Empfang im LXC, z. B. http://192.168.178.x:8081/paket (steht in /opt/mc-statistik/export.env).
 name: mc-statistik-export
 services:
@@ -32,6 +32,15 @@ services:
       # Clans/Teams: LuckPerms-Speicher von Hub und SMP
       - --clans
       - /daten/luckperms
+      # Admin-Bereich: Learnings aus dem Repo, Zeiten der Welt-Sicherungen; /cache dient als Ablage für die GrimAC-Kopie
+      - --learnings
+      - admin/learnings.md
+      - --tmp
+      - /cache
+      - --sicherungen
+      - /daten/sicherungen
+      - --restore-test
+      - /daten/status/restic-restore.json
       - --cache
       - /cache
       - --schluessel-datei
@@ -44,6 +53,9 @@ services:
       - /home/amp/mc-archiv:/daten/archiv:ro
       - /srv/ampdata/mc-netzwerk-geteilt/whitelist:/daten/whitelist:ro
       - /srv/ampdata/mc-netzwerk-geteilt/luckperms:/daten/luckperms:ro
+      - /srv/ampdata/mc-netzwerk-geteilt/status:/daten/status:ro
+      # nur die Verzeichnisliste mit Zeitstempeln, die Inhalte sind verschlüsselt
+      - /srv/ampdata/restic/smp/snapshots:/daten/sicherungen:ro
       - /opt/mc-statistik:/zustand:ro
       - /opt/mc-statistik/koepfe:/cache
     read_only: true

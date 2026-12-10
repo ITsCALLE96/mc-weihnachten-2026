@@ -2,18 +2,21 @@
 // Statischer Export für die Statistik-Website: ein Paket mit Auswertung, Spielerköpfen und Zugangsliste.
 // Läuft auf VM200 (liest nur) und schickt das Paket an den Anmeldedienst im LXC (zugang.mjs).
 //
-// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json> [--sichtbarkeit-fern <datei>] [--altfaelle <datei>] [--clans <luckperms-ordner>]
+// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json> [--sichtbarkeit-fern <datei>] [--altfaelle <datei>] [--clans <luckperms-ordner>] [--learnings <datei> [--tmp <ordner>] [--sicherungen <restic-snapshots> --restore-test <datei>]]
 //                 (--ziel http://<lxc>:8081/paket --schluessel-datei <datei> | --ausgabe <datei>) [--cache <ordner>] [--alle <sekunden>]
 //
 // Gelesen werden nur Statistiken, Fortschritte, usercache, Logs, Tagesschnappschüsse, mission-stand.yml, Live-Werte
-// die Discord-Whitelist und aus LuckPerms die Clans/Teams (nur Gruppen und Mitgliedschaft). Nie homes.yml, Prism, GrimAC. Ausgeblendete fehlen in allen
-// Anzeigedaten; mit --altfaelle zählen sie anonym in den Summen mit.
+// die Discord-Whitelist und aus LuckPerms die Clans/Teams (nur Gruppen und Mitgliedschaft). Mit --learnings zusätzlich
+// für den Admin-Bereich (getrennt in paket.admin): Last-Messung, GrimAC-Meldungen und die Zeiten der Welt-Sicherungen.
+// Nie homes.yml oder Prism. Ausgeblendete fehlen in allen Anzeigedaten; mit --altfaelle zählen sie anonym in den Summen mit.
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Instanz } from './lib/quellen.mjs';
 import { Sichtbarkeit, normUuid } from './lib/sichtbarkeit.mjs';
 import { erzeugeKopfSpeicher } from './lib/kopfspeicher.mjs';
+import { erzeugeAdminDaten } from './lib/admin.mjs';
+import { tmpdir } from 'node:os';
 
 // Discord-Whitelist (serverwahl) → [{ discord, uuid }]; Namen und Gilden bleiben auf VM200
 export function leseZugang(datei) {
@@ -31,6 +34,11 @@ export function erzeugeExport(opt) {
     instanz: opt.instanz, archiv: opt.archiv ?? null, season: opt.season ?? null, sichtbarkeit, sprache, datenAlterMs: 0,
     optionen: { name: opt.name, testmodus: !!opt.testmodus }, clans: opt.clans ?? null,
   });
+  const admin = opt.learnings ? erzeugeAdminDaten({
+    instanz: opt.instanz, archiv: opt.archiv ?? null, learnings: opt.learnings, tmp: opt.tmp ?? tmpdir(),
+    sicherungen: opt.sicherungen ?? null, restoreTest: opt.restoreTest ?? '',
+    sichtbar: (u) => sichtbarkeit.istSichtbar(u),
+  }) : null;
   const kopf = erzeugeKopfSpeicher({ cache: opt.cache, testmodus: opt.testmodus, holeSkin: opt.holeSkin });
 
   return {
@@ -48,7 +56,7 @@ export function erzeugeExport(opt) {
       for (const s of [...season.spieler, ...(allzeit?.spieler ?? []), ...inTeams]) {
         if (!koepfe[s.uuid]) koepfe[s.uuid] = (await kopf(s.uuid)).png.toString('base64');
       }
-      return { version: 1, erstellt: new Date().toISOString(), season, allzeit, koepfe, zugang };
+      return { version: 1, erstellt: new Date().toISOString(), season, allzeit, koepfe, zugang, ...(admin ? { admin: admin() } : {}) };
     },
   };
 }

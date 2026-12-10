@@ -15,3 +15,8 @@ test('Datenschutz-Text nennt die Teams und was ein Ausblenden dort bewirkt', () 
   assert.match(seite, /in welchem Clan\/Team du bist/);
   assert.match(seite, /nur noch als „\+1 Mitglied“/);
 });
+
+test('Datenschutz-Text nennt die Anti-Cheat-Übersicht für den Admin', () => {
+  const seite = readFileSync(join(import.meta.dirname, 'web', 'index.html'), 'utf8');
+  assert.match(seite, /Anti-Cheat-Software wann angeschlagen hat/);
+});

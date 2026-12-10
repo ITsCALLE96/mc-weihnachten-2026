@@ -101,6 +101,16 @@ Reiter „Teams“: je Clan/Team eine Karte mit Kürzel in Teamfarbe, Name, Leit
 - **Sichtbarkeit** wie beim Verlauf: nur `ADMIN_UUID`, bis `TEAMS_OEFFENTLICH=1` in `web.env` steht.
 - Code: `lib/teams.mjs`, `web/teams.js`, Ansicht in `web/app.js`.
 
+## Admin-Bereich (10.12.)
+
+Seite `#/admin`, nur für das Konto aus `ADMIN_UUID`. Es gibt keinen Schalter zum Freigeben.
+
+- Der Export legt die Daten getrennt nach `paket.admin`; der Anmeldedienst liefert sie nur unter `/api/admin` an das Admin-Konto (alle anderen: 404, ohne Anmeldung 401).
+- Server-Leistung aus der Minuten-Messung (`mc-archiv/last/*.csv`), je Stunde: meiste Spieler, schlechteste TPS, mittleres MSPT und RAM. Neustarts und neue Versionen aus der GrimAC-Datenbank.
+- Anti-Cheat: letzte 14 Tage je Spieler und Prüfung. Gelesen wird eine Kopie der Datenbank (alle 10 Minuten). Ausgeblendete nur ohne Namen.
+- Welt-Sicherungen: nur die Zeitstempel der restic-Stände und der letzte Rückspiel-Test. Die Proxmox-Sicherungen fehlen bewusst (bräuchten einen Proxmox-Zugang auf dem Minecraft-Server).
+- Learnings: `admin/learnings.md`. **Das Repo ist öffentlich**, also keine Namen, Adressen oder Sicherheitsdetails.
+
 ## Event-Chronik (07.12.)
 
 `chronik.mjs` schreibt Phasen, Missionsstufen (mit Gesamtzahl der Spenden) und „Erste“ ab der Eröffnung dauerhaft nach `<archiv>/<season>/chronik.json` (nur auf dem Server, enthält Namen und UUIDs). Läuft nachts nach dem Schnappschuss. Was einmal drinsteht, wird nicht mehr geändert.

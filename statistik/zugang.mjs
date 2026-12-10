@@ -216,6 +216,8 @@ export async function starteZugang(opt) {
       return klartext(res, 401, 'Nicht angemeldet');
     }
     if (pfad === '/api/daten') return json(res, fuer(wer, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season));
+    // Admin-Bereich: eigener Teil des Pakets, hier geprüft; alle anderen erfahren nicht einmal, dass es ihn gibt
+    if (pfad === '/api/admin' && istAdmin(wer) && paket.admin) return json(res, paket.admin);
     if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null, ...(istAdmin(wer) ? { admin: true } : {}) });
     if (pfad === '/api/besuche' && istAdmin(wer)) {
       const n = namen();

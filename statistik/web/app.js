@@ -1037,6 +1037,22 @@ async function ansichtBesucher() {
   </div></section>`;
 }
 
+// ---------- Admin-Bereich (der Server liefert die Daten nur an das Admin-Konto) ----------
+
+async function ansichtAdmin() {
+  let a, modul;
+  try {
+    const antwort = await fetch('/api/admin', { cache: 'no-store' });
+    if (!antwort.ok) { location.hash = '#/'; return; }
+    [a, modul] = await Promise.all([antwort.json(), import('./admin-ansicht.js')]);
+  } catch { location.hash = '#/'; return; }
+  if (!location.hash.startsWith('#/admin')) return; // inzwischen weitergeklickt
+  setzeTitel('Admin');
+  const oben = window.scrollY;
+  modul.zeigeAdmin(main, a);
+  window.scrollTo(0, oben);
+}
+
 // ---------- Ablauf ----------
 
 function zeichne({ fokus = false } = {}) {
@@ -1057,6 +1073,7 @@ function zeichne({ fokus = false } = {}) {
     else if (a) ansichtTitelliste(a);
     else ansichtListen();
   } else if (bereich === 'besucher') { markiereNavi('besucher'); ansichtBesucher(); }
+  else if (bereich === 'admin') { markiereNavi('admin'); ansichtAdmin(); }
   else if (bereich === 'tagebuch') { markiereNavi('tagebuch'); setzeTitel('Tagebuch'); ansichtTagebuch(a); }
   else { markiereNavi('uebersicht'); ansichtUebersicht(); }
   if (fokus) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
@@ -1082,7 +1099,7 @@ async function ladeIch() {
   } catch { return; /* lokale Vorschau ohne Anmeldung */ }
   const eigen = daten.spieler.find((s) => s.uuid === ich.uuid);
   document.querySelector('.navi').insertAdjacentHTML('beforeend',
-    `${ich.admin ? '<a href="#/besucher" data-navi="besucher">Besucher</a>' : ''}${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
+    `${ich.admin ? '<a href="#/besucher" data-navi="besucher">Besucher</a><a href="#/admin" data-navi="admin">Admin</a>' : ''}${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
 }
 
 // Neu zeichnen nur bei neuem Stand, und nicht unter den Fingern wegrendern

@@ -234,3 +234,25 @@ test('Teams: mit dem Schalter für alle, der Verlauf bleibt dabei verborgen', as
   await lade(mitTeams());
   for (const d of await daten(hol, (await anmelden(BEA)).cookie)) assert.deepEqual([d.teams, d.verlauf], [{ liste: [] }, undefined]);
 });
+
+test('Admin-Bereich: nur das Admin-Konto bekommt die Daten, in den normalen Daten stehen sie nie', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t, { adminUuid: U, verlaufOeffentlich: true, teamsOeffentlich: true });
+  await lade({ ...mitTeams(), admin: { geheim: 'NUR-ADMIN' } });
+  const bea = (await anmelden(BEA)).cookie;
+  assert.equal((await hol('/api/admin', { cookie: bea })).status, 404);
+  assert.equal((await hol('/api/admin')).status, 401);
+  const anna = (await anmelden(ANNA)).cookie;
+  assert.deepEqual(await (await hol('/api/admin', { cookie: anna })).json(), { geheim: 'NUR-ADMIN' });
+  for (const cookie of [anna, bea]) {
+    for (const pfad of ['/api/daten', '/api/daten?ansicht=allzeit', '/api/ich', '/']) assert.ok(!(await (await hol(pfad, { cookie })).text()).includes('NUR-ADMIN'), pfad);
+  }
+});
+
+test('Admin-Bereich: ohne eingetragene Verwaltung für niemanden, ohne Daten im Paket 404', async (t) => {
+  const ohne = await aufbau(t);
+  await ohne.lade({ ...paket(), admin: { x: 1 } });
+  assert.equal((await ohne.hol('/api/admin', { cookie: (await ohne.anmelden()).cookie })).status, 404);
+  const leer = await aufbau(t, { adminUuid: U });
+  await leer.lade(paket());
+  assert.equal((await leer.hol('/api/admin', { cookie: (await leer.anmelden()).cookie })).status, 404);
+});

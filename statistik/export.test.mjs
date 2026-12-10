@@ -85,3 +85,13 @@ test('Teams: Mitglieder ohne Statistik bekommen einen Kopf, zwei Konten einer Pe
   assert.ok(!/111111111111111111|Zweitkonto"/.test(JSON.stringify(p.season)));
   assert.ok(!JSON.stringify(p.season).includes(wanda.uuid));
 });
+
+test('Admin-Daten stehen getrennt im Paket, nie in den Anzeigedaten, und nur mit --learnings', async () => {
+  const learnings = join(ordner, 'learnings.md');
+  writeFileSync(learnings, '## 2026-12-01 · NUR-FUER-ADMIN\n- Was: etwas.\n');
+  const p = await erzeugeExport({ ...optionen, learnings, tmp: ordner }).paket();
+  assert.equal(p.admin.learnings[0].titel, 'NUR-FUER-ADMIN');
+  assert.deepEqual([p.admin.leistung, p.admin.antiCheat, p.admin.neustarts], [[], null, []]);
+  assert.ok(!JSON.stringify([p.season, p.allzeit]).includes('NUR-FUER-ADMIN'));
+  assert.equal((await erzeugeExport(optionen).paket()).admin, undefined);
+});
