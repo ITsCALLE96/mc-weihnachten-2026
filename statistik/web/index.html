@@ -9,8 +9,8 @@
   <title>Stats · C96 SMP</title>
   <link rel="preload" href="schrift/Silkscreen-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="icon" href="symbol.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="stil.css?v=13">
-  <script type="module" src="app.js?v=13"></script>
+  <link rel="stylesheet" href="stil.css?v=14">
+  <script type="module" src="app.js?v=14"></script>
 </head>
 <body>
   <a class="sprung" href="#inhalt">Zum Inhalt springen</a>
@@ -19,14 +19,21 @@
       <img src="symbol.svg" alt="" width="28" height="28">
       <span data-servername>C96 SMP</span>
     </a>
-    <nav class="navi" aria-label="Hauptnavigation">
-      <a href="#/" data-navi="uebersicht">Stats</a>
-      <a href="#/momente" data-navi="momente">Momente</a>
-      <a href="#/teams" data-navi="teams" hidden>Teams</a>
-      <a href="#/ehrungen" data-navi="ehrungen">Ehrungen</a>
-      <a href="#/listen" data-navi="listen">Alle Listen</a>
-      <a href="#/spieler" data-navi="spieler">Spieler</a>
-      <a href="#/tagebuch" data-navi="tagebuch">Tagebuch</a>
+    <button type="button" class="menue-knopf" aria-expanded="false" aria-controls="navi">Menü</button>
+    <nav class="navi" id="navi" aria-label="Hauptnavigation">
+      <a href="#/" data-navi="uebersicht">Start</a>
+      <details class="gruppe" name="menue">
+        <summary>Bestenlisten</summary>
+        <div class="unter"><a href="#/listen" data-navi="listen">Alle Listen</a><a href="#/ehrungen" data-navi="ehrungen">Ehrungen</a></div>
+      </details>
+      <details class="gruppe" name="menue">
+        <summary>Geschichte</summary>
+        <div class="unter"><a href="#/momente" data-navi="momente">Momente</a><a href="#/tagebuch" data-navi="tagebuch">Tagebuch</a></div>
+      </details>
+      <details class="gruppe" name="menue">
+        <summary>Spieler &amp; Teams</summary>
+        <div class="unter"><a href="#/spieler" data-navi="spieler">Spieler</a><a href="#/teams" data-navi="teams" hidden>Teams</a></div>
+      </details>
     </nav>
   </header>
 

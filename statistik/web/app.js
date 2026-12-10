@@ -183,7 +183,26 @@ function markiereNavi(bereich) {
     if (a.dataset.navi === bereich) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+  for (const g of document.querySelectorAll('.navi .gruppe')) g.classList.toggle('aktiv', Boolean(g.querySelector('[aria-current]')));
 }
+
+// ---------- Menü: Gruppen zum Aufklappen, auf dem Handy hinter einem Knopf ----------
+
+const menueKnopf = document.querySelector('.menue-knopf');
+const navi = document.querySelector('.navi');
+function schliesseMenue() {
+  for (const g of navi.querySelectorAll('details[open]')) g.open = false;
+  navi.classList.remove('offen');
+  menueKnopf.setAttribute('aria-expanded', 'false');
+}
+menueKnopf.addEventListener('click', () => {
+  const offen = navi.classList.toggle('offen');
+  menueKnopf.setAttribute('aria-expanded', String(offen));
+});
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.navi a') || !e.target.closest('.leiste')) schliesseMenue();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') schliesseMenue(); });
 
 const spielerVon = (uuid) => daten.spieler.find((s) => s.uuid === uuid);
 
@@ -1101,7 +1120,7 @@ async function ladeIch() {
   } catch { return; /* lokale Vorschau ohne Anmeldung */ }
   const eigen = daten.spieler.find((s) => s.uuid === ich.uuid);
   document.querySelector('.navi').insertAdjacentHTML('beforeend',
-    `${ich.admin ? '<a href="#/besucher" data-navi="besucher">Besucher</a><a href="#/admin" data-navi="admin">Admin</a>' : ''}${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
+    `${ich.admin ? '<details class="gruppe" name="menue"><summary>Admin</summary><div class="unter"><a href="#/admin" data-navi="admin">Server</a><a href="#/besucher" data-navi="besucher">Besucher</a></div></details>' : ''}${eigen ? `<a href="${profilLink(eigen.name)}">Ich</a>` : ''}<form method="post" action="/abmelden"><button type="submit">Abmelden</button></form>`);
 }
 
 // Neu zeichnen nur bei neuem Stand, und nicht unter den Fingern wegrendern
