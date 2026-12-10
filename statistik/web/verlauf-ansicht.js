@@ -1,5 +1,5 @@
 // Verlauf auf der Startseite: großer Graph, Ereignisse darunter, Filter darüber. Rechnen: verlauf.js.
-import { waehle, bereich, stuecke, stufen, farben, GRAU, filtereEreignisse } from './verlauf.js';
+import { waehle, bereich, stuecke, stufen, farben, GRAU, filtereEreignisse, teamFilter, istTeam } from './verlauf.js';
 
 const ARTEN = [
   { id: 'erster', titel: 'Erste Male', form: 'stern' },
@@ -46,7 +46,7 @@ function marke(form, x, y, farbe) {
 }
 
 // wurzel: leerer Abschnitt; hilfen: { verlauf, name(uuid), fmtWert(einheit, roh), ich }
-export function zeigeVerlauf(wurzel, { verlauf, name, fmtWert: fmtAllgemein, ich }) {
+export function zeigeVerlauf(wurzel, { verlauf, teams, name, fmtWert: fmtAllgemein, ich }) {
   // Spielzeit in Stunden wie an der Achse, nicht in „3 Tage 10 Std.“
   const fmtWert = (einheit, v) => (einheit === 'zeit' ? `${zahl.format(Math.round(v / TEILER.zeit))} Std.` : fmtAllgemein(einheit, v));
   // auf dem Handy sind die Filter zugeklappt, sonst käme der Graph erst nach zwei Bildschirmen
@@ -85,6 +85,8 @@ export function zeigeVerlauf(wurzel, { verlauf, name, fmtWert: fmtAllgemein, ich
 
     const gefiltert = wahl.spieler || wahl.werte || wahl.arten || wahl.von || wahl.bis;
     const leiste = el('div', { class: 'v-filterleiste' },
+      teamFilter(teams, uuids).length > 0 && reihe('Team',
+        teamFilter(teams, uuids).map((t) => chip(`t-${t.kuerzel}`, t.name, istTeam(wahl.spieler, t.ids), () => { wahl.spieler = istTeam(wahl.spieler, t.ids) ? null : t.ids; }))),
       reihe('Wer',
         chip('s-alle', 'Alle', !wahl.spieler, () => { wahl.spieler = null; }),
         uuids.map((u) => chip(`s-${u}`, u === ich ? `${name(u)} (ich)` : name(u), Boolean(wahl.spieler?.includes(u)), () => { wahl.spieler = waehle(wahl.spieler, u, uuids); }, farbe.get(u)))),

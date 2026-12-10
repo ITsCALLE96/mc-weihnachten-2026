@@ -320,7 +320,7 @@ function ansichtUebersicht() {
 function zeigeVerlaufJetzt() {
   const wurzel = main.querySelector('[data-verlauf]');
   if (!wurzel || !daten.verlauf) return;
-  zeigeVerlauf(wurzel, { verlauf: daten.verlauf, name: (u) => spielerVon(u)?.name ?? 'Unbekannt', fmtWert: fmt.wert, ich: ich?.uuid });
+  zeigeVerlauf(wurzel, { verlauf: daten.verlauf, teams: daten.teams, name: (u) => spielerVon(u)?.name ?? 'Unbekannt', fmtWert: fmt.wert, ich: ich?.uuid });
 }
 
 const gruppe = (name) => daten.bestenlisten.filter((l) => l.gruppe === name);
@@ -1049,7 +1049,9 @@ async function ansichtAdmin() {
   if (!location.hash.startsWith('#/admin')) return; // inzwischen weitergeklickt
   setzeTitel('Admin');
   const oben = window.scrollY;
-  modul.zeigeAdmin(main, a);
+  // Anti-Cheat kennt nur Namen, deshalb die Team-Konten in Namen übersetzen
+  const teams = (daten.teams?.liste ?? []).map((t) => ({ kuerzel: t.kuerzel, name: t.name, konten: t.konten.map((u) => spielerVon(u)?.name).filter(Boolean) }));
+  modul.zeigeAdmin(main, a, { liste: teams });
   window.scrollTo(0, oben);
 }
 

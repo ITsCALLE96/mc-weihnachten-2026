@@ -587,4 +587,4 @@ th.zahl { text-align: right; }
 .a-zeitleiste dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; }
 .a-zeitleiste dt { color: var(--schnee-gedimmt); }
 .a-zeitleiste dd { margin: 0; }
-
+.a-teams { margin-bottom: 10px; }

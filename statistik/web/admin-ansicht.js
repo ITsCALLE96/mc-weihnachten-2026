@@ -1,6 +1,7 @@
 // Admin-Bereich: Leistung, Sicherungen, Anti-Cheat, Learnings. Die Daten kommen von /api/admin,
 // der Server gibt sie nur dem Admin-Konto. Alle Texte per textContent.
 import { ausschnitt, kennzahlen, RUCKELT_UNTER } from './admin.js';
+import { teamFilter } from './verlauf.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 function el(name, eigenschaften = {}, ...kinder) {
@@ -29,6 +30,7 @@ const KURVEN = [
 
 let tageWahl = 3; // bleibt über das minütliche Neuzeichnen stehen
 let beobachter = null;
+let teamWahl = null; // Kürzel, null = alle
 
 function kurve(k, stunden, neustarts, breite, zeigen) {
   const hoehe = 120;
@@ -139,7 +141,22 @@ function sicherungsTeil(s) {
     el('li', { class: 'a-klein', text: 'Die nächtlichen Komplettsicherungen in Proxmox fehlen hier: Dafür bräuchte der Minecraft-Server einen eigenen Zugang zu Proxmox. Fehlschläge kommen von dort per Mail.' }));
 }
 
-function antiCheatTeil(a) {
+function antiCheatMitFilter(a, teams) {
+  const wurzel = el('div', {});
+  const male = () => {
+    const auswahl = teamFilter(teams, a?.spieler.map((s) => s.name) ?? []);
+    const team = auswahl.find((t) => t.kuerzel === teamWahl);
+    const knopf = (kuerzel, titel) => el('button', { type: 'button', class: 'a-knopf', 'aria-pressed': String((team?.kuerzel ?? null) === kuerzel), text: titel, onclick: () => { teamWahl = kuerzel; male(); } });
+    wurzel.replaceChildren(...[
+      auswahl.length ? el('div', { class: 'a-knoepfe a-teams', role: 'group', 'aria-label': 'Team' }, knopf(null, 'Alle'), auswahl.map((t) => knopf(t.kuerzel, t.name))) : null,
+      antiCheatTeil(team ? { ...a, spieler: a.spieler.filter((s) => team.ids.includes(s.name)) } : a, !team),
+    ].filter(Boolean));
+  };
+  male();
+  return wurzel;
+}
+
+function antiCheatTeil(a, mitPruefungen) {
   if (!a) return el('p', { text: 'Die Anti-Cheat-Datenbank ist gerade nicht lesbar.' });
   if (!a.spieler.length) return el('p', { text: 'Keine Meldungen in den letzten 14 Tagen.' });
   const hoechst = Math.max(...a.spieler.flatMap((s) => Object.values(s.jeTag)));
@@ -152,12 +169,14 @@ function antiCheatTeil(a) {
       el('tbody', {}, a.spieler.map((s) => el('tr', {}, el('th', { scope: 'row', text: s.name }), a.tage.map((t) => zelle(s.jeTag[t] ?? 0)),
         el('td', { class: 'a-zahl', text: zahl.format(s.gesamt) }),
         el('td', { text: s.pruefungen.slice(0, 2).map(([n, z]) => `${n} (${zahl.format(z)})`).join(', ') })))))),
+    // die Zahlen je Prüfung gelten für alle Spieler, deshalb nur ohne Team-Filter
+    mitPruefungen && el('div', {},
     el('h3', { text: 'Welche Prüfung schlägt an' }),
     el('p', { class: 'a-klein', text: 'Schlägt eine Prüfung bei fast allen an, ist es eher ein Fehlalarm als lauter Schummler.' }),
     el('div', { class: 'tabelle-huelle' }, el('table', { class: 'a-tabelle a-schmal' },
       kopf(['Prüfung', 'Meldungen', 'bei wie vielen Spielern']),
       el('tbody', {}, a.pruefungen.map((p) => el('tr', {}, el('th', { scope: 'row', text: p.name }),
-        el('td', { class: 'a-zahl', text: zahl.format(p.anzahl) }), el('td', { class: 'a-zahl', text: `${p.spieler} von ${a.spieler.length}` })))))));
+        el('td', { class: 'a-zahl', text: zahl.format(p.anzahl) }), el('td', { class: 'a-zahl', text: `${p.spieler} von ${a.spieler.length}` }))))))));
 }
 
 function learningsTeil(l) {
@@ -168,7 +187,7 @@ function learningsTeil(l) {
       .flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])))));
 }
 
-export function zeigeAdmin(main, daten) {
+export function zeigeAdmin(main, daten, teams) {
   const abschnitt = (titel, inhalt) => el('section', { class: 'a-abschnitt' }, el('h2', { text: titel }), inhalt);
   main.replaceChildren(el('section', { class: 'band band-dunkel' }, el('div', { class: 'band-innen admin' },
     el('div', { class: 'titel-zeile' }, el('h1', { class: 'titel', text: 'Admin' }), el('p', { text: `Nur für dich sichtbar. Stand ${zeitText(daten.stand)}.` })),
@@ -178,7 +197,7 @@ export function zeigeAdmin(main, daten) {
   innen.append(
     abschnitt('Server-Leistung', leistungsTeil(daten)),
     abschnitt('Sicherungen', sicherungsTeil(daten.sicherungen)),
-    abschnitt('Anti-Cheat, letzte 14 Tage', antiCheatTeil(daten.antiCheat)),
+    abschnitt('Anti-Cheat, letzte 14 Tage', antiCheatMitFilter(daten.antiCheat, teams)),
     abschnitt('Learnings und Vorfälle', learningsTeil(daten.learnings)),
     abschnitt('Griefing-Radar', el('p', { text: 'Kommt später, sobald das Prism-Paket eingespielt ist.' })),
   );

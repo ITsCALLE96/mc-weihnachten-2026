@@ -58,3 +58,13 @@ export function filtereEreignisse(ereignisse, { spieler, arten, von, bis }) {
     && (!arten || arten.includes(e.art))
     && (!spieler || e.uuids.some((u) => spieler.includes(u))));
 }
+
+// Team-Schnellfilter: je Team die Mitglieder, die in den Daten vorkommen
+export function teamFilter(teams, bekannte) {
+  const da = new Set(bekannte);
+  return (teams?.liste ?? [])
+    .map((t) => ({ kuerzel: t.kuerzel, name: t.name, ids: (t.konten ?? []).filter((u) => da.has(u)) }))
+    .filter((t) => t.ids.length);
+}
+export const istTeam = (wahl, ids) => Boolean(wahl) && wahl.length === ids.length && ids.every((u) => wahl.includes(u));
+
