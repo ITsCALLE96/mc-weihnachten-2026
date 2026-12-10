@@ -4,10 +4,10 @@
 // (namen = sichtbare Spieler aus dem Paket). Alle anderen landen im Sammeleintrag ohne Namen.
 import { berlinDatum, ausBerlin } from './zeit.mjs';
 
-export const TAGE = 30;
+export const TAGE = 90;
 export const OHNE_NAME = '-';
 
-// ältester Tag, der noch bleibt (heute und 29 davor)
+// ältester Tag, der noch bleibt (heute und 89 davor)
 function grenze(jetzt) {
   const mittag = ausBerlin(berlinDatum(jetzt), 12);
   return berlinDatum(mittag - (TAGE - 1) * 24 * 3600 * 1000);

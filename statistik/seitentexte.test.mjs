@@ -25,3 +25,10 @@ test('Datenschutz-Seite nennt alle Punkte', () => {
   }
   assert.ok(!/<#\d|&lt;#/.test(seite), 'keine Discord-Kennungen');
 });
+
+test('Datenschutz-Seite nennt die Fristen: Anti-Cheat und Besuche 90 Tage, Discord-Kopie des Chats bleibt', () => {
+  const seite = lies('datenschutz.html');
+  assert.match(seite, /welche Prüfung es war\. Automatisch gelöscht nach <strong>90 Tagen<\/strong>/);
+  assert.match(seite, /Für die Serverleitung wird 90 Tage gezählt/);
+  assert.match(seite, /Kopie im Discord-Kanal bleibt/);
+});

@@ -69,7 +69,7 @@ Get-Content -Raw statistik/betrieb/einrichten.sh | ssh root@192.168.178.200 "ssh
 ## Besucherzählung (Pascal 05.12.)
 
 - Nur hinter der Anmeldung (`zugang.mjs`, `lib/besuche.mjs`): je Berliner Tag und Person Anmeldungen, Seitenaufrufe (einmal Seite laden, nicht das minütliche Nachladen) und „zuletzt da“. Keine IPs, Discord-IDs oder Browserdaten.
-- Gespeichert in `besuche.json` neben dem Paket, 30 Tage. Wer ausgeblendet ist (oder nie gespielt hat), zählt nur ohne Namen; wer sich später ausblendet, wird rückwirkend namenlos.
+- Gespeichert in `besuche.json` neben dem Paket, 90 Tage. Wer ausgeblendet ist (oder nie gespielt hat), zählt nur ohne Namen; wer sich später ausblendet, wird rückwirkend namenlos.
 - Tab „Besucher“ und `GET /api/besuche` nur für `ADMIN_UUID` aus der Umgebung, für alle anderen 404.
 - Der Datenschutzhinweis im Seitenfuß nennt die Zählung; derselbe Satz gehört in den Discord-Datenschutztext.
 

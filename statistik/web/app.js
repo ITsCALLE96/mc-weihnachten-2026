@@ -1048,7 +1048,7 @@ async function ansichtBesucher() {
       <tbody>${zeilen.map((z) => `<tr>${z.map((w) => `<td>${esc(w)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
     : '<p class="lead">Noch kein Besuch gezählt.</p>');
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
-    <div class="titel-zeile"><h1 class="titel">Besucher</h1><p>Letzte 30 Tage, nur für dich sichtbar. Ein Aufruf ist einmal Seite laden.</p></div>
+    <div class="titel-zeile"><h1 class="titel">Besucher</h1><p>Letzte 90 Tage, nur für dich sichtbar. Ein Aufruf ist einmal Seite laden.</p></div>
     <h2 class="besucher-titel">Wer war da</h2>
     ${tabelle(['Name', 'Anmeldungen', 'Aufrufe', 'Zuletzt'], personen.map((p) => [p.name, fmt.anzahl(p.anmeldungen), fmt.anzahl(p.aufrufe), wann(p.zuletzt)]))}
     <h2 class="besucher-titel">Pro Tag</h2>

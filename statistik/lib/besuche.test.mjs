@@ -45,12 +45,12 @@ test('Wer sich nachträglich ausblendet, wird auch rückwirkend namenlos', () =>
   assert.ok(JSON.stringify(s).includes(A));
 });
 
-test('nach 30 Tagen ist alles weg', () => {
+test('nach 90 Tagen ist alles weg', () => {
   const s = { tage: {} };
   zaehle(s, { uuid: A, art: 'aufruf', jetzt: am('2026-12-05'), namen });
-  raeume(s, am('2027-01-03'), namen);
-  assert.deepEqual(Object.keys(s.tage), ['2026-12-05'], 'Tag 30 bleibt');
-  assert.equal(bericht(s, am('2027-01-04'), namen).tage.length, 0);
-  raeume(s, am('2027-01-04'), namen);
+  raeume(s, am('2027-03-04'), namen);
+  assert.deepEqual(Object.keys(s.tage), ['2026-12-05'], 'Tag 90 bleibt');
+  assert.equal(bericht(s, am('2027-03-05'), namen).tage.length, 0);
+  raeume(s, am('2027-03-05'), namen);
   assert.deepEqual(s.tage, {});
 });
