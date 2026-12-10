@@ -3,20 +3,25 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-test('Spielertexte nennen keinen Vornamen, sondern den Server-Admin', () => {
-  const seite = readFileSync(join(import.meta.dirname, 'web', 'index.html'), 'utf8');
-  assert.ok(!seite.includes('Pascal'));
-  assert.match(seite, /Für den Server-Admin wird 30 Tage lang gezählt/);
-  assert.match(seite, /Fragen an den Server-Admin\./);
+const lies = (name) => readFileSync(join(import.meta.dirname, 'web', name), 'utf8');
+
+test('Spielertexte nennen keinen Vornamen', () => {
+  for (const name of ['index.html', 'datenschutz.html']) assert.ok(!lies(name).includes('Pascal'), name);
 });
 
-test('Datenschutz-Text nennt die Teams und was ein Ausblenden dort bewirkt', () => {
-  const seite = readFileSync(join(import.meta.dirname, 'web', 'index.html'), 'utf8');
-  assert.match(seite, /in welchem Clan\/Team du bist/);
-  assert.match(seite, /nur noch als „\+1 Mitglied“/);
+test('Unter jeder Seite steht nur noch der Link zum Datenschutz, nicht der lange Text', () => {
+  const fuss = lies('index.html').split('<footer')[1];
+  assert.match(fuss, /<a href="\/datenschutz">Datenschutz<\/a>/);
+  assert.ok(!/Besucher|Discord-ID|Zufallszahl/.test(fuss));
+  assert.match(fuss, /Kein offizielles Minecraft-Produkt/);
 });
 
-test('Datenschutz-Text nennt die Anti-Cheat-Übersicht für den Admin', () => {
-  const seite = readFileSync(join(import.meta.dirname, 'web', 'index.html'), 'utf8');
-  assert.match(seite, /Anti-Cheat-Software wann angeschlagen hat/);
+test('Datenschutz-Seite nennt alle Punkte', () => {
+  const seite = lies('datenschutz.html');
+  for (const wort of ['Anmeldung', 'Prism', '90 Tagen', 'Server-Logs', '30 Tage', 'Sicherungen', '/sethome', 'Clans/Teams',
+    'Anti-Cheat', 'Chat-Brücke', 'Bestenliste', 'Besuche der Website', 'Wie lange', 'Statistik: ausblenden', '+1 Mitglied',
+    'Zufallszahl', '31.12.', 'Löschung oder Auskunft', '#mc-chat', '#mc-bestenliste', '#mc-anmeldung']) {
+    assert.ok(seite.includes(wort), wort);
+  }
+  assert.ok(!/<#\d|&lt;#/.test(seite), 'keine Discord-Kennungen');
 });

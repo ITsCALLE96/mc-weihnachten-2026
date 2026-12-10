@@ -2,7 +2,7 @@
 // Statistik-Website hinter Discord-Anmeldung. Läuft im eigenen LXC, ohne npm-Abhängigkeiten.
 //   Seite:   127.0.0.1:8080, davor Tailscale Funnel (HTTPS)
 //   Empfang: <LAN-Adresse>:8081, nur im Heimnetz, nimmt das Paket von export.mjs mit Schlüssel an
-// Ohne Anmeldung gibt es nur die Anmeldeseite samt Stil und Schrift. Zugang hat, wessen Discord-ID in der
+// Ohne Anmeldung gibt es nur die Anmeldeseite und die Datenschutz-Seite samt Stil und Schrift. Zugang hat, wessen Discord-ID in der
 // Whitelist des Pakets oder in der Zusatzliste steht (bei jeder Anfrage geprüft). Discord-IDs werden nie ausgeliefert.
 import http from 'node:http';
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
@@ -51,7 +51,7 @@ function seite(titel, text, knopf) {
 <meta name="robots" content="noindex, nofollow"><meta name="color-scheme" content="dark"><title>${titel} · C96 SMP</title>
 <link rel="icon" href="/symbol.svg" type="image/svg+xml"><link rel="stylesheet" href="/stil.css"></head>
 <body><main><section class="himmel"><div class="himmel-text"><h1 class="riese">Stats<span class="unter">C96 SMP · ${titel}</span></h1>
-<p class="lead">${text}</p>${knopf ? '<p class="mehr"><a class="knopf hell" href="/anmelden">Mit Discord anmelden</a></p>' : ''}</div></section></main></body></html>`;
+<p class="lead">${text}</p>${knopf ? '<p class="mehr"><a class="knopf hell" href="/anmelden">Mit Discord anmelden</a></p>' : ''}<p><a href="/datenschutz">Datenschutz</a></p></div></section></main></body></html>`;
 }
 
 function pruefePaket(p) {
@@ -202,6 +202,8 @@ export async function starteZugang(opt) {
     if (pfad === '/api/gesund') return klartext(res, 200, 'ok');
     if (pfad === '/robots.txt') return klartext(res, 200, 'User-agent: *\nDisallow: /\n');
     if (pfad === '/stil.css' || pfad === '/symbol.svg' || /^\/schrift\/[\w-]+\.ttf$/.test(pfad)) return datei(pfad, res);
+    // Datenschutz darf jeder lesen, auch vor der Anmeldung (Link aus dem Discord)
+    if (pfad === '/datenschutz' || pfad === '/datenschutz.html') return datei('/datenschutz.html', res);
     if (pfad === '/anmelden') {
       const state = randomBytes(18).toString('base64url');
       const q = new URLSearchParams({ response_type: 'code', client_id: opt.clientId, scope: 'identify', redirect_uri: zurueckUrl, state });

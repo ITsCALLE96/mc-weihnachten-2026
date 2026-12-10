@@ -256,3 +256,14 @@ test('Admin-Bereich: ohne eingetragene Verwaltung für niemanden, ohne Daten im 
   await leer.lade(paket());
   assert.equal((await leer.hol('/api/admin', { cookie: (await leer.anmelden()).cookie })).status, 404);
 });
+
+test('Datenschutz-Seite geht ohne Anmeldung, die Anmeldeseite verlinkt sie', async (t) => {
+  const { hol } = await aufbau(t);
+  for (const pfad of ['/datenschutz', '/datenschutz.html']) {
+    const a = await hol(pfad);
+    assert.equal(a.status, 200, pfad);
+    assert.match(a.headers.get('content-type'), /text\/html/);
+    assert.match(await a.text(), /Was der Server speichert/);
+  }
+  assert.match(await (await hol('/')).text(), /href="\/datenschutz"/);
+});

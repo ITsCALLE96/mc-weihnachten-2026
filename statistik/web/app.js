@@ -1079,6 +1079,7 @@ async function ansichtAdmin() {
 function zeichne({ fokus = false } = {}) {
   if (!daten) return;
   const { teile: [bereich, a, b, c], p } = liesHash(location.hash);
+  if (bereich === 'datenschutz') { location.replace('/datenschutz'); return; }
   if (bereich === 'spieler') ausAdresse(a ? profilZustand : spielerZustand, a ? FELDER.profil : FELDER.spieler, p);
   else if (bereich === 'listen') ausAdresse(a ? rangZustand : listenZustand, a ? FELDER.rang : FELDER.listen, p);
   if (bereich === 'listen' && !a) listenAdresse = location.hash;
