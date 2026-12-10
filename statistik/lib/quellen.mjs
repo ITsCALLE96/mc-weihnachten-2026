@@ -11,6 +11,7 @@ import { normUuid } from './sichtbarkeit.mjs';
 import { leseFortschritte, leseFortschrittDateien, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
 import { baueZuerst, baueOffen } from './zuerst.mjs';
 import { baueVerlauf } from './verlauf.mjs';
+import { leseClans, baueTeams } from './teams.mjs';
 import { leseLive, mitLive } from './livewerte.mjs';
 import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, schnappschussTage, seasonSignatur, summiereStatistiken } from './seasons.mjs';
 
@@ -19,7 +20,9 @@ const SECHS_STUNDEN = 6 * 3600 * 1000;
 export class Instanz {
   // archiv = Wurzel des Archivs (mit SEASON und je Season einem Ordner); season = feste Kennung statt <archiv>/SEASON
   // allzeitOhne = Seasons, die nicht in „Allzeit“ zählen (Standard: testlauf)
-  constructor({ instanz, archiv = null, season = null, allzeitOhne = ['testlauf'], sichtbarkeit, sprache, optionen = {}, jetzt = () => Date.now(), datenAlterMs = 5000 }) {
+  constructor({ instanz, archiv = null, season = null, allzeitOhne = ['testlauf'], sichtbarkeit, sprache, optionen = {}, jetzt = () => Date.now(), datenAlterMs = 5000, clans = null }) {
+    this.clans = clans; // LuckPerms-Ordner
+    this.personen = new Map(); // uuid → Person (setzt der Export aus der Whitelist)
     this.instanz = instanz;
     this.archiv = archiv;
     this.festeSeason = season;
@@ -99,6 +102,22 @@ export class Instanz {
       sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
       sprache: this.sprache,
     });
+  }
+
+  // Clans/Teams (teams.mjs); null = LuckPerms-Speicher nicht da
+  teams(momente, statistiken, jetzt) {
+    const clans = leseClans(this.clans);
+    if (!clans) return null;
+    return {
+      liste: baueTeams({
+        clans,
+        statistiken,
+        momente,
+        personen: this.personen,
+        sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
+        zaehltMit: (u) => this.sichtbarkeit.zaehltMit(u, jetzt),
+      }),
+    };
   }
 
   season() {
@@ -256,6 +275,7 @@ export class Instanz {
     });
     wert.zuerst = this.zuerst(jetzt);
     wert.verlauf = this.verlauf(jetzt, wert.zuerst?.eintraege ?? [], laufend);
+    wert.teams = this.teams(wert.zuerst?.eintraege ?? [], laufend, jetzt0);
     this.cache.set(ansicht, { zeit: jetzt0, wert });
     return wert;
   }

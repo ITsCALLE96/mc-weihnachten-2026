@@ -92,6 +92,15 @@ Ganz oben auf der Startseite: großer Graph mit einer Linie je Spieler (Tage sei
 - **Sichtbarkeit:** `/api/daten` schickt `verlauf` nur an `ADMIN_UUID` (dort mit Hinweis „Vorschau“). Alle Angemeldeten sehen ihn erst mit `VERLAUF_OEFFENTLICH=1` in `/opt/mc-web/web.env` und neu erzeugtem Web-Container.
 - Code: `lib/verlauf.mjs` (Daten), `web/verlauf.js` (Filter/Achse/Farben, getestet), `web/verlauf-ansicht.js` (Zeichnen).
 
+## Teams (10.12.)
+
+Reiter „Teams“: je Clan/Team eine Karte mit Kürzel in Teamfarbe, Name, Leitung, Mods, Mitgliedern, gemeinsamen Summen (Spielzeit, Mobs, Blöcke, Spenden, Erfolge) und den Chronik-Momenten der Mitglieder. Nach Gründung sortiert, kein Ranking.
+
+- Quelle: der LuckPerms-Speicher (`--clans`, im Export nur lesend eingebunden), nicht die HTTP-API (die ist an LXC 202 gebunden). Einladungen und Discord-IDs werden nicht übernommen; zwei Konten einer Person erscheinen einmal.
+- Ausgeblendete: nur „+1 Mitglied“, Zahlen anonym in der Summe (wie überall: wer schon vor der Regel ausgeblendet war, erst ab 31.12.). Besteht ein Team nur aus Ausgeblendeten, gibt es keine Summen.
+- **Sichtbarkeit** wie beim Verlauf: nur `ADMIN_UUID`, bis `TEAMS_OEFFENTLICH=1` in `web.env` steht.
+- Code: `lib/teams.mjs`, `web/teams.js`, Ansicht in `web/app.js`.
+
 ## Event-Chronik (07.12.)
 
 `chronik.mjs` schreibt Phasen, Missionsstufen (mit Gesamtzahl der Spenden) und „Erste“ ab der Eröffnung dauerhaft nach `<archiv>/<season>/chronik.json` (nur auf dem Server, enthält Namen und UUIDs). Läuft nachts nach dem Schnappschuss. Was einmal drinsteht, wird nicht mehr geändert.

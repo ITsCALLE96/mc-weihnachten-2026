@@ -6,6 +6,7 @@ import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } fro
 import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
 import { wannText, satzHtml } from './zuerst.js';
 import { zeigeVerlauf } from './verlauf-ansicht.js';
+import { teamFarbe, mitgliedText } from './teams.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -376,6 +377,49 @@ function nochOffen() {
     <h2>Was noch keiner geschafft hat</h2>
     <p>Läuft ja nicht weg.</p>
     <ul>${offen.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></section>`;
+}
+
+// ---------- Teams ----------
+
+// Name als Link, wenn es zu der Person eine Profilseite gibt (neue Mitglieder ohne Spielwerte haben noch keine)
+function teamKopf(m, rolle = '') {
+  const sp = spielerVon(m.uuid);
+  const name = sp?.name ?? m.name ?? 'Neuzugang';
+  const innen = `${kopf(m.uuid, 40)}<span>${esc(name)}${rolle ? `<small>${rolle}</small>` : ''}</span>`;
+  return `<li>${sp ? `<a href="${profilLink(sp.name)}">${innen}</a>` : `<div>${innen}</div>`}</li>`;
+}
+
+function teamMoment(e) {
+  const namen = e.uuids.map(spielerVon).filter(Boolean).map((sp) => `<a href="${profilLink(sp.name)}">${esc(sp.name)}</a>`);
+  return namen.length ? `<li><time>${esc(wannText(e))}</time><p>${satzHtml(e.satz, namen)}</p></li>` : '';
+}
+
+const TEAM_ZAHLEN = [
+  ['spielzeit', 'Stunden gespielt', (v) => fmt.stunden(v)], ['mobs', 'Mobs erledigt', fmt.anzahl], ['abgebaut', 'Blöcke abgebaut', fmt.anzahl],
+  ['spenden', 'Items gespendet', fmt.anzahl], ['fortschritte', 'Erfolge', fmt.anzahl],
+];
+
+function teamKarte(t) {
+  const f = teamFarbe(t.farbe);
+  const rolle = (m) => (m.uuid === t.leiter ? 'Leitung' : t.mods.includes(m.uuid) ? 'Mod' : '');
+  const rang = { Leitung: 0, Mod: 1, '': 2 };
+  const mitglieder = [...t.mitglieder].sort((a, b) => rang[rolle(a)] - rang[rolle(b)]);
+  return `<article class="team" style="--team:${f.grund}">
+    <header><span class="team-kuerzel" style="background:${f.grund};color:${f.schrift}">[${esc(t.kuerzel)}]</span><h2>${esc(t.name)}</h2><p>${mitgliedText(t)}</p></header>
+    <ul class="team-leute">${mitglieder.map((m) => teamKopf(m, rolle(m))).join('')}${t.verborgen ? `<li class="team-still">+${t.verborgen} ${t.verborgen === 1 ? 'Mitglied' : 'Mitglieder'}</li>` : ''}</ul>
+    ${t.summen ? `<h3>Zusammen geschafft</h3><dl class="team-zahlen">${TEAM_ZAHLEN.map(([id, text, zeige]) => `<div><dd>${zeige(t.summen[id])}</dd><dt>${text}</dt></div>`).join('')}</dl>` : ''}
+    ${t.momente.length ? `<h3>Aus der Chronik</h3><ol class="team-momente">${t.momente.map(teamMoment).join('')}</ol>` : ''}
+  </article>`;
+}
+
+// nach Gründung sortiert, nie nach Zahlen
+function ansichtTeams() {
+  const liste = daten.teams.liste;
+  main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
+    ${daten.teams.vorschau ? '<p class="v-vorschau">Vorschau: Diesen Reiter siehst bisher nur du.</p>' : ''}
+    <h1 class="titel">Teams</h1>
+    <p class="lead">${liste.length ? 'Wer mit wem unter einer Flagge rumläuft. Keine Tabelle, kein Pokal, nur Leute, die sich freiwillig denselben Namen ans Schild hängen.' : 'Noch hat sich keiner zusammengerottet. Allein bauen geht auch, ist nur leiser.'}</p>
+    <div class="teams">${liste.map(teamKarte).join('')}</div></div></section>`;
 }
 
 // ---------- Ehrungen ----------
@@ -1004,6 +1048,7 @@ function zeichne({ fokus = false } = {}) {
   setzeTitel('');
   if (bereich === 'spieler' && a) { markiereNavi('spieler'); ansichtProfil(a, b === 'vs' ? c : undefined); }
   else if (bereich === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
+  else if (bereich === 'teams' && daten.teams) { markiereNavi('teams'); setzeTitel('Teams'); ansichtTeams(); }
   else if (bereich === 'momente') { markiereNavi('momente'); setzeTitel('Große Momente'); ansichtMomente(); }
   else if (bereich === 'ehrungen') { markiereNavi('ehrungen'); setzeTitel('Ehrungen'); ansichtEhrungen(); }
   else if (bereich === 'listen') {
@@ -1023,6 +1068,8 @@ async function laden() {
   if (antwort.status === 401) { location.reload(); throw new Error('nicht angemeldet'); }
   if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
   daten = ergaenze(await antwort.json());
+  // der Reiter erscheint nur, wenn der Server die Teams mitschickt (bis zur Freigabe nur an die Verwaltung)
+  document.querySelector('[data-navi="teams"]').hidden = !daten.teams;
   online = new Set(daten.server.online);
   ereignisse = daten.ereignisse;
 }

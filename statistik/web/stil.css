@@ -530,3 +530,25 @@ th.zahl { text-align: right; }
 .v-tabelle .tabelle-huelle { max-height: 420px; overflow: auto; }
 .v-tabelle tbody th { white-space: nowrap; font-weight: 400; }
 
+/* ---------- Teams ---------- */
+
+.teams { display: grid; gap: clamp(16px, 2.6vw, 24px); grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); margin-top: 26px; align-items: start; }
+.team { background: var(--nacht-2); border: 2px solid var(--nacht-linie); border-top: 8px solid var(--team); padding: clamp(16px, 2.6vw, 24px); }
+.team header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.team header h2 { font-size: 1.375rem; overflow-wrap: anywhere; }
+.team header p { margin-left: auto; color: var(--schnee-gedimmt); font-size: 0.875rem; }
+.team-kuerzel { font-family: var(--pixel); font-size: 0.875rem; padding: 5px 8px; box-shadow: var(--kante-klein); }
+.team h3 { font-family: var(--pixel); font-size: 0.75rem; font-weight: 400; text-transform: uppercase; color: var(--schnee-gedimmt); margin: 22px 0 10px; }
+.team-leute { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.team-leute a, .team-leute div { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; background: var(--nacht); text-decoration: none; }
+.team-leute a:hover { background: var(--nacht-3); }
+.team-leute img { image-rendering: pixelated; }
+.team-leute small { display: block; font-family: var(--pixel); font-size: 0.6875rem; text-transform: uppercase; color: var(--gold); }
+.team-still { color: var(--schnee-gedimmt); padding: 6px 4px; }
+.team-zahlen { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; margin: 0; }
+.team-zahlen div { background: var(--nacht); padding: 10px 12px; }
+.team-zahlen dd { margin: 0; font-size: 1.375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.team-zahlen dt { font-size: 0.8125rem; color: var(--schnee-gedimmt); }
+.team-momente { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.team-momente time { display: block; font-size: 0.75rem; color: var(--schnee-gedimmt); }
+

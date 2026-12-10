@@ -102,12 +102,17 @@ export async function starteZugang(opt) {
   }
   const istAdmin = (wer) => adminUuid !== null && Boolean(wer.uuid) && normUuid(wer.uuid) === adminUuid;
 
-  // Der Verlauf auf der Startseite bleibt eine Vorschau für die Verwaltung, bis VERLAUF_OEFFENTLICH=1 gesetzt ist.
-  // Hier gefiltert und nicht erst im Browser: Alle anderen bekommen die Zahlen gar nicht.
+  // Neue Bereiche bleiben eine Vorschau für die Verwaltung, bis ihr Schalter gesetzt ist (VERLAUF_OEFFENTLICH=1,
+  // TEAMS_OEFFENTLICH=1). Hier gefiltert und nicht erst im Browser: Alle anderen bekommen die Daten gar nicht.
+  const schalter = { verlauf: opt.verlaufOeffentlich, teams: opt.teamsOeffentlich };
   const fuer = (wer, stand) => {
-    if (opt.verlaufOeffentlich || !stand.verlauf) return stand;
-    const { verlauf, ...rest } = stand;
-    return istAdmin(wer) ? { ...rest, verlauf: { ...verlauf, vorschau: true } } : rest;
+    const aus = { ...stand };
+    for (const [bereich, offen] of Object.entries(schalter)) {
+      if (offen || !aus[bereich]) continue;
+      if (istAdmin(wer)) aus[bereich] = { ...aus[bereich], vorschau: true };
+      else delete aus[bereich];
+    }
+    return aus;
   };
 
   // Zusatzliste für von Hand gewhitelistete Spieler: { "discord": ["id", { "discord": "id", "uuid": "…" }] }
@@ -297,6 +302,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     uploadHost: env.UPLOAD_HOST ?? '127.0.0.1', uploadPort: Number(env.UPLOAD_PORT ?? 8081), erlaubteIp: env.ERLAUBTE_IP || undefined,
     adminUuid: env.ADMIN_UUID || undefined,
     verlaufOeffentlich: env.VERLAUF_OEFFENTLICH === '1',
+    teamsOeffentlich: env.TEAMS_OEFFENTLICH === '1',
   });
   console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
 }

@@ -2,11 +2,11 @@
 // Statischer Export für die Statistik-Website: ein Paket mit Auswertung, Spielerköpfen und Zugangsliste.
 // Läuft auf VM200 (liest nur) und schickt das Paket an den Anmeldedienst im LXC (zugang.mjs).
 //
-// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json> [--sichtbarkeit-fern <datei>] [--altfaelle <datei>]
+// node export.mjs --instanz <ordner> --archiv <ordner> --sichtbarkeit <datei> --sprache <datei> --whitelist <discord.json> [--sichtbarkeit-fern <datei>] [--altfaelle <datei>] [--clans <luckperms-ordner>]
 //                 (--ziel http://<lxc>:8081/paket --schluessel-datei <datei> | --ausgabe <datei>) [--cache <ordner>] [--alle <sekunden>]
 //
 // Gelesen werden nur Statistiken, Fortschritte, usercache, Logs, Tagesschnappschüsse, mission-stand.yml, Live-Werte
-// und die Discord-Whitelist. Nie homes.yml, Prism, GrimAC. Ausgeblendete fehlen in allen
+// die Discord-Whitelist und aus LuckPerms die Clans/Teams (nur Gruppen und Mitgliedschaft). Nie homes.yml, Prism, GrimAC. Ausgeblendete fehlen in allen
 // Anzeigedaten; mit --altfaelle zählen sie anonym in den Summen mit.
 import { readFileSync, writeFileSync, renameSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -29,7 +29,7 @@ export function erzeugeExport(opt) {
   const sprache = opt.sprache ? JSON.parse(readFileSync(opt.sprache, 'utf8')) : { de: {}, en: {} };
   const instanz = new Instanz({
     instanz: opt.instanz, archiv: opt.archiv ?? null, season: opt.season ?? null, sichtbarkeit, sprache, datenAlterMs: 0,
-    optionen: { name: opt.name, testmodus: !!opt.testmodus },
+    optionen: { name: opt.name, testmodus: !!opt.testmodus }, clans: opt.clans ?? null,
   });
   const kopf = erzeugeKopfSpeicher({ cache: opt.cache, testmodus: opt.testmodus, holeSkin: opt.holeSkin });
 
@@ -39,10 +39,13 @@ export function erzeugeExport(opt) {
       // ohne Stand wäre die Seite leer: lieber gar nichts schicken, die Gegenseite behält den letzten Stand
       if (sichtbarkeit.ausgeblendet === null) throw new Error(`Sichtbarkeit nicht lesbar: ${sichtbarkeit.letzterFehler?.message ?? opt.sichtbarkeit}`);
       const zugang = leseZugang(opt.whitelist);
+      // nur zum Zusammenfassen zweier Konten derselben Person
+      instanz.personen = new Map(zugang.map((z) => [z.uuid, z.discord]));
       const season = await instanz.daten({ ansicht: 'season' });
       const allzeit = season.server.seasons.length > 1 ? await instanz.daten({ ansicht: 'allzeit' }) : null;
       const koepfe = {};
-      for (const s of [...season.spieler, ...(allzeit?.spieler ?? [])]) {
+      const inTeams = season.teams?.liste.flatMap((t) => t.mitglieder) ?? [];
+      for (const s of [...season.spieler, ...(allzeit?.spieler ?? []), ...inTeams]) {
         if (!koepfe[s.uuid]) koepfe[s.uuid] = (await kopf(s.uuid)).png.toString('base64');
       }
       return { version: 1, erstellt: new Date().toISOString(), season, allzeit, koepfe, zugang };

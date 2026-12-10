@@ -80,6 +80,22 @@ Eine Season = eine Welt; Pascal startet und beendet sie von Hand (`testlauf` ab 
                 { tag, art: "spende", uuids, menge } ] }
 ```
 
+### `teams` (Reiter „Teams“)
+
+`null` ohne LuckPerms-Ordner. Sichtbarkeit wie `verlauf`, Schalter `TEAMS_OEFFENTLICH=1`.
+
+```
+{ liste: [ { kuerzel, name, farbe, gegruendet,            // farbe = Chatfarbe, z. B. "dark_red"
+             leiter: uuid|null, mods: [uuid],
+             mitglieder: [{ uuid, name }],                // eine Zeile je Person
+             verborgen: n,                                // Ausgeblendete, nur als Anzahl
+             summen: { spielzeit, mobs, abgebaut, spenden, fortschritte } | null,
+             momente: [Einträge wie zuerst.eintraege],
+             konten: [uuid] } ] }                         // sichtbare Konten, Schlüssel in verlauf.spieler
+```
+
+Team-Linien im Verlauf lassen sich später als Summe der Reihen aus `konten` bilden.
+
 ## `GET /api/live` (Server-Sent Events)
 
 `event: ereignis` (Form wie in `ereignisse`), `event: online` (`{ "online": ["uuid"] }`), `event: daten` (leer – Seite lädt `/api/daten` neu; gesendet, wenn sich Statistikdateien ändern, höchstens alle 30 s). Quelle: `logs/latest.log` mitlesen (Abfrage jede Sekunde, Rotation erkennen).

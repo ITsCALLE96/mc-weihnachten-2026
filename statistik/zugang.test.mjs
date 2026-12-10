@@ -216,3 +216,21 @@ test('Verlauf: mit dem Schalter sehen ihn alle Angemeldeten', async (t) => {
   for (const d of await daten(hol, (await anmelden(BEA)).cookie)) assert.deepEqual(d.verlauf, { tage: ['2026-11-29'] });
   assert.equal((await hol('/api/daten')).status, 401);
 });
+
+const mitTeams = () => {
+  const stand = { server: {}, spieler: [{ uuid: U, name: 'Anna' }, { uuid: V, name: 'Bea' }], verlauf: { tage: [] }, teams: { liste: [] } };
+  return paket({ season: stand, allzeit: stand, zugang: [{ discord: ANNA, uuid: U }, { discord: BEA, uuid: V }] });
+};
+
+test('Teams: eigener Schalter, bis dahin nur für die Verwaltung', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t, { adminUuid: U, verlaufOeffentlich: true });
+  await lade(mitTeams());
+  for (const d of await daten(hol, (await anmelden(BEA)).cookie)) assert.deepEqual([d.teams, d.verlauf], [undefined, { tage: [] }]);
+  for (const d of await daten(hol, (await anmelden(ANNA)).cookie)) assert.deepEqual(d.teams, { liste: [], vorschau: true });
+});
+
+test('Teams: mit dem Schalter für alle, der Verlauf bleibt dabei verborgen', async (t) => {
+  const { hol, lade, anmelden } = await aufbau(t, { adminUuid: U, teamsOeffentlich: true });
+  await lade(mitTeams());
+  for (const d of await daten(hol, (await anmelden(BEA)).cookie)) assert.deepEqual([d.teams, d.verlauf], [{ liste: [] }, undefined]);
+});

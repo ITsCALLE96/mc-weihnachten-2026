@@ -1,5 +1,5 @@
 # Export für die Statistik-Website, dauerhafter Dienst auf VM200 (eingerichtet von einrichten-export.sh).
-# Liest SMP, Archiv, Whitelist und Sichtbarkeit nur; schreibt nur den Kopf-Zwischenspeicher. Kein offener Port.
+# Liest SMP, Archiv, Whitelist, LuckPerms und Sichtbarkeit nur; schreibt nur den Kopf-Zwischenspeicher. Kein offener Port.
 # STATISTIK_ZIEL = Empfang im LXC, z. B. http://192.168.178.x:8081/paket (steht in /opt/mc-statistik/export.env).
 name: mc-statistik-export
 services:
@@ -29,6 +29,9 @@ services:
       - daten/sprache.json
       - --whitelist
       - /daten/whitelist/discord.json
+      # Clans/Teams: LuckPerms-Speicher von Hub und SMP
+      - --clans
+      - /daten/luckperms
       - --cache
       - /cache
       - --schluessel-datei
@@ -40,6 +43,7 @@ services:
       - /home/amp/.ampdata/instances/MinecraftSMP01/Minecraft:/daten/smp:ro
       - /home/amp/mc-archiv:/daten/archiv:ro
       - /srv/ampdata/mc-netzwerk-geteilt/whitelist:/daten/whitelist:ro
+      - /srv/ampdata/mc-netzwerk-geteilt/luckperms:/daten/luckperms:ro
       - /opt/mc-statistik:/zustand:ro
       - /opt/mc-statistik/koepfe:/cache
     read_only: true

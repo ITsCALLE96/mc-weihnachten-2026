@@ -63,3 +63,25 @@ test('per Discord-Knopf Ausgeblendete fehlen im Paket; ist der Bot nie erreicht,
   const weg = async () => { throw new Error('HTTP 503'); };
   await assert.rejects(erzeugeExport({ ...optionen, sichtbarkeitFern: fern, holeFern: weg }).paket(), /Sichtbarkeit.*503/);
 });
+
+test('Teams: Mitglieder ohne Statistik bekommen einen Kopf, zwei Konten einer Person erscheinen einmal, ohne Discord-ID', async () => {
+  const lp = join(ordner, 'luckperms');
+  mkdirSync(join(lp, 'groups'), { recursive: true });
+  mkdirSync(join(lp, 'users'));
+  writeFileSync(join(lp, 'groups', 'clan-nord.yml'), `name: clan-nord\nmeta:\n- clan.name:\n    value: Nord\n- clan.leiter:\n    value: ${erster.uuid}\n`);
+  const neu = '00000000-0000-0000-0009-000000000001';
+  const fremd = '99999999-9999-4999-8999-999999999999';
+  for (const [uuid, name] of [[erster.uuid, erster.name], [neu, '.Zweitkonto'], [fremd, 'Neuling'], [wanda.uuid, wanda.name]]) {
+    writeFileSync(join(lp, 'users', `${uuid}.yml`), `uuid: ${uuid}\nname: ${name}\nparents:\n- clan-nord\n`);
+  }
+  const liste = join(ordner, 'zwei-konten.json');
+  writeFileSync(liste, JSON.stringify({ eintraege: [{ discord: '111111111111111111', uuid: erster.uuid }, { discord: '111111111111111111', uuid: neu }] }));
+  const p = await erzeugeExport({ ...optionen, whitelist: liste, clans: lp }).paket();
+  const [team] = p.season.teams.liste;
+  assert.deepEqual(team.mitglieder.map((m) => m.name).sort(), [erster.name, 'Neuling'].sort());
+  assert.equal(team.verborgen, 1);
+  assert.ok(p.koepfe[fremd]);
+  assert.ok(!(wanda.uuid in p.koepfe));
+  assert.ok(!/111111111111111111|Zweitkonto"/.test(JSON.stringify(p.season)));
+  assert.ok(!JSON.stringify(p.season).includes(wanda.uuid));
+});
