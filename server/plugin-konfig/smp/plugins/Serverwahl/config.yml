@@ -313,7 +313,8 @@ tps:
   sekunden: 20
   verlauf-tage: 30
 
-# /sethome, /home, /spawn (Pascal 30.11.): ein Home je Spieler, stillstehen, Abbruch bei Bewegung oder Schaden, gratis, nur Oberwelt.
+# /sethome, /home, /spawn (Pascal 30.11.): ein Home je Spieler, stillstehen, Abbruch bei Bewegung oder Schaden, gratis.
+# /home und /spawn gehen aus jeder Dimension (10.12.), /sethome nur in der Oberwelt; die Ziele liegen immer in der Oberwelt.
 # sethome-spawn-abstand: so viele Blöcke um den Weltspawn lässt sich kein Home setzen
 teleport:
   aktiv: true

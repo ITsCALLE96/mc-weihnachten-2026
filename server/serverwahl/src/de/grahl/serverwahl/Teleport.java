@@ -30,8 +30,8 @@ import org.bukkit.scheduler.BukkitTask;
 
 /**
  * /sethome, /home, /spawn (Pascal 30.11.): ein Home je Spieler, 5 s stillstehen (Abbruch bei Bewegung oder Schaden), Abklingzeiten
- * home 10 min, spawn 30 min, sethome 30 min, nicht am Spawn setzbar, gratis, nur Oberwelt (Start und Ziel). Die Abklingzeit beginnt erst
- * nach einem geglückten Teleport. Config {@code teleport:}, nur auf dem SMP aktiv. Daten in plugins/Serverwahl/homes.yml.
+ * home 10 min, spawn 30 min, sethome 30 min, nicht am Spawn setzbar, gratis. Seit 10.12. gehen /home und /spawn aus jeder Dimension,
+ * /sethome nur in der Oberwelt; die Ziele liegen immer in der Oberwelt. Die Abklingzeit beginnt erst nach einem geglückten Teleport. Config {@code teleport:}, nur auf dem SMP aktiv. Daten in plugins/Serverwahl/homes.yml.
  */
 final class Teleport implements CommandExecutor, Listener {
 
@@ -87,8 +87,8 @@ final class Teleport implements CommandExecutor, Listener {
             rot(p, "Diesen Befehl gibt es nur im SMP.");
             return true;
         }
-        if (p.getWorld().getEnvironment() != World.Environment.NORMAL) {
-            rot(p, "Das geht nur in der Oberwelt.");
+        if (!TeleportRegeln.startErlaubt(command.getName(), p.getWorld().getEnvironment() == World.Environment.NORMAL)) {
+            rot(p, "Ein Home kannst du nur in der Oberwelt setzen.");
             return true;
         }
         switch (command.getName()) {
@@ -188,15 +188,17 @@ final class Teleport implements CommandExecutor, Listener {
                 return;
             }
             beenden(id);
-            ausfuehren(p, befehl, ziel, unsicher);
+            ausfuehren(p, start.getWorld(), befehl, ziel, unsicher);
         }, 0L, 5L);
         laufend.put(id, new Lauf(p.getLocation(), task));
     }
 
-    private void ausfuehren(Player p, String befehl, Location ziel, String unsicher) {
+    private void ausfuehren(Player p, World startWelt, String befehl, Location ziel, String unsicher) {
+        // Das Ziel kann in einer anderen Welt liegen als der Spieler: Chunk dort erst laden, dann prüfen und teleportieren
         CompletableFuture<org.bukkit.Chunk> geladen = ziel.getWorld().getChunkAtAsync(ziel);
         geladen.thenAccept(chunk -> Bukkit.getScheduler().runTask(plugin, () -> {
-            if (!p.isOnline() || p.isDead() || p.getWorld().getEnvironment() != World.Environment.NORMAL) {
+            // Wer während des Ladens die Welt gewechselt hat (Portal), wird nicht mehr teleportiert
+            if (!p.isOnline() || p.isDead() || !p.getWorld().equals(startWelt)) {
                 return;
             }
             // Am Weltspawn darf bis zu 5 Blöcke höher gelandet werden (dort kann etwas stehen), beim Home nicht

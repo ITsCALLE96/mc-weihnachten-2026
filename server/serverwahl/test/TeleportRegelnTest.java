@@ -31,7 +31,15 @@ public final class TeleportRegelnTest {
         pruefe("Minuten und Sekunden", TeleportRegeln.zeitText(6 * min + 5_000L).equals("6:05 min"));
         pruefe("genau 30 Minuten", TeleportRegeln.zeitText(30 * min).equals("30:00 min"));
 
-        pruefe("am Spawn verboten", TeleportRegeln.zuNahAmSpawn(-16, 16, -16, 16, 150));
+        // Seit 10.12.: nach Hause und zum Spawn geht es aus jeder Dimension, ein Home setzen nur in der Oberwelt
+        pruefe("sethome in der Oberwelt", TeleportRegeln.startErlaubt("sethome", true));
+        pruefe("sethome nicht in Nether oder End", !TeleportRegeln.startErlaubt("sethome", false));
+        pruefe("home aus der Oberwelt", TeleportRegeln.startErlaubt("home", true));
+        pruefe("home aus Nether oder End", TeleportRegeln.startErlaubt("home", false));
+        pruefe("spawn aus der Oberwelt", TeleportRegeln.startErlaubt("spawn", true));
+        pruefe("spawn aus Nether oder End", TeleportRegeln.startErlaubt("spawn", false));
+
+        pruefe("am Spawn verboten",TeleportRegeln.zuNahAmSpawn(-16, 16, -16, 16, 150));
         pruefe("149 Blöcke: noch zu nah", TeleportRegeln.zuNahAmSpawn(133, 16, -16, 16, 150));
         pruefe("150 Blöcke: erlaubt", !TeleportRegeln.zuNahAmSpawn(134, 16, -16, 16, 150));
         pruefe("Abstand zählt waagerecht in der Luftlinie", !TeleportRegeln.zuNahAmSpawn(91, 123, -16, 16, 150));

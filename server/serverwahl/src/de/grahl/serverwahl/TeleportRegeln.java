@@ -6,6 +6,11 @@ final class TeleportRegeln {
     private TeleportRegeln() {
     }
 
+    /** Darf der Befehl dort gestartet werden? Ein Home setzen nur in der Oberwelt, /home und /spawn aus jeder Dimension (10.12.). */
+    static boolean startErlaubt(String befehl, boolean inOberwelt) {
+        return inOberwelt || !befehl.equals("sethome");
+    }
+
     /** Verbleibende Abklingzeit in Millisekunden; 0 = frei. Zuletzt == null heißt: noch nie benutzt. */
     static long rest(Long zuletzt, long abklingzeit, long jetzt) {
         if (zuletzt == null) {
