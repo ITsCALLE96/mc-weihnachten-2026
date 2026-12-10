@@ -20,18 +20,26 @@ const erledigt = (k, zeit, done = true) => ({ [`minecraft:${k}`]: { criteria: { 
 const baue = (fortschritte, rest = {}) => baueZuerst({ fortschritte: new Map(fortschritte), start: START, jetzt: JETZT, sichtbar: () => true, ...rest });
 const finde = (liste, id) => liste.find((e) => e.id === id);
 
-test('Liste: 10 bis 20 Einträge, feste Reihenfolge, ohne Besitzer offen mit eigenem Text', () => {
-  const l = baue([]);
-  assert.ok(l.length >= 10 && l.length <= 20, `${l.length}`);
-  assert.deepEqual(l.map((e) => e.id), ZUERST.map((d) => d.id));
-  assert.equal(new Set(l.map((e) => e.id)).size, l.length);
-  for (const e of l) {
-    assert.deepEqual(e.uuids, []);
-    assert.equal(e.zeit, undefined);
-    assert.ok(['kampf', 'weg'].includes(e.gruppe));
-    assert.ok(e.titel && e.text);
-    assert.equal(e.text, ZUERST.find((d) => d.id === e.id).offen);
-  }
+test('Auswahl: 10 bis 20 Momente, jeder als Satz über die Person; ohne Funde bleibt die Chronik leer', () => {
+  assert.ok(ZUERST.length >= 10 && ZUERST.length <= 20, `${ZUERST.length}`);
+  assert.equal(new Set(ZUERST.map((d) => d.id)).size, ZUERST.length);
+  for (const d of ZUERST) assert.ok(d.satz.startsWith('{wer} '), d.id);
+  // Offenes steht nirgends: kein Wettrennen
+  assert.deepEqual(baue([]), []);
+});
+
+test('Chronik: nach Zeit sortiert, nicht nach Art oder Spieler', () => {
+  const l = baue([[A, { ...erledigt('story/enter_the_nether', '2026-12-05 18:00:00 +0100'), ...mob('wither', '2026-12-06 20:00:00 +0100') }], [B, erledigt('story/mine_diamond', '2026-11-30 09:00:00 +0100')]],
+    { sicherungen: [{ datum: '2026-12-01', statistiken: new Map([[B, { 'killed:warden': 1 }]]) }] });
+  assert.deepEqual(l.map((e) => e.id), ['diamant', 'warden', 'nether', 'wither']);
+});
+
+test('Satz: Einzahl und Mehrzahl, der Platzhalter für den Namen bleibt', () => {
+  const einer = baue([[A, mob('wither', '2026-12-05 20:00:00 +0100')]]);
+  assert.match(finde(einer, 'wither').satz, /^\{wer\} hat als Erstes den Wither besiegt\./);
+  const zwei = baue([[A, erledigt('story/enter_the_nether', '2026-12-05 18:00:00 +0100')], [B, erledigt('story/enter_the_nether', '2026-12-05 18:00:00 +0100')]]);
+  assert.match(finde(zwei, 'nether').satz, /^\{wer\} sind als Erste /);
+  for (const e of [...einer, ...zwei]) assert.ok(!/\|/.test(e.satz), e.satz);
 });
 
 test('Mob-Kill: das früheste Kriterium gewinnt, auch wenn „Monster gejagt“ noch nicht fertig ist', () => {
@@ -39,13 +47,12 @@ test('Mob-Kill: das früheste Kriterium gewinnt, auch wenn „Monster gejagt“ 
   const w = finde(l, 'wither');
   assert.deepEqual(w.uuids, [B]);
   assert.equal(w.zeit, '2026-12-05T20:48:12+01:00');
-  assert.equal(w.text, ZUERST.find((d) => d.id === 'wither').text);
-  assert.deepEqual(finde(l, 'breeze').uuids, []);
+  assert.equal(finde(l, 'breeze'), undefined);
 });
 
 test('Meilenstein zählt nur, wenn er erledigt ist', () => {
   const l = baue([[A, erledigt('end/elytra', '2026-12-12 19:00:00 +0100', false)], [B, erledigt('story/mine_diamond', '2026-11-30 09:00:00 +0100')]]);
-  assert.deepEqual(finde(l, 'elytra').uuids, []);
+  assert.equal(finde(l, 'elytra'), undefined);
   assert.deepEqual(finde(l, 'diamant').uuids, [B]);
 });
 
@@ -54,13 +61,13 @@ test('vor der Eröffnung war Aufbau-Test und zählt nicht', () => {
   assert.deepEqual(finde(l, 'diamant').uuids, [B]);
 });
 
-test('Ausgeblendete tauchen nicht auf: der nächste Sichtbare rückt nach, sonst bleibt es offen', () => {
+test('Ausgeblendete tauchen nicht auf: der nächste Sichtbare rückt nach, sonst fehlt der Moment', () => {
   const l = baue(
     [[A, { ...mob('wither', '2026-12-05 20:00:00 +0100'), ...erledigt('story/enter_the_nether', '2026-12-05 18:00:00 +0100') }], [B, mob('wither', '2026-12-05 21:00:00 +0100')]],
     { sichtbar: (u) => u !== A },
   );
   assert.deepEqual(finde(l, 'wither').uuids, [B]);
-  assert.deepEqual(finde(l, 'nether').uuids, []);
+  assert.equal(finde(l, 'nether'), undefined);
   assert.ok(!JSON.stringify(l).includes(A));
 });
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wannText, neueste } from './web/zuerst.js';
+import { wannText, satzHtml } from './web/zuerst.js';
 
 test('Zeitpunkt mit Uhrzeit, in Berliner Zeit', () => {
   assert.equal(wannText({ zeit: '2026-12-05T20:48:12+01:00' }), 'Sa., 05.12. um 20:48 Uhr');
@@ -13,12 +13,8 @@ test('Nur tagesgenau: Zeitraum oder einzelner Tag, ohne erfundene Uhrzeit', () =
   assert.equal(wannText({ von: '2026-12-10', bis: '2026-12-10' }), 'am 10.12.');
 });
 
-test('Startseite: die zuletzt vergebenen zuerst, offene nie', () => {
-  const l = [
-    { id: 'a', uuids: ['u'], zeit: '2026-12-01T10:00:00+01:00' },
-    { id: 'b', uuids: [] },
-    { id: 'c', uuids: ['u'], von: '2026-12-06', bis: '2026-12-07' },
-    { id: 'd', uuids: ['u'], zeit: '2026-12-05T10:00:00+01:00' },
-  ];
-  assert.deepEqual(neueste(l, 2).map((e) => e.id), ['c', 'd']);
+test('Satz: Namen an der Stelle von {wer}, mehrere mit „und“, Satztext wird entschärft', () => {
+  assert.equal(satzHtml('{wer} hat <viel> erlebt.', ['<a>A</a>']), '<a>A</a> hat &lt;viel&gt; erlebt.');
+  assert.equal(satzHtml('{wer} sind da.', ['A', 'B']), 'A und B sind da.');
+  assert.equal(satzHtml('{wer} sind da.', ['A', 'B', 'C']), 'A, B und C sind da.');
 });

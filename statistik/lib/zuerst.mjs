@@ -1,4 +1,5 @@
-// „Wer war zuerst?“: wer eine Sache seit der Eröffnung als Erster geschafft hat.
+// „Große Momente“: was auf dem Server seit der Eröffnung zum ersten Mal passiert ist, als Chronik zum Nachlesen.
+// Bewusst keine Rangliste, keine Zählung je Spieler und nichts Offenes: das soll kein Wettrennen werden.
 // Quelle sind die Zeitstempel in den Fortschrittsdateien (sekundengenau, deshalb auch rückwirkend). Für den Warden gibt es
 // keinen Fortschritt, nur den Zähler: dort grenzen die nächtlichen Sicherungen den Tag ein. Andere reine Zähler haben kein
 // Datum und stehen deshalb nicht in der Liste.
@@ -8,45 +9,44 @@ import { isoBerlin, berlinDatum } from './zeit.mjs';
 const mob = (art) => ({ fortschritt: 'adventure/kill_all_mobs', kriterium: `minecraft:${art}` });
 const erledigt = (kennung) => ({ fortschritt: kennung });
 
-// Reihenfolge = Reihenfolge auf der Seite. text = jemand hat es, offen = noch zu haben.
+// satz: {wer} setzt die Seite ein, {a|b} = Einzahl|Mehrzahl (mehrere in derselben Sekunde)
 export const ZUERST = [
-  { id: 'drache', gruppe: 'kampf', titel: 'Enderdrache besiegt', ...erledigt('end/kill_dragon'),
-    text: 'Hat der Flugechse das Licht ausgeknipst.', offen: 'Der Drache lebt noch und findet das ziemlich lustig.' },
-  { id: 'wither', gruppe: 'kampf', titel: 'Wither erlegt', ...mob('wither'),
-    text: 'Drei Köpfe, null Chance.', offen: 'Drei Köpfe warten auf den ersten Mutigen.' },
-  { id: 'warden', gruppe: 'kampf', titel: 'Warden erlegt', zaehler: 'killed:warden',
-    text: 'Hat den Blinden im Keller verhauen. Mutig oder lebensmüde.', offen: 'Bisher sind alle weggeschlichen. Feiglinge.' },
-  { id: 'waechter', gruppe: 'kampf', titel: 'Großen Wächter erlegt', ...mob('elder_guardian'),
-    text: 'Hat dem Riesenfisch den Laserpointer abgenommen.', offen: 'Der große Fisch glotzt weiter. Traut sich wer ins Wasser?' },
-  { id: 'breeze', gruppe: 'kampf', titel: 'Breeze erlegt', ...mob('breeze'),
-    text: 'Hat dem Wirbelwind die Luft rausgelassen.', offen: 'In den Prüfungskammern pustet noch jemand ungestraft.' },
-  { id: 'verwuester', gruppe: 'kampf', titel: 'Verwüster erlegt', ...mob('ravager'),
-    text: 'Hat den wütenden Ochsen vom Hof gejagt.', offen: 'Der Ochse mit der schlechten Laune sucht noch einen Gegner.' },
-  { id: 'ghast', gruppe: 'kampf', titel: 'Ghast erlegt', ...mob('ghast'),
-    text: 'Hat die Heulboje abgestellt.', offen: 'Im Nether heult es noch ununterbrochen.' },
-  { id: 'shulker', gruppe: 'kampf', titel: 'Shulker erlegt', ...mob('shulker'),
-    text: 'Hat die erste freche Kiste geknackt.', offen: 'Im End sitzen noch alle Kisten gemütlich auf ihrem Deckel.' },
-
-  { id: 'diamant', gruppe: 'weg', titel: 'Erster Diamant', ...erledigt('story/mine_diamond'),
-    text: 'Reich, bevor die anderen eine Spitzhacke hatten.', offen: 'Alle graben noch im Dreck.' },
-  { id: 'verzauberung', gruppe: 'weg', titel: 'Erste Verzauberung', ...erledigt('story/enchant_item'),
-    text: 'Hat zuerst am Zaubertisch Level verbraten.', offen: 'Der Zaubertisch wartet. Sehr geduldig.' },
-  { id: 'pruefung', gruppe: 'weg', titel: 'Erste Prüfungskammer', ...erledigt('adventure/minecraft_trials_edition'),
-    text: 'Ist als Erstes in den Gruselkeller spaziert.', offen: 'Noch hat niemand den Keller gefunden.' },
-  { id: 'held', gruppe: 'weg', titel: 'Erster Held des Dorfes', ...erledigt('adventure/hero_of_the_village'),
-    text: 'Von Dorfbewohnern bejubelt. Hmmm!', offen: 'Die Dörfer retten sich offenbar selbst.' },
-  { id: 'nether', gruppe: 'weg', titel: 'Als Erstes im Nether', ...erledigt('story/enter_the_nether'),
-    text: 'Konnte es nicht abwarten, gegrillt zu werden.', offen: 'Das Portal bleibt kalt.' },
-  { id: 'netherite', gruppe: 'weg', titel: 'Erste volle Netheritrüstung', ...erledigt('nether/netherite_armor'),
-    text: 'Von Kopf bis Fuß in Angeberblech.', offen: 'Alle laufen noch in Billigklamotten rum.' },
-  { id: 'leuchtfeuer', gruppe: 'weg', titel: 'Erstes Leuchtfeuer', ...erledigt('nether/create_beacon'),
-    text: 'Seitdem sieht man die Angeberei kilometerweit.', offen: 'Der Himmel ist noch ganz ohne Lichtshow.' },
-  { id: 'totem', gruppe: 'weg', titel: 'Erstes Totem gezündet', ...erledigt('adventure/totem_of_undying'),
-    text: 'War eigentlich schon tot. Zählt aber nicht.', offen: 'Noch hat niemand den Tod ausgetrickst.' },
-  { id: 'end', gruppe: 'weg', titel: 'Als Erstes im End', ...erledigt('story/enter_the_end'),
-    text: 'Ist zuerst ins Nichts gehüpft.', offen: 'Das End ist noch unberührt.' },
-  { id: 'elytra', gruppe: 'weg', titel: 'Erste eigene Elytra', ...erledigt('end/elytra'),
-    text: 'Läuft nicht mehr, fliegt nur noch.', offen: 'Alle gehen noch zu Fuß. Wie peinlich.' },
+  { id: 'drache', ...erledigt('end/kill_dragon'),
+    satz: '{wer} {hat|haben} als Erstes den Enderdrachen besiegt. Die Flugechse hatte sich das anders vorgestellt.' },
+  { id: 'wither', ...mob('wither'),
+    satz: '{wer} {hat|haben} als Erstes den Wither besiegt. Drei Köpfe, null Chance.' },
+  { id: 'warden', zaehler: 'killed:warden',
+    satz: '{wer} {hat|haben} als Erstes einen Warden verhauen. Mutig oder lebensmüde, man weiß es nicht.' },
+  { id: 'waechter', ...mob('elder_guardian'),
+    satz: '{wer} {hat|haben} als Erstes dem Großen Wächter den Laserpointer abgenommen.' },
+  { id: 'breeze', ...mob('breeze'),
+    satz: '{wer} {hat|haben} als Erstes einem Breeze die Luft rausgelassen.' },
+  { id: 'verwuester', ...mob('ravager'),
+    satz: '{wer} {hat|haben} als Erstes einen Verwüster erlegt. Der Ochse mit der schlechten Laune ist Geschichte.' },
+  { id: 'ghast', ...mob('ghast'),
+    satz: '{wer} {hat|haben} als Erstes eine Heulboje abgestellt, auch Ghast genannt.' },
+  { id: 'shulker', ...mob('shulker'),
+    satz: '{wer} {hat|haben} als Erstes einen Shulker geknackt. Der Deckel war wohl nicht dicht.' },
+  { id: 'diamant', ...erledigt('story/mine_diamond'),
+    satz: '{wer} {hat|haben} als Erstes Diamanten ausgebuddelt. Ab da wurde angegeben.' },
+  { id: 'verzauberung', ...erledigt('story/enchant_item'),
+    satz: '{wer} {hat|haben} als Erstes am Zaubertisch Level verbraten. Seitdem glitzert es hier.' },
+  { id: 'pruefung', ...erledigt('adventure/minecraft_trials_edition'),
+    satz: '{wer} {ist|sind} als Erstes in eine Prüfungskammer spaziert. Freiwillig. In so einen Gruselkeller.' },
+  { id: 'held', ...erledigt('adventure/hero_of_the_village'),
+    satz: '{wer} {hat|haben} als Erstes ein Dorf gerettet. Die Dorfbewohner sagen dazu: Hmmm!' },
+  { id: 'nether', ...erledigt('story/enter_the_nether'),
+    satz: '{wer} {ist als Erstes|sind als Erste} in den Nether gestolpert. Hauptsache warm.' },
+  { id: 'netherite', ...erledigt('nether/netherite_armor'),
+    satz: '{wer} {hat|haben} sich als Erstes von Kopf bis Fuß in Netherit geworfen. Angeberblech.' },
+  { id: 'leuchtfeuer', ...erledigt('nether/create_beacon'),
+    satz: '{wer} {hat|haben} als Erstes ein Leuchtfeuer angeknipst. Die Angeberei sieht man jetzt kilometerweit.' },
+  { id: 'totem', ...erledigt('adventure/totem_of_undying'),
+    satz: '{wer} {hat|haben} als Erstes den Tod mit einem Totem ausgetrickst. War eigentlich schon vorbei.' },
+  { id: 'end', ...erledigt('story/enter_the_end'),
+    satz: '{wer} {ist als Erstes|sind als Erste} ins End gehüpft. Mitten ins Nichts.' },
+  { id: 'elytra', ...erledigt('end/elytra'),
+    satz: '{wer} {hat|haben} sich als Erstes Flügel umgeschnallt. Zu Fuß gehen ist jetzt unter Niveau.' },
 ];
 
 // „2026-11-29 17:18:16 +0100“
@@ -91,10 +91,15 @@ function ausZaehler(d, { sicherungen, statistiken, start, jetzt, sichtbar }) {
   return uuids.length ? { uuids, von, bis: berlinDatum(jetzt) } : null;
 }
 
+// Tagesgenaue Funde stehen am Ende ihres letzten möglichen Tages
+const wannMs = (e) => Date.parse(e.zeit ?? `${e.bis}T00:00:00+01:00`);
+
 export function baueZuerst({ fortschritte, sicherungen = [], statistiken = new Map(), start, jetzt, sichtbar }) {
   const quellen = { fortschritte, sicherungen, statistiken, start, jetzt, sichtbar };
-  return ZUERST.map((d) => {
+  return ZUERST.flatMap((d) => {
     const fund = d.zaehler ? ausZaehler(d, quellen) : ausFortschritten(d, quellen);
-    return { id: d.id, gruppe: d.gruppe, titel: d.titel, text: fund ? d.text : d.offen, uuids: [], ...fund };
-  });
+    if (!fund) return [];
+    const mehrere = fund.uuids.length > 1 ? 2 : 1;
+    return [{ id: d.id, satz: d.satz.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (...m) => m[mehrere]), ...fund }];
+  }).sort((a, b) => wannMs(a) - wannMs(b));
 }

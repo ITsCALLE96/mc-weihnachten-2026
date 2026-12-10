@@ -73,11 +73,12 @@ Get-Content -Raw statistik/betrieb/einrichten.sh | ssh root@192.168.178.200 "ssh
 - Tab „Besucher“ und `GET /api/besuche` nur für `ADMIN_UUID` aus der Umgebung, für alle anderen 404.
 - Der Datenschutzhinweis im Seitenfuß nennt die Zählung; derselbe Satz gehört in den Discord-Datenschutztext.
 
-## Wer war zuerst? (10.12.)
+## Große Momente (10.12.)
 
-Eigene Seite `#/zuerst` und die vier neuesten auf der Startseite: wer Wither, Netheritrüstung usw. seit der Eröffnung als Erster geschafft hat. Liste und Sprüche: `lib/zuerst.mjs`.
+Eigene Seite `#/momente` und die vier letzten auf der Startseite: eine erzählende Chronik, was seit der Eröffnung zum ersten Mal passiert ist (Wither besiegt, Netheritrüstung usw.). Auswahl und Sätze: `lib/zuerst.mjs`.
 
-- Rückwirkend und sekundengenau aus den Zeitstempeln der Fortschrittsdateien; bei Mobs zählt das einzelne Kriterium von „Monster gejagt“. Die Eröffnung kommt aus `chronik.json`; fehlt sie, gibt es den Bereich nicht.
+- **Entscheidung Pascal 10.12.:** keine Rangliste, keine Zählung je Spieler, nichts Offenes („noch zu haben“), damit kein Wettrennen entsteht. Neues erscheint ohne Verzögerung.
+- Rückwirkend und sekundengenau aus den Zeitstempeln der Fortschrittsdateien; bei Mobs zählt das einzelne Kriterium von „Monster gejagt“. Die Eröffnung kommt aus `chronik.json`; fehlt sie, bleibt die Seite leer.
 - Der Warden hat keinen Fortschritt: nur tagesgenau aus den Nacht-Sicherungen. Andere reine Zähler haben kein Datum und gehören nicht in die Liste.
 - Ausgeblendete fehlen wie überall, der nächste Sichtbare rückt nach.
 - Rechnet der Export auf VM200, die Anzeige liegt im LXC: Änderungen brauchen beide.

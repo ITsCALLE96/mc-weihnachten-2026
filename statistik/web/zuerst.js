@@ -1,4 +1,4 @@
-// „Wer war zuerst?“: Datumstexte und Auswahl (ohne DOM, damit testbar)
+// „Große Momente“: Datumstexte und Sätze (ohne DOM, damit testbar)
 const zone = { timeZone: 'Europe/Berlin' };
 const tag = new Intl.DateTimeFormat('de-DE', { ...zone, weekday: 'short', day: '2-digit', month: '2-digit' });
 const uhr = new Intl.DateTimeFormat('de-DE', { ...zone, hour: '2-digit', minute: '2-digit' });
@@ -12,7 +12,10 @@ export function wannText(e) {
   return e.von === e.bis ? `am ${kurz(e.bis)}` : `zwischen ${kurz(e.von)} und ${kurz(e.bis)}`;
 }
 
-const wannMs = (e) => Date.parse(e.zeit ?? `${e.bis}T00:00:00+01:00`);
+const entschaerft = (t) => t.replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
 
-// die zuletzt vergebenen, neueste zuerst
-export const neueste = (eintraege, anzahl) => eintraege.filter((e) => e.uuids.length).sort((a, b) => wannMs(b) - wannMs(a)).slice(0, anzahl);
+// namen: fertiges HTML je Person
+export function satzHtml(satz, namen) {
+  const wer = namen.length > 1 ? `${namen.slice(0, -1).join(', ')} und ${namen.at(-1)}` : namen[0];
+  return satz.split('{wer}').map(entschaerft).join(wer);
+}
