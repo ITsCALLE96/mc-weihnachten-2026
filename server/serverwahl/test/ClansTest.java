@@ -93,6 +93,18 @@ public final class ClansTest {
         pruefe("Name ändern: Formatcode abgelehnt", "name".equals(Clans.formatFehler("NORD", "&4Rot", "gold")));
         pruefe("Farbe ändern: schwarz abgelehnt", "farbe".equals(Clans.formatFehler("NORD", "Name", "black")));
         pruefe("Präfix nach Kürzel-Umzug", Clans.praefix("SUED", "gold").equals("&6[SUED]") && Clans.gruppe("SUED").equals("clan-sued"));
+        // Jede Farbe nur einmal (10.12.): Rot gehört den Admins
+        java.util.Map<String, String> farben = new java.util.LinkedHashMap<>();
+        farben.put("NORD", "gold");
+        farben.put("SUED", "gold");
+        farben.put("OST", "red");
+        pruefe("freie Farbe hat keinen Besitzer", Clans.farbBesitzer("blue", farben, null) == null);
+        pruefe("vergebene Farbe nennt das Team", "NORD".equals(Clans.farbBesitzer("gold", farben, null)));
+        pruefe("eigenes Team zählt nicht", "SUED".equals(Clans.farbBesitzer("gold", farben, "NORD")));
+        pruefe("nur das eigene Team hat die Farbe", Clans.farbBesitzer("gold", java.util.Map.of("NORD", "gold"), "NORD") == null);
+        pruefe("Rot gehört dem Admin, auch ohne Teams", "admin".equals(Clans.farbBesitzer("red", java.util.Map.of(), null)));
+        pruefe("Rot bleibt Admin, auch für das Team, das es schon hat", "admin".equals(Clans.farbBesitzer("red", farben, "OST")));
+        pruefe("Dunkelrot ist nicht reserviert", Clans.farbBesitzer("dark_red", farben, null) == null);
         System.out.println(fehler == 0 ? "Clans: alles OK" : "Clans: " + fehler + " Fehler");
         if (fehler > 0) {
             System.exit(1);

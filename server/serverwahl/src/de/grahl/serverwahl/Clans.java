@@ -230,6 +230,23 @@ final class Clans {
         return "&" + FARBEN.get(farbe) + "[" + kuerzel + "]";
     }
 
+    // ---------- Farben (jede nur einmal, 10.12.) ----------
+
+    /** gehört den Admins; kein Clan/Team kann sie neu wählen */
+    static final String ADMIN_FARBE = "red";
+
+    /**
+     * Wem gehört die Farbe? „admin“ für die Admin-Farbe, sonst das Kürzel des ersten anderen Teams damit; null = frei.
+     * {@code teamFarben}: Kürzel → Farbe; {@code eigenes}: Kürzel, das nicht zählt (oder null).
+     */
+    static String farbBesitzer(String farbe, Map<String, String> teamFarben, String eigenes) {
+        if (ADMIN_FARBE.equals(farbe)) {
+            return "admin";
+        }
+        return teamFarben.entrySet().stream().filter(e -> !e.getKey().equals(eigenes) && farbe.equals(e.getValue()))
+                .map(Map.Entry::getKey).findFirst().orElse(null);
+    }
+
     // ---------- Rollen (Team-System 2.0, statisch, für den Test) ----------
 
     /** Leiter und Mods dürfen einladen, Einladungen zurückziehen und Name/Farbe ändern */
@@ -586,7 +603,26 @@ final class Clans {
 
     /** volle Prüfung wie bei der Gründung (ohne „im-clan“); liefert das normierte Kürzel */
     private String pruefen(String kuerzelRoh, String name, String farbe) throws DiscordWhitelist.ApiFehler {
-        return pruefen(kuerzelRoh, name, farbe, null);
+        String k = pruefen(kuerzelRoh, name, farbe, null);
+        farbeFrei(farbe, null);
+        return k;
+    }
+
+    /** 409 farbe-vergeben mit „besitzer“, wenn die Farbe neu nicht gewählt werden darf; Altbestand wird nie geändert */
+    private void farbeFrei(String farbe, String eigenes) throws DiscordWhitelist.ApiFehler {
+        Map<String, String> teamFarben = new LinkedHashMap<>();
+        for (Group g : clanGruppen()) {
+            String f = meta(g, M_FARBE);
+            if (f != null) {
+                teamFarben.put(kuerzelVon(g), f);
+            }
+        }
+        String besitzer = farbBesitzer(farbe, teamFarben, eigenes);
+        if (besitzer != null) {
+            DiscordWhitelist.ApiFehler fehler = new DiscordWhitelist.ApiFehler(409, "farbe-vergeben");
+            fehler.extra.addProperty("besitzer", besitzer);
+            throw fehler;
+        }
     }
 
     /** wie oben; {@code ausser} = eigene Gruppe, die beim „Kürzel vergeben?“ nicht zählt (Kürzel-Umzug durch einen Admin) */
@@ -1005,6 +1041,9 @@ final class Clans {
                 if (grund != null) {
                     throw gesperrt(grund);
                 }
+            }
+            if (!farbe.equals(meta(g, M_FARBE))) {
+                farbeFrei(farbe, alt);   // nur beim Wechsel: wer eine doppelte Farbe oder Rot schon hat, behält sie
             }
             if (neuKuerzel != null && !neuKuerzel.strip().toUpperCase(Locale.ROOT).equals(alt)) {
                 String k = pruefen(neuKuerzel, name, farbe, g);   // volle Prüfung wie bei der Gründung
