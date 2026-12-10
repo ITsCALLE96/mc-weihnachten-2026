@@ -1,5 +1,5 @@
 // „Große Momente“: was auf dem Server seit der Eröffnung zum ersten Mal passiert ist, als Chronik zum Nachlesen.
-// Bewusst keine Rangliste, keine Zählung je Spieler und nichts Offenes: das soll kein Wettrennen werden.
+// Bewusst keine Rangliste und keine Zählung je Spieler: das soll kein Wettrennen werden.
 // Quelle sind die Zeitstempel in den Fortschrittsdateien (sekundengenau, deshalb auch rückwirkend). Für den Warden gibt es
 // keinen Fortschritt, nur den Zähler: dort grenzen die nächtlichen Sicherungen den Tag ein. Andere reine Zähler haben kein
 // Datum und stehen deshalb nicht in der Liste.
@@ -9,44 +9,44 @@ import { isoBerlin, berlinDatum } from './zeit.mjs';
 const mob = (art) => ({ fortschritt: 'adventure/kill_all_mobs', kriterium: `minecraft:${art}` });
 const erledigt = (kennung) => ({ fortschritt: kennung });
 
-// satz: {wer} setzt die Seite ein, {a|b} = Einzahl|Mehrzahl (mehrere in derselben Sekunde)
+// satz: {wer} setzt die Seite ein, {a|b} = Einzahl|Mehrzahl (mehrere in derselben Sekunde). offen: solange es noch niemand hat
 export const ZUERST = [
-  { id: 'drache', ...erledigt('end/kill_dragon'),
+  { id: 'drache', offen: 'Den Enderdrachen besiegen', ...erledigt('end/kill_dragon'),
     satz: '{wer} {hat|haben} als Erstes den Enderdrachen besiegt. Die Flugechse hatte sich das anders vorgestellt.' },
-  { id: 'wither', ...mob('wither'),
+  { id: 'wither', offen: 'Den Wither besiegen', ...mob('wither'),
     satz: '{wer} {hat|haben} als Erstes den Wither besiegt. Drei Köpfe, null Chance.' },
-  { id: 'warden', zaehler: 'killed:warden',
+  { id: 'warden', offen: 'Einen Warden verhauen', zaehler: 'killed:warden',
     satz: '{wer} {hat|haben} als Erstes einen Warden verhauen. Mutig oder lebensmüde, man weiß es nicht.' },
-  { id: 'waechter', ...mob('elder_guardian'),
+  { id: 'waechter', offen: 'Einen Großen Wächter erlegen', ...mob('elder_guardian'),
     satz: '{wer} {hat|haben} als Erstes dem Großen Wächter den Laserpointer abgenommen.' },
-  { id: 'breeze', ...mob('breeze'),
+  { id: 'breeze', offen: 'Einen Breeze erlegen', ...mob('breeze'),
     satz: '{wer} {hat|haben} als Erstes einem Breeze die Luft rausgelassen.' },
-  { id: 'verwuester', ...mob('ravager'),
+  { id: 'verwuester', offen: 'Einen Verwüster erlegen', ...mob('ravager'),
     satz: '{wer} {hat|haben} als Erstes einen Verwüster erlegt. Der Ochse mit der schlechten Laune ist Geschichte.' },
-  { id: 'ghast', ...mob('ghast'),
+  { id: 'ghast', offen: 'Einen Ghast erlegen', ...mob('ghast'),
     satz: '{wer} {hat|haben} als Erstes eine Heulboje abgestellt, auch Ghast genannt.' },
-  { id: 'shulker', ...mob('shulker'),
+  { id: 'shulker', offen: 'Einen Shulker knacken', ...mob('shulker'),
     satz: '{wer} {hat|haben} als Erstes einen Shulker geknackt. Der Deckel war wohl nicht dicht.' },
-  { id: 'diamant', ...erledigt('story/mine_diamond'),
+  { id: 'diamant', offen: 'Diamanten finden', ...erledigt('story/mine_diamond'),
     satz: '{wer} {hat|haben} als Erstes Diamanten ausgebuddelt. Ab da wurde angegeben.' },
-  { id: 'verzauberung', ...erledigt('story/enchant_item'),
+  { id: 'verzauberung', offen: 'Etwas verzaubern', ...erledigt('story/enchant_item'),
     satz: '{wer} {hat|haben} als Erstes am Zaubertisch Level verbraten. Seitdem glitzert es hier.' },
-  { id: 'pruefung', ...erledigt('adventure/minecraft_trials_edition'),
+  { id: 'pruefung', offen: 'Eine Prüfungskammer betreten', ...erledigt('adventure/minecraft_trials_edition'),
     satz: '{wer} {ist|sind} als Erstes in eine Prüfungskammer spaziert. Freiwillig. In so einen Gruselkeller.' },
-  { id: 'held', ...erledigt('adventure/hero_of_the_village'),
+  { id: 'held', offen: 'Ein Dorf retten', ...erledigt('adventure/hero_of_the_village'),
     satz: '{wer} {hat|haben} als Erstes ein Dorf gerettet. Die Dorfbewohner sagen dazu: Hmmm!' },
-  { id: 'nether', ...erledigt('story/enter_the_nether'),
+  { id: 'nether', offen: 'In den Nether gehen', ...erledigt('story/enter_the_nether'),
     satz: '{wer} {ist als Erstes|sind als Erste} in den Nether gestolpert. Hauptsache warm.' },
-  { id: 'netherite', ...erledigt('nether/netherite_armor'),
+  { id: 'netherite', offen: 'Eine volle Netheritrüstung tragen', ...erledigt('nether/netherite_armor'),
     satz: '{wer} {hat|haben} sich als Erstes von Kopf bis Fuß in Netherit geworfen. Angeberblech.' },
-  { id: 'leuchtfeuer', ...erledigt('nether/create_beacon'),
+  { id: 'leuchtfeuer', offen: 'Ein Leuchtfeuer anknipsen', ...erledigt('nether/create_beacon'),
     satz: '{wer} {hat|haben} als Erstes ein Leuchtfeuer angeknipst. Die Angeberei sieht man jetzt kilometerweit.' },
-  { id: 'totem', ...erledigt('adventure/totem_of_undying'),
+  { id: 'totem', offen: 'Mit einem Totem überleben', ...erledigt('adventure/totem_of_undying'),
     satz: '{wer} {hat|haben} als Erstes den Tod mit einem Totem ausgetrickst. War eigentlich schon vorbei.' },
-  { id: 'end', ...erledigt('story/enter_the_end'),
+  { id: 'end', offen: 'Ins End gehen', ...erledigt('story/enter_the_end'),
     satz: '{wer} {ist als Erstes|sind als Erste} ins End gehüpft. Mitten ins Nichts.' },
-  { id: 'elytra', ...erledigt('end/elytra'),
-    satz: '{wer} {hat|haben} sich als Erstes Flügel umgeschnallt. Zu Fuß gehen ist jetzt unter Niveau.' },
+  { id: 'elytra', offen: 'Eine Elytra erbeuten', ...erledigt('end/elytra'),
+    satz: '{wer} {hat|haben} sich als Erstes Flügel umgeschnallt. Treppen sind ab jetzt freiwillig.' },
 ];
 
 // „2026-11-29 17:18:16 +0100“
@@ -94,10 +94,18 @@ function ausZaehler(d, { sicherungen, statistiken, start, jetzt, sichtbar }) {
 // Tagesgenaue Funde stehen am Ende ihres letzten möglichen Tages
 const wannMs = (e) => Date.parse(e.zeit ?? `${e.bis}T00:00:00+01:00`);
 
+const finde = (d, quellen) => (d.zaehler ? ausZaehler(d, quellen) : ausFortschritten(d, quellen));
+
+// Was noch niemand hat. Ausgeblendete zählen hier mit, sonst stünde Geschafftes als offen da.
+export function baueOffen({ fortschritte, sicherungen = [], statistiken = new Map(), start, jetzt }) {
+  const quellen = { fortschritte, sicherungen, statistiken, start, jetzt, sichtbar: () => true };
+  return ZUERST.filter((d) => !finde(d, quellen)).map((d) => d.offen);
+}
+
 export function baueZuerst({ fortschritte, sicherungen = [], statistiken = new Map(), start, jetzt, sichtbar }) {
   const quellen = { fortschritte, sicherungen, statistiken, start, jetzt, sichtbar };
   return ZUERST.flatMap((d) => {
-    const fund = d.zaehler ? ausZaehler(d, quellen) : ausFortschritten(d, quellen);
+    const fund = finde(d, quellen);
     if (!fund) return [];
     const mehrere = fund.uuids.length > 1 ? 2 : 1;
     return [{ id: d.id, satz: d.satz.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (...m) => m[mehrere]), ...fund }];

@@ -9,7 +9,7 @@ import { ereignisseAusRoh, werteAus, erzeugeHilfe } from './auswertung.mjs';
 import { berlinDatum, addiereTage, isoBerlin } from './zeit.mjs';
 import { normUuid } from './sichtbarkeit.mjs';
 import { leseFortschritte, leseFortschrittDateien, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
-import { baueZuerst } from './zuerst.mjs';
+import { baueZuerst, baueOffen } from './zuerst.mjs';
 import { leseLive, mitLive } from './livewerte.mjs';
 import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, schnappschussTage, seasonSignatur, summiereStatistiken } from './seasons.mjs';
 
@@ -67,16 +67,17 @@ export class Instanz {
   zuerst(jetzt) {
     const start = this.eroeffnung();
     if (start === null) return null;
+    const grundlage = {
+      fortschritte: leseFortschrittDateien(this.welt),
+      sicherungen: this.sicherungen(),
+      statistiken: leseStatistiken(this.welt),
+      start,
+      jetzt,
+    };
     return {
       seit: isoBerlin(start),
-      eintraege: baueZuerst({
-        fortschritte: leseFortschrittDateien(this.welt),
-        sicherungen: this.sicherungen(),
-        statistiken: leseStatistiken(this.welt),
-        start,
-        jetzt,
-        sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
-      }),
+      eintraege: baueZuerst({ ...grundlage, sichtbar: (u) => this.sichtbarkeit.istSichtbar(u) }),
+      offen: baueOffen(grundlage),
     };
   }
 

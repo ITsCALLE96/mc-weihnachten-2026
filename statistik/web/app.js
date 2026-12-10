@@ -353,8 +353,19 @@ function ansichtMomente() {
   const seit = liste.length ? new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' }).format(new Date(daten.zuerst.seit)) : '';
   main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
     <h1 class="titel">Große Momente auf dem Server</h1>
-    <p class="lead">${liste.length ? `Was hier seit der Eröffnung am ${esc(seit)} zum ersten Mal passiert ist. Zum Nachlesen, Schwelgen und Auslachen.` : 'Noch ist nichts passiert, das man seinen Enkeln erzählen müsste.'}</p>
-    ${liste.length ? momenteListe(liste) : ''}</div></section>`;
+    <p class="lead">${liste.length ? `Was hier seit der Eröffnung am ${esc(seit)} zum ersten Mal passiert ist. Zum Nachlesen und Schwelgen.` : 'Noch ist nichts passiert, das man seinen Enkeln erzählen müsste.'}</p>
+    ${liste.length ? momenteListe(liste) : ''}</div></section>
+    ${nochOffen()}`;
+}
+
+// klein am Ende, ohne Namen und ohne Druck
+function nochOffen() {
+  const offen = daten.zuerst?.offen ?? [];
+  if (!offen.length) return '';
+  return `<section class="band band-tiefer"><div class="band-innen noch-offen">
+    <h2>Was noch keiner geschafft hat</h2>
+    <p>Läuft ja nicht weg.</p>
+    <ul>${offen.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div></section>`;
 }
 
 // ---------- Ehrungen ----------

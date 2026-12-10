@@ -297,6 +297,10 @@ p { margin: 0; }
 .momente img { width: 40px; height: 40px; image-rendering: pixelated; }
 .momente p { align-self: center; font-size: 1.0625rem; line-height: 1.45; overflow-wrap: anywhere; }
 .momente a { font-weight: 700; }
+.noch-offen h2 { font-family: var(--pixel); font-size: 1rem; text-transform: uppercase; }
+.noch-offen p { color: var(--schnee-gedimmt); margin-top: 4px; }
+.noch-offen ul { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; max-width: 820px; }
+.noch-offen li { border: 2px dashed var(--nacht-linie); padding: 6px 12px; font-size: 0.875rem; color: var(--schnee-gedimmt); }
 
 /* Ausreißer-Abzeichen an einer Liste */
 .liste-abzeichen { margin-top: 12px; padding: 10px 12px 12px; background: var(--gold); color: var(--tinte); border: 3px solid var(--tinte); box-shadow: var(--kante-klein); font-weight: 600; font-size: 0.9375rem; line-height: 1.4; }

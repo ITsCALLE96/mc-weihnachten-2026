@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { baueZuerst, ZUERST } from './zuerst.mjs';
+import { baueZuerst, baueOffen, ZUERST } from './zuerst.mjs';
 import { Instanz } from './quellen.mjs';
 import { Sichtbarkeit } from './sichtbarkeit.mjs';
 import { schreibeTar } from './seasons.mjs';
@@ -24,7 +24,6 @@ test('Auswahl: 10 bis 20 Momente, jeder als Satz über die Person; ohne Funde bl
   assert.ok(ZUERST.length >= 10 && ZUERST.length <= 20, `${ZUERST.length}`);
   assert.equal(new Set(ZUERST.map((d) => d.id)).size, ZUERST.length);
   for (const d of ZUERST) assert.ok(d.satz.startsWith('{wer} '), d.id);
-  // Offenes steht nirgends: kein Wettrennen
   assert.deepEqual(baue([]), []);
 });
 
@@ -75,6 +74,16 @@ test('in derselben Sekunde geschafft: alle stehen drin', () => {
   const zeit = '2026-12-03 15:49:38 +0100';
   const l = baue([[B, erledigt('adventure/hero_of_the_village', zeit)], [A, erledigt('adventure/hero_of_the_village', zeit)]]);
   assert.deepEqual(finde(l, 'held').uuids, [A, B]);
+});
+
+test('Noch keiner geschafft: nur was wirklich niemand hat, auch kein Ausgeblendeter', () => {
+  const offen = (fortschritte, rest = {}) => baueOffen({ fortschritte: new Map(fortschritte), start: START, jetzt: JETZT, ...rest });
+  assert.deepEqual(offen([]), ZUERST.map((d) => d.offen));
+  assert.ok(ZUERST.every((d) => d.offen));
+  // A ist ausgeblendet: der Wither ist trotzdem geschafft und darf nicht als offen dastehen
+  const l = offen([[A, mob('wither', '2026-12-05 20:00:00 +0100')]], { sichtbar: () => false });
+  assert.equal(l.length, ZUERST.length - 1);
+  assert.ok(!l.includes(ZUERST.find((d) => d.id === 'wither').offen));
 });
 
 // Warden: kein Fortschritt, nur Zähler. Die Nacht-Sicherung (03:50) grenzt den Tag ein.
@@ -136,6 +145,7 @@ test('Daten: „zuerst“ ab der Eröffnung aus der Chronik, mit Fortschritten u
   const d = await aufbau().daten();
   assert.equal(d.zuerst.seit, '2026-11-29T17:29:30+01:00');
   assert.deepEqual(finde(d.zuerst.eintraege, 'wither').uuids, [A]);
+  assert.equal(d.zuerst.offen.length, ZUERST.length - 2);
   const w = finde(d.zuerst.eintraege, 'warden');
   assert.deepEqual([w.uuids, w.von, w.bis], [[B], '2026-12-07', '2026-12-08']);
 });

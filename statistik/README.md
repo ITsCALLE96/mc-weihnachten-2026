@@ -77,7 +77,7 @@ Get-Content -Raw statistik/betrieb/einrichten.sh | ssh root@192.168.178.200 "ssh
 
 Eigene Seite `#/momente` und die vier letzten auf der Startseite: eine erzählende Chronik, was seit der Eröffnung zum ersten Mal passiert ist (Wither besiegt, Netheritrüstung usw.). Auswahl und Sätze: `lib/zuerst.mjs`.
 
-- **Entscheidung Pascal 10.12.:** keine Rangliste, keine Zählung je Spieler, nichts Offenes („noch zu haben“), damit kein Wettrennen entsteht. Neues erscheint ohne Verzögerung.
+- **Entscheidung Pascal 10.12.:** keine Rangliste, keine Zählung je Spieler, damit kein Wettrennen entsteht. Neues erscheint ohne Verzögerung. Offenes nur klein am Ende („Was noch keiner geschafft hat“), ohne Druck und ohne abwertende Sprüche.
 - Rückwirkend und sekundengenau aus den Zeitstempeln der Fortschrittsdateien; bei Mobs zählt das einzelne Kriterium von „Monster gejagt“. Die Eröffnung kommt aus `chronik.json`; fehlt sie, bleibt die Seite leer.
 - Der Warden hat keinen Fortschritt: nur tagesgenau aus den Nacht-Sicherungen. Andere reine Zähler haben kein Datum und gehören nicht in die Liste.
 - Ausgeblendete fehlen wie überall, der nächste Sichtbare rückt nach.
