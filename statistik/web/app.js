@@ -1,9 +1,10 @@
 // Statistikseite – eine Seite, Ansichten per Hash (dahinter ?sort=…&r=auf|ab&q=…&kat=…&sp=… für Sortierung und Filter):
-// #/, #/ehrungen, #/listen[/<titel-id>], #/listen/wert/<schluessel>, #/spieler, #/spieler/<name>[/vs/<name>], #/tagebuch[/<datum>]
+// #/, #/zuerst, #/ehrungen, #/listen[/<titel-id>], #/listen/wert/<schluessel>, #/spieler, #/spieler/<name>[/vs/<name>], #/tagebuch[/<datum>]
 // Daten: GET /api/daten (Vertrag: ../DATENFORMAT.md), jede Minute neu geladen. GET /api/ich gibt es nur hinter der Anmeldung.
 
 import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } from './sortieren.js';
 import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
+import { wannText, neueste } from './zuerst.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -241,6 +242,7 @@ function ansichtUebersicht() {
         <div class="listen">${gruppe('haupt').map((l) => bestenliste(l, 5)).join('')}</div>
       </div>
     </section>
+    ${zuerstAnriss()}
 
     ${zusammen.length ? `
     <section class="band band-tiefer">
@@ -324,6 +326,54 @@ function bestenliste(liste, anzahl) {
   }).join('');
   const marke = abzeichenZeile(liste);
   return `<article class="liste f-${farbe}"><h3><a href="#/listen/${liste.id}">${esc(liste.titel)}</a></h3><p class="unter">${esc(liste.unter)}</p><ol>${zeilen}</ol>${marke}${liste.spruch ? `<p class="spruch">${esc(liste.spruch)}</p>` : ''}</article>`;
+}
+
+// ---------- Wer war zuerst? ----------
+
+function zuerstKarte(e, i) {
+  const wer = e.uuids.map(spielerVon).filter(Boolean);
+  if (!wer.length) {
+    return `<li class="offen"><div class="wer"><span class="leer" aria-hidden="true">?</span>
+      <span><small>${esc(e.titel)}</small><b>Noch zu haben</b></span></div><p>${esc(e.text)}</p></li>`;
+  }
+  // bei Gleichstand steht der Titel nur über dem ersten Namen
+  const zeilen = wer.map((sp, n) => `<a class="wer" href="${profilLink(sp.name)}">${kopf(sp.uuid, 56)}
+    <span>${n ? '' : `<small>${esc(e.titel)}</small>`}<b>${esc(sp.name)}</b></span></a>`).join('');
+  return `<li class="f-${farbeNr(i)}">${zeilen}<p>${esc(e.text)}</p><p class="wann">${wer.length > 1 ? 'Gleichzeitig, ' : ''}${esc(wannText(e))}</p></li>`;
+}
+
+const zuerstKarten = (liste) => `<ul class="urkunden zuerst">${liste.map(zuerstKarte).join('')}</ul>`;
+
+// Startseite: die vier zuletzt vergebenen
+function zuerstAnriss() {
+  const liste = daten.zuerst?.eintraege ?? [];
+  const vergeben = neueste(liste, 4);
+  if (!vergeben.length) return '';
+  const offen = liste.filter((e) => !e.uuids.length).length;
+  return `<section class="band band-tiefer"><div class="band-innen">
+    <div class="titel-zeile"><h2 class="titel">Wer war zuerst?</h2><p><a href="#/zuerst">Alle ${liste.length} ansehen</a>${offen ? ` · ${offen} noch zu haben` : ''}</p></div>
+    ${zuerstKarten(vergeben)}</div></section>`;
+}
+
+const ZUERST_GRUPPEN = [
+  ['kampf', 'Bosse und Monster', 'Wer zuerst zugehauen hat.'],
+  ['weg', 'Meilensteine', 'Wer schneller war als alle anderen.'],
+];
+
+function ansichtZuerst() {
+  const z = daten.zuerst;
+  if (!z) {
+    main.innerHTML = '<section class="band band-dunkel"><div class="band-innen"><h1 class="titel">Wer war zuerst?</h1><p class="lead">Noch war niemand irgendwo zuerst.</p></div></section>';
+    return;
+  }
+  const seit = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long' }).format(new Date(z.seit));
+  main.innerHTML = `<section class="band band-dunkel"><div class="band-innen">
+      <h1 class="titel">Wer war zuerst?</h1>
+      <p class="lead">Es zählt nur das erste Mal seit der Eröffnung am ${esc(seit)}. Wer Zweiter war, interessiert hier wirklich niemanden.</p>
+    </div></section>
+    ${ZUERST_GRUPPEN.map(([id, titel, unter], i) => `<section class="band ${i % 2 ? 'band-dunkel' : 'band-tiefer'}"><div class="band-innen">
+      <div class="titel-zeile"><h2 class="titel">${titel}</h2><p>${unter}</p></div>
+      ${zuerstKarten(z.eintraege.filter((e) => e.gruppe === id))}</div></section>`).join('')}`;
 }
 
 // ---------- Ehrungen ----------
@@ -952,6 +1002,7 @@ function zeichne({ fokus = false } = {}) {
   setzeTitel('');
   if (bereich === 'spieler' && a) { markiereNavi('spieler'); ansichtProfil(a, b === 'vs' ? c : undefined); }
   else if (bereich === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
+  else if (bereich === 'zuerst') { markiereNavi('zuerst'); setzeTitel('Wer war zuerst?'); ansichtZuerst(); }
   else if (bereich === 'ehrungen') { markiereNavi('ehrungen'); setzeTitel('Ehrungen'); ansichtEhrungen(); }
   else if (bereich === 'listen') {
     markiereNavi('listen'); setzeTitel('Alle Listen');

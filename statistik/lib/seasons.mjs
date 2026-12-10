@@ -83,6 +83,15 @@ export function schreibeTar(eintraege) {
 // Spenden nur, wenn der Schnappschuss <datum>/mission-stand.yml enthält
 const schnappschuesse = (ordner) => (existsSync(ordner) ? readdirSync(ordner).filter((f) => /^\d{4}-\d{2}-\d{2}\.tar\.gz$/.test(f)).sort() : []);
 
+// Tage mit Schnappschuss, aufsteigend, je mit Signatur der Datei (zum Merken)
+export function schnappschussTage(seasonOrdner) {
+  const ordner = join(seasonOrdner, 'schnappschuesse');
+  return schnappschuesse(ordner).map((f) => {
+    const s = statSync(join(ordner, f));
+    return { datum: f.slice(0, 10), sig: `${s.size}:${s.mtimeMs}` };
+  });
+}
+
 export function letzterSchnappschuss(seasonOrdner) {
   const datei = schnappschuesse(join(seasonOrdner, 'schnappschuesse')).at(-1);
   return datei ? leseSchnappschuss(seasonOrdner, datei) : null;

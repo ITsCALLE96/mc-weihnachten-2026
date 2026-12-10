@@ -19,12 +19,17 @@ export function zaehleFortschritte(json) {
 
 // Advancement-Ordner: players/advancements (ab 26.x) oder advancements (älter)
 export function leseFortschritte(welt) {
+  return new Map([...leseFortschrittDateien(welt)].map(([u, json]) => [u, zaehleFortschritte(json)]));
+}
+
+// uuid → Inhalt der Fortschrittsdatei
+export function leseFortschrittDateien(welt) {
   const karte = new Map();
   for (const ordner of ['players/advancements', 'advancements'].map((p) => join(welt, p)).filter((p) => existsSync(p))) {
     for (const f of readdirSync(ordner)) {
       const uuid = f.endsWith('.json') ? normUuid(f.slice(0, -5)) : null;
       if (!uuid) continue;
-      try { karte.set(uuid, zaehleFortschritte(JSON.parse(readFileSync(join(ordner, f), 'utf8')))); } catch { /* kaputte Datei */ }
+      try { karte.set(uuid, JSON.parse(readFileSync(join(ordner, f), 'utf8'))); } catch { /* kaputte Datei */ }
     }
   }
   return karte;

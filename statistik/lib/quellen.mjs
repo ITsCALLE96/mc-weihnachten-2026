@@ -6,11 +6,12 @@ import { parseLog, logDatumAusDateiname } from './log.mjs';
 import { erzeugeUebersetzer } from './uebersetzung.mjs';
 import { leseStatistiken, leseUsercache, weltOrdner, statistikSignatur } from './spieler.mjs';
 import { ereignisseAusRoh, werteAus, erzeugeHilfe } from './auswertung.mjs';
-import { berlinDatum, addiereTage } from './zeit.mjs';
+import { berlinDatum, addiereTage, isoBerlin } from './zeit.mjs';
 import { normUuid } from './sichtbarkeit.mjs';
-import { leseFortschritte, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
+import { leseFortschritte, leseFortschrittDateien, leseSpenden, ergaenzeWerte } from './zusatz.mjs';
+import { baueZuerst } from './zuerst.mjs';
 import { leseLive, mitLive } from './livewerte.mjs';
-import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, seasonSignatur, summiereStatistiken } from './seasons.mjs';
+import { aktuelleSeason, seasonsImArchiv, seasonName, letzterSchnappschuss, schnappschussBis, schnappschussTage, seasonSignatur, summiereStatistiken } from './seasons.mjs';
 
 const SECHS_STUNDEN = 6 * 3600 * 1000;
 
@@ -32,7 +33,51 @@ export class Instanz {
     this.hilfe = erzeugeHilfe(sprache);
     this.welt = weltOrdner(instanz);
     this.gzCache = new Map();
+    this.sicherungCache = new Map();
     this.cache = new Map();
+  }
+
+  // Zeitpunkt der Eröffnung aus der Event-Chronik (chronik.mjs), null = unbekannt
+  eroeffnung() {
+    if (!this.archiv) return null;
+    try {
+      const { eintraege } = JSON.parse(readFileSync(join(this.archiv, this.season(), 'chronik.json'), 'utf8'));
+      const zeit = Date.parse(eintraege.find((e) => e.schluessel === 'phase:start')?.zeit);
+      return Number.isFinite(zeit) ? zeit : null;
+    } catch { return null; }
+  }
+
+  // Statistiken aller Nacht-Sicherungen der laufenden Season, jede Datei nur einmal gelesen
+  sicherungen() {
+    const ordner = join(this.archiv, this.season());
+    return schnappschussTage(ordner).map(({ datum, sig }) => {
+      const k = `${ordner}|${datum}`;
+      let e = this.sicherungCache.get(k);
+      if (!e || e.sig !== sig) {
+        let statistiken = new Map();
+        try { statistiken = schnappschussBis(ordner, datum).statistiken; } catch { /* kaputter Schnappschuss */ }
+        e = { sig, wert: { datum, statistiken } };
+        this.sicherungCache.set(k, e);
+      }
+      return e.wert;
+    });
+  }
+
+  // „Wer war zuerst?“ der laufenden Season; ohne bekannte Eröffnung null (sonst zählten Aufbau-Tests)
+  zuerst(jetzt) {
+    const start = this.eroeffnung();
+    if (start === null) return null;
+    return {
+      seit: isoBerlin(start),
+      eintraege: baueZuerst({
+        fortschritte: leseFortschrittDateien(this.welt),
+        sicherungen: this.sicherungen(),
+        statistiken: leseStatistiken(this.welt),
+        start,
+        jetzt,
+        sichtbar: (u) => this.sichtbarkeit.istSichtbar(u),
+      }),
+    };
   }
 
   season() {
@@ -187,6 +232,7 @@ export class Instanz {
       laeuft,
       vorher: ansicht === 'season' ? this.vorWoche(jetzt) : null,
     });
+    wert.zuerst = this.zuerst(jetzt);
     this.cache.set(ansicht, { zeit: jetzt0, wert });
     return wert;
   }
