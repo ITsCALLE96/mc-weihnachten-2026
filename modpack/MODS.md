@@ -45,7 +45,7 @@ Geprüft auf weitere Inhalte, die erst ein eingebautes Pack oder eine Option bra
 
 **Raus (24.10., Absturz mit FancyMenu):** Remove Reloading Screen
 
-**Raus (26.10., Pascal):** Litematica – ganz aus dem Pack, auf dem Server nicht erlaubt (Gruppenabstimmung damit erledigt)
+**Raus (26.10., Pascal):** Litematica – ganz aus dem Pack. **Seit 10.12. auf dem Server erlaubt** (Verbot gestrichen, war nie kommuniziert; jeder darf es selbst installieren)
 
 **Raus (Pascal, 24.10.):** MiniHUD – sieht nicht gut aus und doppelt sich mit Xaero's Minimap und BetterF3; Pickup Notifications – braucht die Mod auf dem Server
 
@@ -152,7 +152,7 @@ Die Spalte „v1“ in den Tabellen zeigt den alten Stand `modpack-v1`.
 
 | Mod | Wofür | Stufe | v1 | Anmerkung |
 |---|---|---|---|---|
-| [Litematica](https://modrinth.com/mod/litematica) | Baupläne als Geisterbild in die Welt legen | ❌ | | **raus aus dem Pack (Pascal, 26.10.)**, auf dem Server nicht erlaubt. Ohne „Printer“ kein Vorteil; für Bauprojekte und im Einzelspieler sehr hilfreich (auf CraftAttack verboten) |
+| [Litematica](https://modrinth.com/mod/litematica) | Baupläne als Geisterbild in die Welt legen | ❌ | | **raus aus dem Pack (Pascal, 26.10.)**, seit 10.12. auf dem Server erlaubt (selbst installieren). Ohne „Printer“ kein Vorteil; für Bauprojekte und im Einzelspieler sehr hilfreich (auf CraftAttack verboten) |
 | [Flashback](https://modrinth.com/mod/flashback) | Spiel aufnehmen und als Kamerafahrt abspielen | ⚪ | | schön für einen Weihnachts-Rückblick |
 | [Freecam](https://modrinth.com/mod/freecam) | Kamera vom Körper lösen | 🟢 | | **erlaubt und in v2 (Pascal, 23.10.)**; Vorteil: Blick in fremde Basen und Höhlen – alle bekommen ihn gleich. Vom Server nicht einschränkbar (anders als Xaero); fair hält es Papers Anti-Xray: verdeckte Erze schickt der Server gar nicht erst |
 | [Axiom](https://modrinth.com/mod/axiom) | Welt-Editor | ➖ | | braucht Server-Plugin und Creative, nicht für Survival |
@@ -267,7 +267,8 @@ Nicht einzeln aufgeführt: Inhalts- und Weltgenerierungs-Mods (Create, Cobblemon
 
 ## Server-Regeln, die daraus folgen
 
-- **Nicht erlaubt:** Litematica (seit 26.10. nicht mehr im Pack), Röntgen-/X-Ray-Packs, Minimap-Entity-Radar und Minimap-Höhlenansicht außerhalb des Nethers (technisch gesperrt)
+- **Erlaubt, aber nicht im Pack:** Litematica (Verbot am 10.12. gestrichen)
+- **Nicht erlaubt:** Röntgen-/X-Ray-Packs, Minimap-Entity-Radar und Minimap-Höhlenansicht außerhalb des Nethers (technisch gesperrt)
 - **Erlaubt:** Minimap-Höhlenansicht im Nether (seit 23.10.); Block-Marker – kein X-Ray, verdeckte Blöcke bleiben unsichtbar
 - **Erlaubt, obwohl ein Vorteil:** Fullbright (Gamma Utils) und Freecam – bewusst freigegeben und im Pack, damit alle die gleiche Möglichkeit haben
 - **Server-Absicherung:** Xaero's Minimap und World Map ohne Entity-Radar und ohne Höhlenansicht außer im Nether (Plugin „Fair Play for Xaero's Maps“); Papers Anti-Xray (`engine-mode: 2`) versteckt Erze, die man nicht direkt sieht, und nimmt Freecam und Fullbright damit den Erz-Vorteil
