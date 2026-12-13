@@ -6,6 +6,7 @@ import { liesHash, baueHash, sortiere, naechste, passtName, vergleichswert } fro
 import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
 import { wannText, satzHtml } from './zuerst.js';
 import { zeigeVerlauf } from './verlauf-ansicht.js';
+import { seiteHtml as bauwerkeHtml } from './bauwerke.js';
 import { teamFarbe, mitgliedText } from './teams.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
@@ -1074,6 +1075,19 @@ async function ansichtAdmin() {
   window.scrollTo(0, oben);
 }
 
+// ---------- Bauwerke ----------
+
+async function ansichtBauwerke(art) {
+  let stand;
+  try {
+    const antwort = await fetch('/api/bauwerke', { cache: 'no-store' });
+    if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+    stand = await antwort.json();
+  } catch { stand = { bauwerke: [], karte: false }; }
+  if (!location.hash.startsWith('#/bauwerke')) return; // inzwischen weitergeklickt
+  main.innerHTML = bauwerkeHtml(stand, art === 'farm' || art === 'gebaeude' ? art : 'alle');
+}
+
 // ---------- Ablauf ----------
 
 function zeichne({ fokus = false } = {}) {
@@ -1087,6 +1101,7 @@ function zeichne({ fokus = false } = {}) {
   if (bereich === 'spieler' && a) { markiereNavi('spieler'); ansichtProfil(a, b === 'vs' ? c : undefined); }
   else if (bereich === 'spieler') { markiereNavi('spieler'); setzeTitel('Spieler'); ansichtSpieler(); }
   else if (bereich === 'teams' && daten.teams) { markiereNavi('teams'); setzeTitel('Teams'); ansichtTeams(); }
+  else if (bereich === 'bauwerke') { markiereNavi('bauwerke'); setzeTitel('Bauwerke'); ansichtBauwerke(a); }
   else if (bereich === 'momente') { markiereNavi('momente'); setzeTitel('Große Momente'); ansichtMomente(); }
   else if (bereich === 'ehrungen') { markiereNavi('ehrungen'); setzeTitel('Ehrungen'); ansichtEhrungen(); }
   else if (bereich === 'listen') {

@@ -622,3 +622,19 @@ th.zahl { text-align: right; }
 .ds-klein { margin-top: 34px; font-size: .85rem; }
 .ds-zurueck { font-family: var(--pixel); font-size: .875rem; text-transform: uppercase; }
 
+
+/* Bauwerke */
+.bauwerk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
+.bauwerk-chips .chip { padding: 8px 14px; border: 2px solid var(--nacht-linie); color: var(--schnee); text-decoration: none; }
+.bauwerk-chips .chip.an { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
+.bauwerke { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); align-items: start; }
+.bauwerk { background: var(--schnee); color: var(--tinte); padding: 18px; box-shadow: var(--kante); overflow-wrap: anywhere; min-width: 0; }
+.bauwerk h3 { font-family: var(--pixel); }
+.bauwerk-typ { color: var(--tinte-weich); margin-bottom: 10px; }
+.bauwerk img { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+.bauwerk p, .bauwerk dd { white-space: pre-line; }
+.bauwerk dt { margin-top: 10px; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; color: var(--tinte-weich); }
+.bauwerk dd { margin: 0; }
+.bauwerk-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+.bauwerk a { color: var(--tinte); }
+.bauwerk a.knopf { color: var(--tinte); background: var(--gold); text-decoration: none; }

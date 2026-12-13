@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { TYPEN } from './dienst.mjs';
 import { normUuid } from './lib/sichtbarkeit.mjs';
 import { zaehle, raeume, bericht } from './lib/besuche.mjs';
+import { bauwerkeQuelle, marker, KARTEN } from './lib/bauwerke.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const API = 'https://discord.com/api';
@@ -31,6 +32,9 @@ const KOPFZEILEN = {
   'X-Robots-Tag': 'noindex, nofollow',
   'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
 };
+
+// Die Kartenansicht (BlueMap) braucht Worker und Blob-Bilder; alles bleibt auf dieser Seite
+const CSP_KARTE = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'";
 
 const gleich = (a, b) => {
   const h = (x) => createHash('sha256').update(String(x)).digest();
@@ -69,6 +73,11 @@ export async function starteZugang(opt) {
   for (const [name, wert, min] of [['clientId', opt.clientId, 1], ['clientSecret', opt.clientSecret, 1], ['sitzungsSchluessel', opt.sitzungsSchluessel, 32], ['uploadSchluessel', opt.uploadSchluessel, 16]]) {
     if (!wert || String(wert).length < min) throw new Error(`${name} fehlt oder ist zu kurz`);
   }
+
+  // Farmen und Gebäude vom Bot; Karte = fertige BlueMap-Dateien in diesem Ordner (fehlt er, gibt es keine Karte)
+  const bauwerke = opt.bauwerke ?? bauwerkeQuelle({ url: opt.bauwerkeUrl, schluessel: opt.bauwerkeSchluessel });
+  const karte = opt.karte ? resolve(opt.karte) : null;
+  const mitKarte = () => karte !== null && existsSync(join(karte, 'index.html'));
 
   let paket = null;
   if (existsSync(opt.paketDatei)) {
@@ -161,6 +170,24 @@ export async function starteZugang(opt) {
     } catch { klartext(res, 404, 'Nicht gefunden'); }
   }
 
+  // BlueMap: die Marker kommen frisch von uns, alles andere sind Dateien (Kacheln liegen oft nur gepackt vor)
+  async function karteAnfrage(pfad, res) {
+    let rel;
+    try { rel = decodeURIComponent(pfad.slice('/karte'.length)); } catch { return klartext(res, 404, 'Nicht gefunden'); }
+    const kopf = { 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': CSP_KARTE };
+    const m = /^\/maps\/(\w+)\/live\/markers\.json$/.exec(rel);
+    if (m && Object.hasOwn(KARTEN, m[1])) return antworte(res, 200, 'application/json; charset=utf-8', JSON.stringify(marker(await bauwerke.alle(), m[1])), kopf);
+    const ziel = resolve(karte, `.${rel === '/' ? '/index.html' : rel}`);
+    if (rel.includes('\0') || !ziel.startsWith(karte + sep)) return klartext(res, 404, 'Nicht gefunden');
+    const typ = TYPEN[extname(ziel).toLowerCase()] ?? 'application/octet-stream';
+    for (const [pfad2, extra] of [[ziel, {}], [`${ziel}.gz`, { 'Content-Encoding': 'gzip' }]]) {
+      try { return antworte(res, 200, typ, await readFile(pfad2), { ...kopf, ...extra }); } catch { /* nächster Versuch */ }
+    }
+    // fehlende Kacheln sind normal (unerkundet)
+    if (rel.includes('/tiles/')) { res.writeHead(204, KOPFZEILEN); return res.end(); }
+    return klartext(res, 404, 'Nicht gefunden');
+  }
+
   async function zurueck(req, res, url) {
     const state = url.searchParams.get('state');
     const code = url.searchParams.get('code');
@@ -226,6 +253,14 @@ export async function starteZugang(opt) {
       raeume(besuche, jetzt(), n);
       return json(res, bericht(besuche, jetzt(), n));
     }
+    if (pfad === '/api/bauwerke') return json(res, { bauwerke: await bauwerke.alle(), karte: mitKarte() });
+    const b = /^\/api\/bauwerke\/bild\/(\d{1,18})$/.exec(pfad);
+    if (b) {
+      const bild = await bauwerke.bild(Number(b[1]));
+      return bild ? antworte(res, 200, bild.typ, bild.inhalt, { 'Cache-Control': 'private, max-age=86400' }) : klartext(res, 404, 'Nicht gefunden');
+    }
+    if (mitKarte() && pfad === '/karte') { res.writeHead(303, { ...KOPFZEILEN, Location: '/karte/' }); return res.end(); }
+    if (mitKarte() && pfad.startsWith('/karte/')) return karteAnfrage(pfad, res);
     const k = /^\/api\/kopf\/([0-9a-fA-F-]{32,36})\.png$/.exec(pfad);
     if (k) {
       const b64 = paket.koepfe[normUuid(k[1])];
@@ -307,6 +342,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     adminUuid: env.ADMIN_UUID || undefined,
     verlaufOeffentlich: env.VERLAUF_OEFFENTLICH === '1',
     teamsOeffentlich: env.TEAMS_OEFFENTLICH === '1',
+    bauwerkeUrl: env.BAUWERKE_URL || undefined,
+    bauwerkeSchluessel: env.BAUWERKE_URL ? geheim('bauwerke-schluessel') : undefined,
+    karte: env.KARTE ?? join(daten, 'karte'),
   });
   console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
 }

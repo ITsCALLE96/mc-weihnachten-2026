@@ -17,7 +17,15 @@ const DISCORD_ID = '111111111111111111';
 const whitelist = join(ordner, 'discord.json');
 writeFileSync(whitelist, JSON.stringify({ eintraege: [{ discord: DISCORD_ID, uuid: ich.uuid }] }));
 
+// ausgedachte Bauwerke anstelle des Community-Bots
+const beispiel = (id, art, extra) => ({ id, art, x: 120 * id, y: 64, z: -300, dimension: 'oberwelt', nutzung: 'frei', rate: null, anleitung: null, herkunft: 'selbst', quelle: null, bilder: [], discord: 'https://discord.com/channels/1/2', ...extra });
+const BAUWERKE = [
+  beispiel(1, 'farm', { name: 'Eisen bis zum Abwinken', typ: 'Eisenfarm', rate: 'ca. 300 Eisen/h', anleitung: 'Am AFK-Platz stehen bleiben, Kisten unten leeren.', beschreibung: 'Drei Dorfbewohner, ein Zombie, keine Gewerkschaft.', herkunft: 'nachgebaut', quelle: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', erbauer: ['Lebkuchenlars', 'Unbekannt'] }),
+  beispiel(2, 'gebaeude', { name: 'Turm mit zu viel Dach', typ: 'Haus', beschreibung: 'Unten klein, oben Ambitionen.', nutzung: 'privat', erbauer: ['Lebkuchenlars'] }),
+];
+const bauwerke = { alle: async () => BAUWERKE, bild: async () => null };
 const z = await starteZugang({
+  bauwerke,
   basisUrl: 'http://localhost:8092', clientId: 'vorschau', clientSecret: 'vorschau', sitzungsSchluessel: 'v'.repeat(32),
   uploadSchluessel: 'vorschau-schluessel', paketDatei: join(ordner, 'paket.json'), zusatzDatei: join(ordner, 'zusatz.json'), port: 0, uploadPort: 0, adminUuid: ich.uuid,
   discord: async (url) => Response.json(url.endsWith('/users/@me') ? { id: DISCORD_ID } : { access_token: 'x' }),
