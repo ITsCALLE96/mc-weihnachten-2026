@@ -46,3 +46,9 @@ test('Quelle: höchstens ein Abruf je Minute, alter Stand bleibt bei Fehlern, nu
   assert.equal(rufe.filter((u) => u.endsWith('/bild/7')).length, 1);
   assert.deepEqual(await bauwerkeQuelle({}).alle(), []);
 });
+
+test('Wegpunkt-Zeile und Material auf der Karte', () => {
+  const html = seiteHtml({ bauwerke: [{ ...B, name: 'Eisen: satt', material: '<12 Trichter>' }], karte: false });
+  assert.ok(html.includes('xaero-waypoint:Eisen satt:E:10:64:-5:6:false:0:Internal-overworld-waypoints'));
+  assert.ok(html.includes('&lt;12 Trichter&gt;'));
+});

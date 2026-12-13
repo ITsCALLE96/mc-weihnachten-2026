@@ -6,6 +6,13 @@ export const NUTZUNG = { frei: 'Bedient euch', fragen: 'Fragt vorher', privat: '
 // Adresse in der BlueMap-Ansicht: #karte:x:y:z:abstand:drehung:neigung:kippen:ortho:modus
 export const kartenLink = (b) => `/karte/#${b.dimension}:${b.x}:${b.y}:${b.z}:150:0:0.9:0:0:perspective`;
 
+// Zeile im Freigabe-Format von Xaeros Karte (wie im Discord-Beitrag)
+const SATZ = { oberwelt: 'overworld', nether: 'the-nether', ende: 'the-end' };
+export function wegpunkt(b) {
+  const name = String(b.name ?? '').replace(/[:`]/g, ' ').split(/\s+/).filter(Boolean).join(' ').slice(0, 32) || 'Bauwerk';
+  return `xaero-waypoint:${name}:${name[0].toUpperCase()}:${Number(b.x)}:${Number(b.y)}:${Number(b.z)}:6:false:0:Internal-${SATZ[b.dimension]}-waypoints`;
+}
+
 const quelle = (url) => (/^https:\/\/www\.youtube\.com\/watch\?v=/.test(url ?? '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Video zum Nachbauen</a>` : '');
 
 export function karteHtml(b, mitKarte) {
@@ -14,7 +21,8 @@ export function karteHtml(b, mitKarte) {
   <h3>${esc(b.name)}</h3><p class="bauwerk-typ">${esc(b.typ)}${b.rate ? ` · ${esc(b.rate)}` : ''}</p>
   ${b.bilder.map((id) => `<a href="/api/bauwerke/bild/${Number(id)}" target="_blank"><img src="/api/bauwerke/bild/${Number(id)}" alt="Screenshot: ${esc(b.name)}" loading="lazy" decoding="async"></a>`).join('')}
   <p>${esc(b.beschreibung)}</p>
-  <dl>${zeile('Wo', `${Number(b.x)} ${Number(b.y)} ${Number(b.z)} · ${esc(DIMENSION[b.dimension])}`)}${zeile('Was tun?', esc(b.anleitung))}${zeile('Dürfen andere ran?', esc(NUTZUNG[b.nutzung]))}${zeile('Von', esc(b.erbauer.join(', ')))}${zeile('Herkunft', b.herkunft === 'nachgebaut' ? quelle(b.quelle) : 'Selbst gebaut')}</dl>
+  <dl>${zeile('Wo', `${Number(b.x)} ${Number(b.y)} ${Number(b.z)} · ${esc(DIMENSION[b.dimension])}`)}${zeile('Was tun?', esc(b.anleitung))}${zeile('Dürfen andere ran?', esc(NUTZUNG[b.nutzung]))}${zeile('Material', esc(b.material))}${zeile('Von', esc(b.erbauer.join(', ')))}${zeile('Herkunft', b.herkunft === 'nachgebaut' ? quelle(b.quelle) : 'Selbst gebaut')}</dl>
+  <details><summary>Wegpunkt für Xaero</summary><p>Kopieren, im Spiel in den Chat einfügen, „Add“ klicken.</p><code class="wegpunkt">${esc(wegpunkt(b))}</code></details>
   <p class="bauwerk-links">${mitKarte ? `<a class="knopf hell" href="${esc(kartenLink(b))}">Auf der Karte zeigen</a>` : ''}<a href="${esc(b.discord)}" target="_blank" rel="noopener noreferrer">Im Discord fragen</a></p>
 </li>`;
 }

@@ -638,3 +638,5 @@ th.zahl { text-align: right; }
 .bauwerk-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
 .bauwerk a { color: var(--tinte); }
 .bauwerk a.knopf { color: var(--tinte); background: var(--gold); text-decoration: none; }
+.bauwerk summary { margin-top: 10px; cursor: pointer; }
+.bauwerk .wegpunkt { display: block; padding: 8px; background: #fff; user-select: all; overflow-wrap: anywhere; }
