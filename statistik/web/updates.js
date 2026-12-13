@@ -4,7 +4,7 @@ import { esc } from './bauwerke.js';
 const datum = (d) => `${d.slice(8, 10)}.${d.slice(5, 7)}.`;
 
 export function seiteHtml(tage) {
-  const punkt = (p) => `<li><h3>${esc(p.titel)}${p.vorschau ? ' <small>Vorschau, nur für dich</small>' : ''}</h3><p>${esc(p.text)}</p></li>`;
+  const punkt = (p) => `<li><h3>${esc(p.titel)}</h3><p>${esc(p.text)}</p></li>`;
   return `<section class="band band-dunkel"><div class="band-innen">
   <h1 class="titel">Updates</h1>
   <p class="lead">Was sich geändert hat, damit keiner behaupten kann, das hätte ihm niemand gesagt.</p>

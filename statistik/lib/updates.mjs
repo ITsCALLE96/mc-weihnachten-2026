@@ -1,13 +1,12 @@
 // „Updates“: was neu auf dem Server und auf der Website ist, neueste zuerst. Texte für Mitspieler.
-// `erst: 'bauwerke'` = zurückgehalten, bis UPDATES_BAUWERKE=1 gesetzt ist (Forum für alle offen).
 export const UPDATES = [
   { datum: '2026-12-13', punkte: [
     { titel: 'XP rottet sich zusammen', text: 'Die leuchtenden Kügelchen verschmelzen jetzt viel eifriger. Nach der Farm müsst ihr nicht mehr minutenlang wie ein Staubsauger rumstehen.' },
     { titel: 'Der Drache hat trainiert', text: 'Jeder weitere Spieler im End packt ihm jetzt 200 Leben drauf statt 100. Wer ihn nochmal beschwört: Bringt Freunde mit. Oder auch nicht.' },
-    { titel: 'Bauwerke-Forum', text: 'Im Discord unter „bauwerke“ könnt ihr eure Farmen und Häuser vorzeigen: Koordinaten, Bilder, „Bedient euch“ oder „Finger weg“. Angeben ausdrücklich erlaubt.', erst: 'bauwerke' },
-    { titel: 'Raten je Item', text: 'Farmen sagen jetzt, was sie pro Stunde ausspucken, mit Item-Bildchen. „Läuft ganz gut“ zählt nicht mehr als Zahl.', erst: 'bauwerke' },
-    { titel: 'Die Weltkarte', text: 'Die erkundete Welt im Browser, mit Stecknadeln an den Bauwerken. Stand 13.12., sie wächst nicht von allein mit. Und ja: Man sieht auch eure Bruchbude.', erst: 'bauwerke' },
-    { titel: 'Wo krieg ich …?', text: 'Eisen, Essen oder XP eintippen und sehen, welche Farm am meisten rausrückt. Unter „Bauwerke“.', erst: 'bauwerke' },
+    { titel: 'Bauwerke-Forum', text: 'Im Discord unter „bauwerke“ könnt ihr eure Farmen und Häuser vorzeigen: Koordinaten, Bilder, „Bedient euch“ oder „Finger weg“. Angeben ausdrücklich erlaubt.' },
+    { titel: 'Raten je Item', text: 'Farmen sagen jetzt, was sie pro Stunde ausspucken, mit Item-Bildchen. „Läuft ganz gut“ zählt nicht mehr als Zahl.' },
+    { titel: 'Die Weltkarte', text: 'Die erkundete Welt im Browser, mit Stecknadeln an den Bauwerken. Stand 13.12., sie wächst nicht von allein mit. Und ja: Man sieht auch eure Bruchbude.' },
+    { titel: 'Wo krieg ich …?', text: 'Eisen, Essen oder XP eintippen und sehen, welche Farm am meisten rausrückt. Unter „Bauwerke“.' },
   ] },
   { datum: '2026-12-10', punkte: [
     { titel: 'Von überall nach Hause', text: '/home und /spawn gehen jetzt auch aus Nether und End. /sethome bleibt Sache der Oberwelt.' },
@@ -38,12 +37,3 @@ export const UPDATES = [
     { titel: 'Questbuch erklärt mehr', text: 'Neuer Reiter „Server-Info“ und eine Anleitung zu jedem Vanilla-Erfolg. Fürs Modpack gab es dazu ein Update.' },
   ] },
 ];
-
-// Was jemand sehen darf; die Verwaltung bekommt Zurückgehaltenes als Vorschau
-export function updatesFuer({ bauwerke, admin = false }) {
-  return UPDATES.map(({ datum, punkte }) => ({
-    datum,
-    punkte: punkte.filter((p) => !p.erst || bauwerke || admin)
-      .map(({ erst, ...p }) => (erst && !bauwerke ? { ...p, vorschau: true } : p)),
-  })).filter((t) => t.punkte.length);
-}

@@ -6,7 +6,6 @@
 #   (= MC_STATISTIK_KEY des Bots, 600). Die Kartenansicht sind die BlueMap-Dateien in /opt/mc-web/daten/karte.
 # optional VERLAUF_OEFFENTLICH=1: Verlaufs-Dashboard für alle Angemeldeten (sonst nur für ADMIN_UUID).
 # optional TEAMS_OEFFENTLICH=1: dasselbe für den Reiter „Teams“.
-# optional UPDATES_BAUWERKE=1: zeigt auf „Updates“ auch die Einträge zu Forum, Karte und Item-Raten.
 name: mc-statistik-web
 services:
   web:
