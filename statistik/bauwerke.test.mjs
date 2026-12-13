@@ -57,3 +57,8 @@ test('Rate: offen oder vom Server gemessen', () => {
   assert.match(seiteHtml({ bauwerke: [{ ...B, rate: null }], karte: false }), /Rate wird gemessen/);
   assert.match(seiteHtml({ bauwerke: [{ ...B, rate_gemessen: true }], karte: false }), /300\/h \(vom Server gemessen\)/);
 });
+
+test('jeder Marker hat eine Klassenliste, sonst zeigt die Karte ihn nicht', () => {
+  const alle = Object.values(marker([{ id: 1, art: 'farm', dimension: 'oberwelt', name: 'x', typ: 'y', x: 1, y: 2, z: 3 }], 'oberwelt')).flatMap((g) => Object.values(g.markers));
+  assert.deepEqual(alle.map((m) => m.classes), [[]]);
+});

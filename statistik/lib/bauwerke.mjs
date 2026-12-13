@@ -68,6 +68,7 @@ export function marker(liste, dimension) {
       if (b.dimension !== dimension || b.art !== art) continue;
       markers[`b${b.id}`] = {
         type: 'poi',
+        classes: [], // der Betrachter bricht ohne diese Liste beim Anlegen des Markers ab
         label: String(b.name),
         position: { x: b.x + 0.5, y: b.y + 1, z: b.z + 0.5 },
         detail: `<b>${entschaerft(b.name)}</b><br>${entschaerft(b.typ)}${b.rate ? ` · ${entschaerft(b.rate)}` : ''}<br>${entschaerft(b.x)} ${entschaerft(b.y)} ${entschaerft(b.z)}<br>${entschaerft((b.erbauer ?? []).join(', '))}`,
