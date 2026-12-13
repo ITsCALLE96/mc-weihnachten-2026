@@ -15,10 +15,16 @@ export function wegpunkt(b) {
 
 const quelle = (url) => (/^https:\/\/www\.youtube\.com\/watch\?v=/.test(url ?? '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Video zum Nachbauen</a>` : '');
 
+export function rateText(b) {
+  if (b.art !== 'farm') return '';
+  if (!b.rate) return 'Rate wird gemessen';
+  return b.rate_gemessen ? `${b.rate} (vom Server gemessen)` : b.rate;
+}
+
 export function karteHtml(b, mitKarte) {
   const zeile = (name, wert) => (wert ? `<dt>${name}</dt><dd>${wert}</dd>` : '');
   return `<li class="bauwerk" data-art="${esc(b.art)}">
-  <h3>${esc(b.name)}</h3><p class="bauwerk-typ">${esc(b.typ)}${b.rate ? ` · ${esc(b.rate)}` : ''}</p>
+  <h3>${esc(b.name)}</h3><p class="bauwerk-typ">${esc(b.typ)}${rateText(b) ? ` · ${esc(rateText(b))}` : ''}</p>
   ${b.bilder.map((id) => `<a href="/api/bauwerke/bild/${Number(id)}" target="_blank"><img src="/api/bauwerke/bild/${Number(id)}" alt="Screenshot: ${esc(b.name)}" loading="lazy" decoding="async"></a>`).join('')}
   <p>${esc(b.beschreibung)}</p>
   <dl>${zeile('Wo', `${Number(b.x)} ${Number(b.y)} ${Number(b.z)} · ${esc(DIMENSION[b.dimension])}`)}${zeile('Was tun?', esc(b.anleitung))}${zeile('Dürfen andere ran?', esc(NUTZUNG[b.nutzung]))}${zeile('Material', esc(b.material))}${zeile('Von', esc(b.erbauer.join(', ')))}${zeile('Herkunft', b.herkunft === 'nachgebaut' ? quelle(b.quelle) : 'Selbst gebaut')}</dl>

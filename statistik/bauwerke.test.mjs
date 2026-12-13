@@ -52,3 +52,8 @@ test('Wegpunkt-Zeile und Material auf der Karte', () => {
   assert.ok(html.includes('xaero-waypoint:Eisen satt:E:10:64:-5:6:false:0:Internal-overworld-waypoints'));
   assert.ok(html.includes('&lt;12 Trichter&gt;'));
 });
+
+test('Rate: offen oder vom Server gemessen', () => {
+  assert.match(seiteHtml({ bauwerke: [{ ...B, rate: null }], karte: false }), /Rate wird gemessen/);
+  assert.match(seiteHtml({ bauwerke: [{ ...B, rate_gemessen: true }], karte: false }), /300\/h \(vom Server gemessen\)/);
+});
