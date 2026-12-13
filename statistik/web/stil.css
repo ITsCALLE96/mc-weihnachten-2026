@@ -644,3 +644,9 @@ th.zahl { text-align: right; }
 .bauwerk a.knopf { color: var(--tinte); background: var(--gold); text-decoration: none; }
 .bauwerk summary { margin-top: 10px; cursor: pointer; }
 .bauwerk .wegpunkt { display: block; padding: 8px; background: #fff; user-select: all; overflow-wrap: anywhere; }
+
+.updates-tag { font-family: var(--pixel); color: var(--gold); margin: 32px 0 12px; }
+.updates { list-style: none; padding: 0 0 0 18px; margin: 0; max-width: 760px; border-left: 4px solid var(--nacht-linie); display: grid; gap: 16px; }
+.updates h3 { font-family: var(--pixel); font-size: 0.9rem; margin-bottom: 4px; }
+.updates h3 small { color: var(--redstone); }
+.updates p { line-height: 1.5; overflow-wrap: anywhere; }

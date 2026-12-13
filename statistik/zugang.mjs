@@ -16,6 +16,7 @@ import { TYPEN } from './dienst.mjs';
 import { normUuid } from './lib/sichtbarkeit.mjs';
 import { zaehle, raeume, bericht } from './lib/besuche.mjs';
 import { bauwerkeQuelle, marker, KARTEN } from './lib/bauwerke.mjs';
+import { updatesFuer } from './lib/updates.mjs';
 
 const hier = dirname(fileURLToPath(import.meta.url));
 const API = 'https://discord.com/api';
@@ -281,6 +282,7 @@ export async function starteZugang(opt) {
       raeume(besuche, jetzt(), n);
       return json(res, bericht(besuche, jetzt(), n));
     }
+    if (pfad === '/api/updates') return json(res, { updates: updatesFuer({ bauwerke: opt.updatesBauwerke, admin: istAdmin(wer) }) });
     if (pfad === '/api/bauwerke') return json(res, { bauwerke: await bauwerke.alle(), karte: mitKarte() });
     const b = /^\/api\/bauwerke\/bild\/(\d{1,18})$/.exec(pfad);
     if (b) {
@@ -369,6 +371,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     uploadHost: env.UPLOAD_HOST ?? '127.0.0.1', uploadPort: Number(env.UPLOAD_PORT ?? 8081), erlaubteIp: env.ERLAUBTE_IP || undefined,
     adminUuid: env.ADMIN_UUID || undefined,
     verlaufOeffentlich: env.VERLAUF_OEFFENTLICH === '1',
+    updatesBauwerke: env.UPDATES_BAUWERKE === '1',
     teamsOeffentlich: env.TEAMS_OEFFENTLICH === '1',
     bauwerkeUrl: env.BAUWERKE_URL || undefined,
     bauwerkeSchluessel: env.BAUWERKE_URL ? geheim('bauwerke-schluessel') : undefined,
