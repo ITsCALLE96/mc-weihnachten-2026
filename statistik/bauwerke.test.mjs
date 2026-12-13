@@ -58,6 +58,12 @@ test('Rate: offen oder vom Server gemessen', () => {
   assert.match(seiteHtml({ bauwerke: [{ ...B, rate_gemessen: true }], karte: false }), /300\/h \(vom Server gemessen\)/);
 });
 
+test('Marker-Spitze sitzt auf dem Bauwerk, in jeder Zoomstufe', () => {
+  // BlueMaps poi.svg: 50×50, Spitze bei 25/45. Ohne Anker liegt die linke obere Ecke auf dem Punkt.
+  const m = marker([B], 'oberwelt').farmen.markers.b1;
+  assert.deepEqual(m.anchor, { x: 25, y: 45 });
+});
+
 test('jeder Marker hat eine Klassenliste, sonst zeigt die Karte ihn nicht', () => {
   const alle = Object.values(marker([{ id: 1, art: 'farm', dimension: 'oberwelt', name: 'x', typ: 'y', x: 1, y: 2, z: 3 }], 'oberwelt')).flatMap((g) => Object.values(g.markers));
   assert.deepEqual(alle.map((m) => m.classes), [[]]);

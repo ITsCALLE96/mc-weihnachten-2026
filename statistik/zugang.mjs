@@ -7,7 +7,9 @@
 import http from 'node:http';
 import { createHmac, randomBytes, timingSafeEqual, createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import { extname, join, resolve, sep, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TYPEN } from './dienst.mjs';
@@ -35,6 +37,16 @@ const KOPFZEILEN = {
 
 // Die Kartenansicht (BlueMap) braucht Worker und Blob-Bilder; alles bleibt auf dieser Seite
 const CSP_KARTE = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'";
+
+const packe = promisify(gzip);
+
+// Wie lange der Browser eine Kartendatei ohne Nachfragen behält. Immer „private“: alles liegt hinter der Anmeldung.
+function kartenCache(rel) {
+  if (/^\/assets\/.+-[\w-]{8}\.\w+$/.test(rel)) return 'private, max-age=31536000, immutable'; // Name ändert sich mit dem Inhalt
+  if (rel.includes('/tiles/')) return 'private, max-age=86400'; // nach neuem Rendern höchstens einen Tag alt
+  if (rel.endsWith('/live/players.json')) return 'private, max-age=60'; // die Karte fragt sonst jede Sekunde
+  return 'private, no-cache';
+}
 
 const gleich = (a, b) => {
   const h = (x) => createHash('sha256').update(String(x)).digest();
@@ -171,20 +183,36 @@ export async function starteZugang(opt) {
   }
 
   // BlueMap: die Marker kommen frisch von uns, alles andere sind Dateien (Kacheln liegen oft nur gepackt vor)
-  async function karteAnfrage(pfad, res) {
+  const gepackt = new Map(); // Skript und Stil der Karte, einmal gepackt
+  async function karteAnfrage(req, pfad, res) {
     let rel;
     try { rel = decodeURIComponent(pfad.slice('/karte'.length)); } catch { return klartext(res, 404, 'Nicht gefunden'); }
     const kopf = { 'Cache-Control': 'private, no-cache', 'Content-Security-Policy': CSP_KARTE };
     const m = /^\/maps\/(\w+)\/live\/markers\.json$/.exec(rel);
     if (m && Object.hasOwn(KARTEN, m[1])) return antworte(res, 200, 'application/json; charset=utf-8', JSON.stringify(marker(await bauwerke.alle(), m[1])), kopf);
-    const ziel = resolve(karte, `.${rel === '/' ? '/index.html' : rel}`);
+    if (rel === '/') rel = '/index.html';
+    const ziel = resolve(karte, `.${rel}`);
     if (rel.includes('\0') || !ziel.startsWith(karte + sep)) return klartext(res, 404, 'Nicht gefunden');
     const typ = TYPEN[extname(ziel).toLowerCase()] ?? 'application/octet-stream';
-    for (const [pfad2, extra] of [[ziel, {}], [`${ziel}.gz`, { 'Content-Encoding': 'gzip' }]]) {
-      try { return antworte(res, 200, typ, await readFile(pfad2), { ...kopf, ...extra }); } catch { /* nächster Versuch */ }
+    for (const [pfad2, liegtGepackt] of [[ziel, false], [`${ziel}.gz`, true]]) {
+      try {
+        const info = await stat(pfad2);
+        if (!info.isFile()) continue;
+        const packen = !liegtGepackt && /\.(js|css|svg)$/.test(rel) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+        const etag = `"${info.size.toString(36)}-${Math.round(info.mtimeMs).toString(36)}${liegtGepackt || packen ? '-gz' : ''}"`;
+        const aus = { ...kopf, 'Cache-Control': kartenCache(rel), ETag: etag, Vary: 'Accept-Encoding' };
+        if (req.headers['if-none-match'] === etag) { res.writeHead(304, { ...KOPFZEILEN, ...aus }); return res.end(); }
+        if (liegtGepackt || packen) aus['Content-Encoding'] = 'gzip';
+        let inhalt = packen ? gepackt.get(etag) : null;
+        if (!inhalt) {
+          inhalt = await readFile(pfad2);
+          if (packen) gepackt.set(etag, inhalt = await packe(inhalt));
+        }
+        return antworte(res, 200, typ, inhalt, aus);
+      } catch { /* nächster Versuch */ }
     }
     // fehlende Kacheln sind normal (unerkundet)
-    if (rel.includes('/tiles/')) { res.writeHead(204, KOPFZEILEN); return res.end(); }
+    if (rel.includes('/tiles/')) { res.writeHead(204, { ...KOPFZEILEN, 'Cache-Control': 'private, max-age=3600' }); return res.end(); }
     return klartext(res, 404, 'Nicht gefunden');
   }
 
@@ -260,7 +288,7 @@ export async function starteZugang(opt) {
       return bild ? antworte(res, 200, bild.typ, bild.inhalt, { 'Cache-Control': 'private, max-age=86400' }) : klartext(res, 404, 'Nicht gefunden');
     }
     if (mitKarte() && pfad === '/karte') { res.writeHead(303, { ...KOPFZEILEN, Location: '/karte/' }); return res.end(); }
-    if (mitKarte() && pfad.startsWith('/karte/')) return karteAnfrage(pfad, res);
+    if (mitKarte() && pfad.startsWith('/karte/')) return karteAnfrage(req, pfad, res);
     const k = /^\/api\/kopf\/([0-9a-fA-F-]{32,36})\.png$/.exec(pfad);
     if (k) {
       const b64 = paket.koepfe[normUuid(k[1])];
