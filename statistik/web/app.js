@@ -7,6 +7,7 @@ import { ERHALTEN, erhalteneDiamanten, ergaenze } from './abgeleitet.js';
 import { wannText, satzHtml } from './zuerst.js';
 import { zeigeVerlauf } from './verlauf-ansicht.js';
 import { seiteHtml as bauwerkeHtml } from './bauwerke.js';
+import { trefferHtml } from './wo.js';
 import { teamFarbe, mitgliedText } from './teams.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
@@ -1077,6 +1078,22 @@ async function ansichtAdmin() {
 
 // ---------- Bauwerke ----------
 
+let woAnfrage = ''; // bleibt beim Wechsel zwischen den Reitern stehen
+
+function starteSuche(stand) {
+  const feld = main.querySelector('[data-wo]');
+  const zeige = () => {
+    woAnfrage = feld.value;
+    main.querySelector('[data-treffer]').innerHTML = trefferHtml(stand.bauwerke, woAnfrage, stand.karte);
+  };
+  feld.value = woAnfrage;
+  feld.addEventListener('input', zeige);
+  for (const knopf of main.querySelectorAll('[data-kategorie]')) {
+    knopf.addEventListener('click', () => { feld.value = knopf.dataset.kategorie; zeige(); });
+  }
+  zeige();
+}
+
 async function ansichtBauwerke(art) {
   let stand;
   try {
@@ -1085,7 +1102,8 @@ async function ansichtBauwerke(art) {
     stand = await antwort.json();
   } catch { stand = { bauwerke: [], karte: false }; }
   if (!location.hash.startsWith('#/bauwerke')) return; // inzwischen weitergeklickt
-  main.innerHTML = bauwerkeHtml(stand, art === 'farm' || art === 'gebaeude' ? art : 'alle');
+  main.innerHTML = bauwerkeHtml(stand, ['farm', 'gebaeude', 'wo'].includes(art) ? art : 'alle');
+  if (art === 'wo') starteSuche(stand);
 }
 
 // ---------- Ablauf ----------

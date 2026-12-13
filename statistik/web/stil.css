@@ -626,6 +626,10 @@ th.zahl { text-align: right; }
 /* Bauwerke */
 .bauwerk-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0; }
 .bauwerk-chips .chip { padding: 8px 14px; border: 2px solid var(--nacht-linie); color: var(--schnee); text-decoration: none; }
+.wo-suche { display: grid; gap: 6px; max-width: 420px; font-family: var(--pixel); font-size: 0.75rem; text-transform: uppercase; }
+.wo-suche input { padding: 10px 12px; font: 1rem var(--text); text-transform: none; color: var(--schnee); background: var(--nacht-2); border: 2px solid var(--nacht-linie); min-width: 0; }
+.wo-sorte { font-family: var(--pixel); margin: 24px 0 12px; }
+.wo-ort { color: var(--tinte-weich); }
 .bauwerk-chips .chip.an { background: var(--gold); border-color: var(--gold); color: var(--tinte); }
 .bauwerke { list-style: none; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); align-items: start; }
 .bauwerk { background: var(--schnee); color: var(--tinte); padding: 18px; box-shadow: var(--kante); overflow-wrap: anywhere; min-width: 0; }

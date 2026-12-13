@@ -21,6 +21,8 @@ writeFileSync(whitelist, JSON.stringify({ eintraege: [{ discord: DISCORD_ID, uui
 const beispiel = (id, art, extra) => ({ id, art, x: 120 * id, y: 64, z: -300, dimension: 'oberwelt', nutzung: 'frei', rate: null, anleitung: null, herkunft: 'selbst', quelle: null, bilder: [], discord: 'https://discord.com/channels/1/2', ...extra });
 const BAUWERKE = [
   beispiel(1, 'farm', { name: 'Eisen bis zum Abwinken', typ: 'Eisenfarm', rate: 'ca. 300 Eisen/h', anleitung: 'Am AFK-Platz stehen bleiben, Kisten unten leeren.', beschreibung: 'Drei Dorfbewohner, ein Zombie, keine Gewerkschaft.', herkunft: 'nachgebaut', quelle: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', erbauer: ['Lebkuchenlars', 'Unbekannt'] }),
+  beispiel(3, 'farm', { name: 'Grillstation', typ: 'Schweinefarm', anleitung: 'Hebel ziehen.', beschreibung: 'Kommt gebraten raus.', nutzung: 'fragen', erbauer: ['Unbekannt'], raten: [{ item: 'cooked_porkchop', name: 'Gebratenes Schweinefleisch', menge: 700, gemessen: true }, { item: 'xp', name: 'Erfahrung (XP)', menge: null, gemessen: false }] }),
+  beispiel(4, 'farm', { name: 'Blockwerk', typ: 'Eisenfarm', anleitung: 'Nichts.', beschreibung: 'Presst selbst.', erbauer: ['Lebkuchenlars'], raten: [{ item: 'iron_block', name: 'Eisenblock', menge: 120, gemessen: false }] }),
   beispiel(2, 'gebaeude', { name: 'Turm mit zu viel Dach', typ: 'Haus', beschreibung: 'Unten klein, oben Ambitionen.', nutzung: 'privat', erbauer: ['Lebkuchenlars'] }),
 ];
 const bauwerke = { alle: async () => BAUWERKE, bild: async () => null };

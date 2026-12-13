@@ -1,5 +1,7 @@
 // Seite „Bauwerke“: Farmen und Gebäude der Mitspieler (ohne DOM, damit testbar). Alles Eingegebene wird entschärft.
-const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
+import { sucheHtml } from './wo.js';
+
+export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[z]);
 export const DIMENSION = { oberwelt: 'Oberwelt', nether: 'Nether', ende: 'End' };
 export const NUTZUNG = { frei: 'Bedient euch', fragen: 'Fragt vorher', privat: 'Finger weg' };
 
@@ -39,7 +41,7 @@ export function seiteHtml({ bauwerke, karte }, art = 'alle') {
   return `<section class="band band-dunkel"><div class="band-innen">
   <h1 class="titel">Bauwerke</h1>
   <p class="lead">Farmen, die angeblich laufen, und Häuser, die angeblich stehen. Selber eintragen: im Discord unter „bauwerke“.</p>
-  <p class="bauwerk-chips">${chip('alle', 'Alles')}${chip('farm', 'Farmen')}${chip('gebaeude', 'Gebäude')}${karte ? '<a class="chip" href="/karte/">Zur Karte</a>' : ''}</p>
-  ${liste.length ? `<ul class="bauwerke">${liste.map((b) => karteHtml(b, karte)).join('')}</ul>` : '<p class="leer">Noch nichts da. Entweder baut keiner was, oder alle sind zu schüchtern.</p>'}
+  <p class="bauwerk-chips">${chip('alle', 'Alles')}${chip('farm', 'Farmen')}${chip('gebaeude', 'Gebäude')}${chip('wo', 'Wo krieg ich …?')}${karte ? '<a class="chip" href="/karte/">Zur Karte</a>' : ''}</p>
+  ${art === 'wo' ? sucheHtml() : liste.length ? `<ul class="bauwerke">${liste.map((b) => karteHtml(b, karte)).join('')}</ul>` : '<p class="leer">Noch nichts da. Entweder baut keiner was, oder alle sind zu schüchtern.</p>'}
   </div></section>`;
 }
