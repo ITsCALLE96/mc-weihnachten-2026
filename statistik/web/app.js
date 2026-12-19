@@ -10,6 +10,7 @@ import { seiteHtml as bauwerkeHtml } from './bauwerke.js';
 import { trefferHtml } from './wo.js';
 import { seiteHtml as updatesHtml } from './updates.js';
 import { teamFarbe, mitgliedText } from './teams.js';
+import { zeigeAchievements } from './achievements.js';
 
 const FARBEN = ['diamant', 'gold', 'redstone', 'smaragd', 'amethyst', 'kupfer', 'lapis', 'schnee'];
 const ZEILEN_ANFANG = 60;
@@ -1119,6 +1120,19 @@ async function ansichtUpdates() {
   main.innerHTML = updatesHtml(updates);
 }
 
+// ---------- Achievements (der Server liefert nur die eigenen Daten, oder alle, wenn freigegeben) ----------
+
+async function ansichtAchievements() {
+  let a;
+  try {
+    const antwort = await fetch('/api/achievements', { cache: 'no-store' });
+    if (!antwort.ok) { location.hash = '#/'; return; }
+    a = await antwort.json();
+  } catch { location.hash = '#/'; return; }
+  if (!location.hash.startsWith('#/achievements')) return; // inzwischen weitergeklickt
+  zeigeAchievements(main, a, { esc, name: (u) => spielerVon(u)?.name ?? 'Unbekannt' });
+}
+
 // ---------- Ablauf ----------
 
 function zeichne({ fokus = false } = {}) {
@@ -1134,6 +1148,7 @@ function zeichne({ fokus = false } = {}) {
   else if (bereich === 'teams' && daten.teams) { markiereNavi('teams'); setzeTitel('Teams'); ansichtTeams(); }
   else if (bereich === 'bauwerke') { markiereNavi('bauwerke'); setzeTitel('Bauwerke'); ansichtBauwerke(a); }
   else if (bereich === 'updates') { markiereNavi('updates'); setzeTitel('Updates'); ansichtUpdates(); }
+  else if (bereich === 'achievements') { markiereNavi('achievements'); setzeTitel('Achievements'); ansichtAchievements(); }
   else if (bereich === 'momente') { markiereNavi('momente'); setzeTitel('Große Momente'); ansichtMomente(); }
   else if (bereich === 'ehrungen') { markiereNavi('ehrungen'); setzeTitel('Ehrungen'); ansichtEhrungen(); }
   else if (bereich === 'listen') {

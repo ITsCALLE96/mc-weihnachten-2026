@@ -276,6 +276,15 @@ export async function starteZugang(opt) {
     if (pfad === '/api/daten') return json(res, fuer(wer, (url.searchParams.get('ansicht') === 'allzeit' && paket.allzeit) || paket.season));
     // Admin-Bereich: eigener Teil des Pakets, hier geprüft; alle anderen erfahren nicht einmal, dass es ihn gibt
     if (pfad === '/api/admin' && istAdmin(wer) && paket.admin) return json(res, paket.admin);
+    // Achievements: eigene Daten immer, die der anderen nur mit ACHIEVEMENTS_ALLE=1 (oder als Verwaltung). Gefiltert hier, nicht im Browser.
+    if (pfad === '/api/achievements') {
+      const a = paket.achievements;
+      if (!a) return klartext(res, 404, 'Nicht gefunden');
+      const eigene = wer.uuid ? normUuid(wer.uuid) : null;
+      const alle = opt.achievementsAlle || istAdmin(wer);
+      const spieler = Object.fromEntries(Object.entries(a.spieler).filter(([u]) => alle || u === eigene));
+      return json(res, { aufgaben: a.aufgaben, spieler, ich: eigene, alle: Boolean(alle), stand: paket.erstellt });
+    }
     if (pfad === '/api/ich') return json(res, { uuid: wer.uuid ?? null, ...(istAdmin(wer) ? { admin: true } : {}) });
     if (pfad === '/api/besuche' && istAdmin(wer)) {
       const n = namen();
@@ -375,6 +384,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     bauwerkeUrl: env.BAUWERKE_URL || undefined,
     bauwerkeSchluessel: env.BAUWERKE_URL ? geheim('bauwerke-schluessel') : undefined,
     karte: env.KARTE ?? join(daten, 'karte'),
+    achievementsAlle: env.ACHIEVEMENTS_ALLE === '1',
   });
   console.log(`Statistik-Website auf Port ${z.port}, Empfang auf Port ${z.uploadPort}`);
 }

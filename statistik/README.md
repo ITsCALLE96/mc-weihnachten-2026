@@ -114,3 +114,13 @@ Seite `#/admin`, nur für das Konto aus `ADMIN_UUID`. Es gibt keinen Schalter zu
 ## Event-Chronik (07.12.)
 
 `chronik.mjs` schreibt Phasen, Missionsstufen (mit Gesamtzahl der Spenden) und „Erste“ ab der Eröffnung dauerhaft nach `<archiv>/<season>/chronik.json` (nur auf dem Server, enthält Namen und UUIDs). Läuft nachts nach dem Schnappschuss. Was einmal drinsteht, wird nicht mehr geändert.
+
+## Achievements-Reiter (19.12.)
+
+Reiter „Achievements“ (Menü „Spieler & Teams“): je Spieler, was bei den Vanilla-Fortschritten noch fehlt. Teilfortschritte (Biome, Mobs, Tiere züchten, Ausgewogene Ernährung, Katzen, Wölfe, Frösche, Nether-Biome, Rüstungsmuster, Scherben) mit „Fehlt noch“ und „Schon geschafft“, dazu alle ganz offenen Fortschritte nach Kategorie; Filter (fehlt/alles/geschafft) und Suche.
+
+- **Soll-Liste:** `daten/advancements.json` (Fortschritt → Gruppen von Kriterien, aus dem Server-Jar 26.3, ohne Rezepte). Bei einer neuen Minecraft-Version aus dem inneren Jar (`META-INF/versions/*/server-*.jar`, `data/minecraft/advancement/**.json`) neu erzeugen. Deutsche Namen: Biome und Varianten in `lib/achievements.mjs`, Mobs/Essen/Titel aus `daten/sprache.json`.
+- **Ist-Stand:** `players/advancements/<uuid>.json`, vom Export gerechnet (`paket.achievements`, nur Sichtbare, nie Ausgeblendete). Die Daten hinken, bis der Server speichert (bis ca. 5 Minuten); die Seite sagt das.
+- **Sichtbarkeit:** `/api/achievements` liefert jedem nur die eigenen Daten; mit `ACHIEVEMENTS_ALLE=1` in `/opt/mc-web/web.env` (Web-Container neu erzeugen) sieht jeder alle, die Verwaltung (`ADMIN_UUID`) immer alle. Gefiltert im Anmeldedienst, nicht im Browser.
+- Datapack-Fortschritte (Leitfaden) sind nicht enthalten.
+- Rechnet der Export auf VM200, die Anzeige liegt im LXC: Änderungen brauchen beide.

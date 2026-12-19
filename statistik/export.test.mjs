@@ -95,3 +95,11 @@ test('Admin-Daten stehen getrennt im Paket, nie in den Anzeigedaten, und nur mit
   assert.ok(!JSON.stringify([p.season, p.allzeit]).includes('NUR-FUER-ADMIN'));
   assert.equal((await erzeugeExport(optionen).paket()).admin, undefined);
 });
+
+test('Achievements: nur Sichtbare, getrennt von den Anzeigedaten', async () => {
+  const p = await erzeugeExport(optionen).paket();
+  assert.ok(p.achievements.aufgaben.length > 100);
+  assert.ok(Object.keys(p.achievements.spieler).length >= 1);
+  assert.ok(!(wanda.uuid in p.achievements.spieler));
+  assert.ok(!JSON.stringify(p.achievements).includes(wanda.uuid));
+});

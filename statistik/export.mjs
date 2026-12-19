@@ -17,6 +17,8 @@ import { Sichtbarkeit, normUuid } from './lib/sichtbarkeit.mjs';
 import { erzeugeKopfSpeicher } from './lib/kopfspeicher.mjs';
 import { erzeugeAdminDaten } from './lib/admin.mjs';
 import { tmpdir } from 'node:os';
+import { baueAchievements } from './lib/achievements.mjs';
+import { leseFortschrittDateien } from './lib/zusatz.mjs';
 
 // Discord-Whitelist (serverwahl) → [{ discord, uuid }]; Namen und Gilden bleiben auf VM200
 export function leseZugang(datei) {
@@ -56,7 +58,12 @@ export function erzeugeExport(opt) {
       for (const s of [...season.spieler, ...(allzeit?.spieler ?? []), ...inTeams]) {
         if (!koepfe[s.uuid]) koepfe[s.uuid] = (await kopf(s.uuid)).png.toString('base64');
       }
-      return { version: 1, erstellt: new Date().toISOString(), season, allzeit, koepfe, zugang, ...(admin ? { admin: admin() } : {}) };
+      // Achievements: nur sichtbare Spieler, nur Vanilla-Fortschritte; ein Fehler hier darf den Export nicht kippen
+      let achievements = null;
+      try {
+        achievements = baueAchievements({ fortschritte: leseFortschrittDateien(instanz.welt), sichtbar: (u) => sichtbarkeit.istSichtbar(u), de: sprache.de ?? {} });
+      } catch (e) { console.warn(`Achievements nicht lesbar: ${e.message}`); }
+      return { version: 1, erstellt: new Date().toISOString(), season, allzeit, koepfe, zugang, achievements, ...(admin ? { admin: admin() } : {}) };
     },
   };
 }

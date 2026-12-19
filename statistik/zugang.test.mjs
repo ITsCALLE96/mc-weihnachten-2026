@@ -267,3 +267,24 @@ test('Datenschutz-Seite geht ohne Anmeldung, die Anmeldeseite verlinkt sie', asy
   }
   assert.match(await (await hol('/')).text(), /href="\/datenschutz"/);
 });
+
+test('Achievements: jeder sieht nur die eigenen Daten, mit Schalter oder als Verwaltung alle, ohne Anmeldung nichts', async (t) => {
+  const V2 = '22222222-2222-4222-8222-222222222222';
+  const achievements = { aufgaben: [{ id: 'story/root', kat: 'Minecraft', titel: 'Minecraft', beschr: '' }], spieler: { [U]: { erledigt: ['story/root'], teil: {} }, [V2]: { erledigt: [], teil: {} } } };
+  const p = paket({ achievements, zugang: [{ discord: ANNA, uuid: U }, { discord: ZUSATZ, uuid: V2 }] });
+  const eng = await aufbau(t);
+  await eng.lade(p);
+  assert.equal((await eng.hol('/api/achievements')).status, 401);
+  const a = await (await eng.hol('/api/achievements', { cookie: (await eng.anmelden(ANNA)).cookie })).json();
+  assert.deepEqual(Object.keys(a.spieler), [U]);
+  assert.equal(a.alle, false);
+  const offen = await aufbau(t, { achievementsAlle: true });
+  await offen.lade(p);
+  assert.equal(Object.keys((await (await offen.hol('/api/achievements', { cookie: (await offen.anmelden(ANNA)).cookie })).json()).spieler).length, 2);
+  const admin = await aufbau(t, { adminUuid: U });
+  await admin.lade(p);
+  assert.equal(Object.keys((await (await admin.hol('/api/achievements', { cookie: (await admin.anmelden(ANNA)).cookie })).json()).spieler).length, 2);
+  const ohne = await aufbau(t);
+  await ohne.lade(paket());
+  assert.equal((await ohne.hol('/api/achievements', { cookie: (await ohne.anmelden(ANNA)).cookie })).status, 404);
+});
