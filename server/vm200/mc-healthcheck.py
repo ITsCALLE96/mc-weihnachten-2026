@@ -8,7 +8,8 @@ TPS-Alarm (Pascal 01.11.): liest per SSH die Status-Dateien, die das serverwahl-
 /srv/ampdata/mc-netzwerk-geteilt/status/tps-<server>.json). TPS (1 min) zweimal hintereinander unter 18 → „TPS niedrig“,
 wieder ab 19 → „TPS wieder normal“. Status-Dateien älter als 5 min zählen nicht (Server aus → dafür ist der Ausfall-Alarm da).
 Speicher-Alarm (03.11., restic statt AMP-Vollsicherungen): /srv/ampdata auf VM200 über 85 %, Thinpool dieses Hosts (lvs pve/data,
-data_percent) über 90 % oder /mnt/pve-backup (vzdump) über 85 % → Discord, Entwarnung 3 Punkte darunter. Nur lesend (df per SSH bzw. lokal, lvs).
+data_percent) über 90 % oder /mnt/pve-backup (vzdump) über 85 % → Discord, Entwarnung 3 Punkte darunter. Alarm erst, wenn der Wert 10 min am Stück darüber liegt (22.12.: das nächtliche vzdump
+hebt /mnt/pve-backup kurz über die Grenze). Nur lesend (df per SSH bzw. lokal, lvs).
 Last-Alarm (Pascal 03.11.): liest per SSH status/last.json, das mc-last.py auf VM200 jede Minute schreibt. MSPT (Minuten-Mittel) über 50 oder
 Upload ens18 über 30 Mbit/s fünf Minuten am Stück → Discord, Entwarnung nach fünf Minuten darunter. Sperre: je Art höchstens ein Alarm pro
 Episode und frühestens 30 min nach dem letzten Alarm derselben Art. Datei älter als 5 min zählt nicht.
@@ -34,6 +35,7 @@ LAST_DATEI = "/srv/ampdata/mc-netzwerk-geteilt/status/last.json"
 LAST_MINUTEN = 5
 LAST_SPERRE = 30 * 60
 SPEICHER = [("VM200 /srv/ampdata", 85.0), ("Host-Thinpool pve/data", 90.0), ("Host /mnt/pve-backup", 85.0)]
+SPEICHER_MESSUNGEN = 6  # Cron alle 2 min: sechste Messung in Folge = 10 min über der Grenze
 
 
 def varint(n):
@@ -180,14 +182,16 @@ def speicher_lesen():
 
 def speicher_pruefen(z, jetzt):
     zs = z.setdefault("speicher", {})
+    zaehler = z.setdefault("speicher_zaehler", {})
     werte = speicher_lesen()
     for name, grenze in SPEICHER:
         if name not in werte:
             continue
         p = werte[name]
         alarm = zs.get(name, False)
-        if p > grenze and not alarm:
-            senden(f"🟠 Speicher knapp: {name} {p:.1f} % belegt (Grenze {grenze:.0f} %, {jetzt}).")
+        zaehler[name] = zaehler.get(name, 0) + 1 if p > grenze else 0
+        if zaehler[name] >= SPEICHER_MESSUNGEN and not alarm:
+            senden(f"🟠 Speicher knapp: {name} {p:.1f} % belegt (Grenze {grenze:.0f} %, seit ca. 10 min, {jetzt}).")
             zs[name] = True
         elif alarm and p < grenze - 3:
             senden(f"✅ Speicher wieder ok: {name} {p:.1f} % ({jetzt}).")
