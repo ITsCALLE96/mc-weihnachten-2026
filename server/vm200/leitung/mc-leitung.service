@@ -1,0 +1,14 @@
+[Unit]
+Description=Leitungsmessung (FRITZ!Box Down/Up und Ping), alle 5 Sekunden
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=amp
+ExecStart=/usr/local/sbin/mc-leitung.py
+Restart=always
+RestartSec=10
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
