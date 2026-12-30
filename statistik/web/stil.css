@@ -669,3 +669,7 @@ th.zahl { text-align: right; }
 .ach-fehlt li { border-color: var(--gold); }
 .ach-da { margin-top: 10px; }
 .ach-da summary { cursor: pointer; font-size: 0.8125rem; color: var(--schnee-gedimmt); margin-bottom: 6px; }
+.ach-kacheln { grid-auto-rows: 1fr; align-items: stretch; }
+.ach-kacheln .ach { min-height: 8.75rem; box-sizing: border-box; }
+.ach-hinweis { margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--nacht-linie); }
+@media (max-width: 600px) { .ach-kacheln .ach { min-height: 0; } }

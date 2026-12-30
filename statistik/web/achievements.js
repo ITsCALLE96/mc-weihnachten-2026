@@ -32,7 +32,7 @@ export const zusammenfassung = (zeilen) => ({ fertig: zeilen.filter((z) => z.fer
 export function zeigeAchievements(wurzel, a, { esc, name, setzeFokus }) {
   const uuids = Object.keys(a.spieler);
   const zustand = { wer: uuids.includes(a.ich) ? a.ich : uuids[0], status: 'offen', suche: '' };
-  const hinweis = '<p class="zaehlt">Die Daten kommen aus den gespeicherten Fortschrittsdateien des Servers und hinken deshalb ein paar Minuten hinterher. Frisch Geschafftes taucht erst auf, wenn der Server gespeichert hat (spätestens nach etwa 5 Minuten).</p>';
+  const hinweis = '<p class="zaehlt ach-hinweis">Die Daten kommen aus den gespeicherten Fortschrittsdateien des Servers und hinken deshalb ein paar Minuten hinterher. Frisch Geschafftes taucht erst auf, wenn der Server gespeichert hat (spätestens nach etwa 5 Minuten).</p>';
   if (!zustand.wer) {
     wurzel.innerHTML = `<section class="band band-dunkel"><div class="band-innen"><h1 class="titel">Achievements</h1>
       <p class="lead">Für dich liegt noch nichts vor. Sobald du auf dem Server ein Achievement geholt hast, steht hier, was dir noch fehlt.</p>${hinweis}</div></section>`;
@@ -64,7 +64,7 @@ export function zeigeAchievements(wurzel, a, { esc, name, setzeFokus }) {
       <span class="ach-balken" role="img" aria-label="${prozent} Prozent"><span style="width:${prozent}%"></span></span>`;
     wurzel.querySelector('[data-ach-liste]').innerHTML = gefiltert.length
       ? `${teilbar.length ? `<h2 class="ach-titel">Mit Teilfortschritt</h2><div class="ach-raster">${teilbar.map(zeile).join('')}</div>` : ''}
-         ${[...nachKat].map(([kat, zs]) => `<h2 class="ach-titel">${esc(kat)}</h2><div class="ach-raster">${zs.map(zeile).join('')}</div>`).join('')}`
+         ${[...nachKat].map(([kat, zs]) => `<h2 class="ach-titel">${esc(kat)}</h2><div class="ach-raster ach-kacheln">${zs.map(zeile).join('')}</div>`).join('')}`
       : `<p class="lead">${zustand.suche ? 'Dazu gibt es nichts. Anderer Suchbegriff?' : zustand.status === 'offen' ? 'Nichts mehr offen. Du bist durch. Gratulation, du Streber.' : 'Hier ist noch nichts.'}</p>`;
   };
 
